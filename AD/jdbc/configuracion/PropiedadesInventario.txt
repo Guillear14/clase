@@ -1,0 +1,6 @@
+# Propiedades para la conexión a la base de datos de inventario
+# CAMBIA usuario y contraseña por los de tu MySQL
+driverClassName=com.mysql.cj.jdbc.Driver
+url=jdbc:mysql://localhost:3306/diinventarioexamen
+username=root
+password=root

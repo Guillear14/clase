@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>11. Combinaciones de Pantallas + Plantillas Copiar/Pegar (Caso Restaurante)</title>
+    <style>
+        :root {
+            --bg-main: #050507;
+            --bg-card: #0e1015;
+            --bg-code: #000000;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-green: #10b981;
+            --accent-purple: #a78bfa;
+            --accent-amber: #fbbf24;
+            --border-subtle: rgba(255, 255, 255, 0.07);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: rgba(5, 5, 7, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 10px 18px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
+        }
+
+        .top-nav-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .nav-pill {
+            text-decoration: none;
+            color: var(--text-main);
+            background-color: #14171f;
+            border: 1px solid var(--border-subtle);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            transition: all 0.15s ease;
+        }
+
+        .nav-pill:hover, .nav-pill.active {
+            background-color: var(--accent);
+            color: #050507;
+        }
+
+        .container {
+            max-width: 1220px;
+            margin: 22px auto;
+            padding: 0 18px;
+        }
+
+        .page-title {
+            font-size: clamp(1.6rem, 3vw, 2.35rem);
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .page-subtitle {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            margin-bottom: 20px;
+        }
+
+        .quick-index {
+            background-color: var(--bg-card);
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 26px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+        }
+
+        .quick-index h4 {
+            color: var(--accent);
+            font-size: 0.92rem;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .quick-index-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+            gap: 8px;
+        }
+
+        .quick-index-grid a {
+            color: var(--text-main);
+            text-decoration: none;
+            background-color: #090b10;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+            transition: all 0.15s ease;
+        }
+
+        .quick-index-grid a:hover {
+            background-color: #161c28;
+            color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .card-block {
+            background-color: var(--bg-card);
+            border-radius: 16px;
+            padding: 22px 24px;
+            margin-bottom: 28px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.88);
+        }
+
+        .card-block h2 {
+            font-size: 1.42rem;
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .card-block h3 {
+            font-size: 1.12rem;
+            color: var(--accent);
+            margin: 18px 0 8px 0;
+        }
+
+        .badge {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+        }
+
+        .badge-blue { background-color: #0284c7; color: #ffffff; }
+        .badge-green { background-color: #059669; color: #ffffff; }
+        .badge-purple { background-color: #7c3aed; color: #ffffff; }
+        .badge-amber { background-color: #d97706; color: #ffffff; }
+        .badge-red { background-color: #dc2626; color: #ffffff; }
+
+        .alert-box {
+            background-color: #090b10;
+            border-left: 5px solid var(--accent-amber);
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin: 14px 0;
+            box-shadow: inset 0 1px 6px rgba(0, 0, 0, 0.85);
+        }
+
+        .alert-box.green { border-left-color: var(--accent-green); }
+        .alert-box.blue { border-left-color: var(--accent); }
+        .alert-box.purple { border-left-color: var(--accent-purple); }
+
+        ul.bullets {
+            list-style: none;
+            margin: 10px 0 14px 0;
+        }
+
+        ul.bullets li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 7px;
+            color: #e2e8f0;
+            font-size: 0.94rem;
+        }
+
+        ul.bullets li::before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        p code, li code, td code {
+            background-color: #000000;
+            color: #7dd3fc;
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-size: 0.88em;
+        }
+
+        /* Diagramas visuales de pantalla (Wireframes oscuros) */
+        .combo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+            gap: 16px;
+            margin-top: 14px;
+        }
+
+        .combo-card {
+            background-color: #090b10;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.78);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .combo-title {
+            font-size: 1rem;
+            font-weight: 900;
+            color: #38bdf8;
+        }
+
+        .wireframe {
+            background-color: #020305;
+            border: 1px dashed rgba(56, 189, 248, 0.35);
+            border-radius: 10px;
+            padding: 10px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.76rem;
+            color: #cbd5e1;
+            line-height: 1.45;
+        }
+
+        .wire-row {
+            display: flex;
+            gap: 6px;
+            align-items: stretch;
+        }
+
+        .wire-box {
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background-color: #111520;
+            border-radius: 6px;
+            padding: 6px 8px;
+            flex: 1;
+        }
+
+        .wire-box.accent {
+            border-color: rgba(52, 211, 153, 0.45);
+            background-color: #06281e;
+        }
+
+        /* Cabecera de código con botón de copiar */
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            background-color: #131722;
+            padding: 8px 14px;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            margin-top: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+        }
+
+        .code-header span {
+            font-family: 'Consolas', monospace;
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: #93c5fd;
+        }
+
+        .copy-btn {
+            background-color: #10b981;
+            color: #052e16;
+            border: none;
+            border-radius: 6px;
+            padding: 5px 11px;
+            font-weight: 900;
+            font-size: 0.76rem;
+            cursor: pointer;
+        }
+
+        .copy-btn:hover {
+            background-color: #34d399;
+        }
+
+        .code-header + pre {
+            margin-top: 0 !important;
+            border-top-left-radius: 0 !important;
+            border-top-right-radius: 0 !important;
+        }
+
+        pre {
+            padding: 15px;
+            overflow-x: auto;
+            font-size: 0.84rem;
+            line-height: 1.5;
+            margin: 10px 0;
+        }
+
+        table.exam-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            background-color: #090b10;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.75);
+        }
+
+        table.exam-table th, table.exam-table td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 0.86rem;
+        }
+
+        table.exam-table th {
+            background-color: #141925;
+            color: #38bdf8;
+            font-weight: 900;
+        }
+
+        .tabs-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 12px 0;
+        }
+
+        .tab-btn {
+            background-color: #141720;
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 8px;
+            padding: 8px 13px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            background-color: #38bdf8;
+            color: #050507;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+    </style>
+    <script src="recursos_kotlin/buscador_total.js"></script>
+    <script src="recursos_kotlin/android_studio_theme.js"></script>
+</head>
+<body>
+
+    <header class="top-nav">
+        <div class="top-nav-inner">
+            <a href="index.html" class="nav-pill">🏠 Índice Principal</a>
+            <div class="nav-links">
+                <a href="pagina1_estructura_mvvm.html" class="nav-pill">1. MVVM</a>
+                <a href="pagina2_columns_lazycolumns.html" class="nav-pill">2. Columns/Lazy</a>
+                <a href="pagina3_items_complejos.html" class="nav-pill">3. Items 3+</a>
+                <a href="pagina4_grids.html" class="nav-pill">4. Grids</a>
+                <a href="pagina5_restaurante_practica.html" class="nav-pill">5. Restaurante</a>
+                <a href="pagina6_colecciones_set.html" class="nav-pill">6. Sets</a>
+                <a href="pagina7_componentes_iconos_dropdown.html" class="nav-pill">7. Componentes</a>
+                <a href="pagina8_ejercicios_clase.html" class="nav-pill">8. Ejercicios Hechos</a>
+                <a href="pagina9_analizador_enunciados.html" class="nav-pill">9. Analizador</a>
+                <a href="pagina10_constructor_ui.html" class="nav-pill">🧲 10. Constructor</a>
+                <a href="pagina11_combinaciones_pantallas_y_plantillas.html" class="nav-pill active">🧬 11. Plantillas + Combinaciones</a>
+                <a href="pagina12_guia_definitiva_paso_a_paso.html" class="nav-pill">🧭 12. Guía Paso a Paso</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1 class="page-title">🧬 11. Caso Restaurante (2 Cols) + Combinaciones de Pantalla + Plantillas Copiar/Pegar</h1>
+        <p class="page-subtitle">
+            Guía basada en la práctica de Restaurante 2 columnas: cómo están montados sus archivos (UI + Estado + ViewModel), <strong>todas las formas de distribuir una pantalla</strong> (1 columna, 2 columnas, desplegables inline, DropdownMenu, pestañas, grids, 1 lista, 2 listas) y <strong>plantillas completas listas para copiar y aprender</strong>.
+        </p>
+
+        <!-- BUSCADOR TOTAL -->
+        <div style="width:100%; margin:0 0 18px 0; background:#0e1015; border-radius:12px; padding:12px 16px; box-shadow:0 8px 24px rgba(0,0,0,0.85);">
+            <input type="text" id="inpBuscadorP11" oninput="ejecutarBusquedaTotal(this.value, 'resBuscadorP11')" placeholder="🔍 Buscador rápido ('verticaldivider', 'desplegable', '2 columnas', '1 lista', '2 listas', 'checkbox', 'producto', 'cabecera')..." style="width:100%; background:#000000; color:#f8fafc; border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:9px 12px; font-size:0.88rem;">
+            <div id="resBuscadorP11" style="display:none; margin-top:10px;"></div>
+        </div>
+
+        <div class="quick-index">
+            <h4>⚡ Saltar directamente a cada parte:</h4>
+            <div class="quick-index-grid">
+                <a href="#radiografia">1. Radiografía de TU <code>practicaExamen</code> (y lo que le faltaba)</a>
+                <a href="#todas-combinaciones">2. TODAS las Combinaciones de Pantalla (1 col, 2 cols, desplegables, grids...)</a>
+                <a href="#elegir-3-opciones" style="border-left:3px solid #34d399;">🎛️ 3. Elegir 3 Opciones de 5 Maneras (Radio vs Dropdown vs Botones vs Checkbox)</a>
+                <a href="#plantillas-controles" style="border-left:3px solid #fbbf24;">🎨 3B. Plantillas de Botones, Colores, RadioButton, Checkbox, Switch y Cards</a>
+                <a href="#combos-listas">4. 1 Lista vs 2 Listas vs Mostrar Pedidos (Todas las variantes)</a>
+                <a href="#tabla-cambios">5. Traductor Rápido: Qué cambiar en el examen (UI + UIState + VM)</a>
+                <a href="#plantilla-a">6. Plantilla A: 1 Lista + Formulario 1 Columna + Checkbox (Copiar/Pegar)</a>
+                <a href="#plantilla-b">7. Plantilla B: Tu <code>practicaExamen</code> COMPLETA con 2 Cols + Desplegables + Mostrar Pedidos</a>
+                <a href="#plantilla-c">8. Plantilla C: Ver 2 Listas a la Vez en 2 Columnas (Urgentes | Normales) + Mover</a>
+                <a href="#plantilla-d">9. Plantilla D: 1 Sola Zona con Selector / Dropdown + <code>when</code> (Estilo Restaurante Alternativo)</a>
+            </div>
+        </div>
+
+        <!-- =========================================================================
+             SECCIÓN 1: RADIOGRAFÍA DE PRACTICAEXAMEN
+             ========================================================================= -->
+        <section class="card-block" id="radiografia">
+            <h2><span class="badge badge-purple">Paso 1</span> Cómo está hecho tu ejercicio <code>practicaExamen</code> (Nivel Visual + Nivel Estado)</h2>
+            <p style="color:#cbd5e1;">
+                Entender esta arquitectura te resuelve el 90% del examen porque casi todos los ejercicios del profesor siguen exactamente estas <strong>4 piezas</strong>:
+            </p>
+
+            <table class="exam-table">
+                <thead>
+                    <tr>
+                        <th>Archivo / Carpeta</th>
+                        <th>Qué hay dentro en <code>practicaExamen</code></th>
+                        <th>Para qué sirve (Regla de oro)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>1. <code>datos/Enums</code> + <code>Producto.kt</code> + <code>Hamburguesa.kt</code> / <code>Pizza.kt</code></strong></td>
+                        <td><code>FiltroPrioridad</code>, <code>TipoCarne</code>, <code>TamanoPizza</code>, <code>TipoPizza</code>, <code>open class Producto(...)</code>, <code>data class Pizza(...) : Producto(...)</code></td>
+                        <td>Define las <strong>opciones fijas</strong> (enums) y el <strong>molde de cada tipo de producto</strong> usando herencia (<code>open class Producto</code>) para que puedan ir juntos en una misma <code>List&lt;Producto&gt;</code>.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2. <code>datos/Pedido.kt</code></strong></td>
+                        <td><code>data class Pedido(val numeroPedido: Int, val productos: List&lt;Producto&gt;, val prioridad: FiltroPrioridad)</code></td>
+                        <td>Es el <strong>objeto que se guarda en la lista</strong> cada vez que pulsas Guardar. Agrupa varios productos bajo un mismo número de pedido y una prioridad.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>3. <code>datos/RestauranteUIState.kt</code></strong></td>
+                        <td>Variables del formulario (<code>cantidadHamburguesa</code>, <code>carne</code>, <code>llevaQueso</code>, <code>cantidadPizza</code>, <code>tamanoPizza</code>, <code>tipoPizza</code>, <code>prioridad</code>) + <strong>las listas guardadas</strong> (<code>listaPedidoUrgente</code>, <code>listaPedidoNormal</code>).</td>
+                        <td>Es la <strong>fotografía de memoria</strong> de la pantalla. Todo lo que el usuario escribe, marca, elige o guarda vive aquí para sobrevivir a rotaciones y recomposiciones.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>4. <code>ui/RestauranteViewModel.kt</code></strong></td>
+                        <td><code>_restauranteUIState</code> + <code>numPedido = 1</code> + funciones <code>actualizarX(...)</code> + <code>guardarPedido()</code> que crea los objetos, mete el pedido en su lista y resetea el formulario con <code>estado.copy(...)</code>.</td>
+                        <td>Es el <strong>cerebro</strong>. La UI nunca hace <code>numPedido++</code> ni crea <code>Pedido(...)</code> dentro de un botón: solo llama a <code>restauranteViewModel.guardarPedido()</code>.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>5. <code>ui/pruebaExamenRestaurante</code> + <code>MainActivity.kt</code> + <code>strings.xml</code></strong></td>
+                        <td><code>Column(fillMaxSize)</code> ➔ Títulos ➔ <code>Card(weight(1f))</code> ➔ <code>Row</code> con 2 <code>Column(weight(1f))</code> separadas por <code>VerticalDivider</code>, cada una con desplegable inline (<code>remember { mutableStateOf(false) }</code>).</td>
+                        <td><strong>Solo dibuja y avisa al ViewModel</strong>. Los estados visuales puramente de abrir/cerrar desplegables (<code>hamburguesaAbierta</code>) SÍ van en la UI con <code>remember</code> porque son solo estéticos.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="alert-box">
+                <strong style="color:#fbbf24;">⚠️ LOS 4 DETALLES QUE FALTABAN / FALLABAN EN TU CÓDIGO PEGADO (¡CUIDADO EN EL EXAMEN!):</strong>
+                <ul class="bullets" style="margin-top:8px; margin-bottom:0;">
+                    <li><strong>1. Centrar los títulos:</strong> En tu código pusiste <code>textAlign = TextAlign.Center</code> en los dos <code>Text</code>, pero <strong>si no llevan <code>modifier = Modifier.fillMaxWidth()</code></strong> (o el <code>Column</code> no tiene <code>horizontalAlignment = Alignment.CenterHorizontally</code>), el texto ocupa solo su propio ancho y ¡no se centra en pantalla!</li>
+                    <li><strong>2. Faltaba la clase padre <code>open class Producto</code> y <code>Hamburguesa</code>:</strong> En <code>Pizza</code> heredas de <code>Producto(imagen = R.drawable.pizza, nombre = R.string.pizza, bandera = R.drawable.italia)</code>. Necesitas <code>@DrawableRes val imagen: Int</code>, <code>@StringRes val nombre: Int</code>, <code>@DrawableRes val bandera: Int</code> en <code>open class Producto</code>.</li>
+                    <li><strong>3. Faltaban funciones en el ViewModel y controles en la UI:</strong> Faltaban <code>actualizarTamanoPizza</code>, <code>actualizarTipoPizza</code>, <code>actualizarPrioridad</code>, los <code>RadioButton</code> / <code>Checkbox</code>, la caja de cantidad de Pizza, el <code>Button("Guardar Pedido")</code> y la <code>LazyColumn</code> para mostrar los pedidos guardados.</li>
+                    <li><strong>4. Cuidado al guardar productos con cantidad 0:</strong> En tu <code>guardarPedido()</code> metes siempre una <code>Hamburguesa</code> y una <code>Pizza</code> aunque tengan <code>cantidad = 0</code>. Si en el examen piden <em>"solo añadir los productos con cantidad &gt; 0"</em>, usa <code>buildList { if (estado.cantidadHamburguesa &gt; 0) add(...); if (estado.cantidadPizza &gt; 0) add(...) }</code> (lo tienes listo en la Plantilla B).</li>
+                </ul>
+            </div>
+
+            <div class="code-header">
+                <span>datos/Producto.kt y datos/Hamburguesa.kt (Las 2 clases modelo que completan tu ejercicio)</span>
+                <button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar</button>
+            </div>
+<pre><code>package com.example.practicaexamen.datos
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+
+// Clase padre ABIERTA ('open') para que Hamburguesa y Pizza puedan heredar de ella
+// Así Pedido puede guardar una sola lista: List<Producto>
+open class Producto(
+    @DrawableRes val imagen: Int,
+    @StringRes val nombre: Int,
+    @DrawableRes val bandera: Int
+)
+
+// Hija 1: Hamburguesa (se coloca en datos/Hamburguesa.kt)
+data class Hamburguesa(
+    val cantidad: Int,
+    val carne: TipoCarne,
+    val llevaQueso: Boolean
+) : Producto(
+    imagen = R.drawable.hamburguesa, // o R.drawable.burguer según el nombre de tu PNG
+    nombre = R.string.hamburguesa,
+    bandera = R.drawable.eeuu
+)</code></pre>
+
+            <div class="alert-box green">
+                <strong style="color:#34d399;">🌍 CONSEJO PRO (Multi-idioma): Pon TODOS los textos fijos y Enums en <code>strings.xml</code></strong><br>
+                En tu ejercicio solo estaban <code>hamburguesa</code> y <code>pizza</code> en <code>strings.xml</code>. Para poder cambiar toda la app de idioma (ej. añadir <code>res/values-en/strings.xml</code>), guarda también en <code>strings.xml</code> los títulos (<code>titulo_restaurante</code>, <code>subtitulo_pedido</code>), botones (<code>btn_guardar</code>), etiquetas (<code>label_cantidad</code>, <code>check_con_queso</code>, <code>check_urgente</code>) y dale <code>@StringRes val textoRes: Int</code> a cada <code>enum class</code>:
+                <div class="code-header" style="margin-top:8px;"><span>Enums traducibles con @StringRes + uso con stringResource(...)</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar</button></div>
+<pre><code>enum class TipoCarne(@StringRes val textoRes: Int) {
+    Pollo(R.string.carne_pollo),
+    Ternera(R.string.carne_ternera)
+}
+// En la pantalla: Text(text = stringResource(id = carne.textoRes))
+// Con variables (%1$d): &lt;string name="pedido_n"&gt;Pedido #%1$d&lt;/string&gt; ➔ stringResource(R.string.pedido_n, pedido.numeroPedido)</code></pre>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             SECCIÓN 2: TODAS LAS POSIBLES COMBINACIONES DE PANTALLA
+             ========================================================================= -->
+        <section class="card-block" id="todas-combinaciones">
+            <h2><span class="badge badge-blue">Paso 2</span> TODAS las Maneras de Hacer las Pantallas (Visual + Estado)</h2>
+            <p style="color:#cbd5e1;">
+                Según lo que pida el enunciado o cómo quede mejor visualmente, existen <strong>9 combinaciones posibles</strong> de distribución en Jetpack Compose. Aquí las tienes todas con su esquema y su código exacto:
+            </p>
+
+            <div class="combo-grid">
+                <!-- COMBO 1 -->
+                <div class="combo-card">
+                    <div class="combo-title">1️⃣ 1 Columna Clásica (Todo apilado vertical)</div>
+                    <div class="wireframe">
+                        <div>[ Título Centrado + Subtítulo ]</div>
+                        <div>[ OutlinedTextField / Radios / Checkbox ]</div>
+                        <div>[ Botón Guardar ]</div>
+                        <div>──────── HorizontalDivider ────────</div>
+                        <div>[ LazyColumn (weight 1f) de Pedidos ]</div>
+                    </div>
+                    <p style="font-size:0.82rem; color:#94a3b8;"><strong>Cuándo usarla:</strong> El 70% de los exámenes. Formulario arriba y lista scrollable ocupando el resto de pantalla abajo.</p>
+                    <div class="code-header"><span>Esqueleto 1 Columna</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar</button></div>
+<pre><code>Column(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Text("TÍTULO", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = MaterialTheme.typography.headlineMedium)
+    // Formulario (OutlinedTextField, RadioButton, Checkbox...)
+    Button(onClick = { vm.guardar() }, modifier = Modifier.fillMaxWidth()) { Text("Guardar") }
+    HorizontalDivider()
+    LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(listaMostrada) { item -> CardPedido(item) }
+    }
+} // Aquí termina la Column</code></pre>
+                </div>
+
+                <!-- COMBO 2 -->
+                <div class="combo-card">
+                    <div class="combo-title">2️⃣ 2 Columnas con VerticalDivider (Tu PracticaExamen)</div>
+                    <div class="wireframe">
+                        <div>[ Título + Subtítulo ]</div>
+                        <div class="wire-row" style="margin-top:4px;">
+                            <div class="wire-box">Columna Izq (weight 1f)<br>• Hamburguesa ▼<br>• Campos...</div>
+                            <div style="width:2px; background:#475569;"></div>
+                            <div class="wire-box">Columna Der (weight 1f)<br>• Pizza ▼<br>• Campos...</div>
+                        </div>
+                        <div style="margin-top:4px;">[ Checkbox Urgente + Botón Guardar + LazyColumn ]</div>
+                    </div>
+                    <p style="font-size:0.82rem; color:#94a3b8;"><strong>Cuándo usarla:</strong> Cuando tienes 2 categorías paralelas (Hamburguesa vs Pizza, Comida vs Bebida) y quieres compararlas lado a lado.</p>
+                    <div class="code-header"><span>Esqueleto 2 Columnas</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar</button></div>
+<pre><code>Card(modifier = Modifier.fillMaxWidth()) {
+    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+        Column(modifier = Modifier.weight(1f).padding(10.dp)) { /* Zona 1 */ } // Aquí termina la Column
+        VerticalDivider(modifier = Modifier.padding(vertical = 8.dp))
+        Column(modifier = Modifier.weight(1f).padding(10.dp)) { /* Zona 2 */ } // Aquí termina la Column
+    } // Aquí termina la Row
+}</code></pre>
+                </div>
+
+                <!-- COMBO 3 -->
+                <div class="combo-card">
+                    <div class="combo-title">3️⃣ Desplegable Inline (Acordeón ▼ / ▲ al pulsar)</div>
+                    <div class="wireframe">
+                        <div>[ Hamburguesa ▲ ] &lt;-- clickable</div>
+                        <div class="wire-box accent">if (hamburguesaAbierta) {<br>  Imagen + Bandera + Carne + Queso<br>}</div>
+                        <div style="margin-top:4px;">[ Pizza ▼ ] (Cerrado, ocupa 0 espacio)</div>
+                    </div>
+                    <p style="font-size:0.82rem; color:#94a3b8;"><strong>Nivel Estado:</strong> Solo necesita un <code>var abierto by remember { mutableStateOf(false) }</code> en la UI (o un <code>abiertoId</code> en el UIState si quieres que al abrir uno se cierre el otro).</p>
+                    <div class="code-header"><span>Desplegable Inline</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar</button></div>
+<pre><code>var abierto by remember { mutableStateOf(false) }
+Row(
+    verticalAlignment = Alignment.CenterVertically,
+    modifier = Modifier.fillMaxWidth().clickable { abierto = !abierto }.padding(6.dp)
+) {
+    Text("Hamburguesa", fontWeight = FontWeight.Bold)
+    Spacer(Modifier.weight(1f))
+    Text(if (abierto) " ▲" else " ▼")
+} // Aquí termina la Row
+if (abierto) {
+    // Todo lo que solo aparece al desplegar
+}</code></pre>
+                </div>
+
+                <!-- COMBO 4 -->
+                <div class="combo-card">
+                    <div class="combo-title">4️⃣ Desplegable Flotante (`DropdownMenu` / `Box`)</div>
+                    <div class="wireframe">
+                        <div>[ Elegir tamaño: Mediana ▾ ] &lt;-- Botón o TextField</div>
+                        <div class="wire-box" style="margin-left:18px;">┌─────────────────┐<br>│ Pequeña         │<br>│ Mediana         │<br>│ Grande          │<br>└─────────────────┘</div>
+                    </div>
+                    <p style="font-size:0.82rem; color:#94a3b8;"><strong>Cuándo usarla:</strong> Cuando hay 3 o más opciones de un `Enum` (Tamaños, Categorías, Sabores, Filtro) y no quieres llenar la pantalla de botones.</p>
+                    <div class="code-header"><span>Menú DropdownMenu</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar</button></div>
+<pre><code>var menuAbierto by remember { mutableStateOf(false) }
+Box {
+    OutlinedButton(onClick = { menuAbierto = true }, modifier = Modifier.fillMaxWidth()) {
+        Text("Tamaño: ${state.tamanoPizza} ▾")
+    }
+    DropdownMenu(expanded = menuAbierto, onDismissRequest = { menuAbierto = false }) {
+        TamanoPizza.entries.forEach { opcion ->
+            DropdownMenuItem(
+                text = { Text(opcion.name) },
+                onClick = { vm.actualizarTamanoPizza(opcion); menuAbierto = false }
+            )
+        }
+    }
+}</code></pre>
+                </div>
+
+                <!-- COMBO 5 -->
+                <div class="combo-card">
+                    <div class="combo-title">5️⃣ 1 Sola Zona Cambiante con Botones/Radios + `when`</div>
+                    <div class="wireframe">
+                        <div>(●) Hamburguesa   ( ) Pizza</div>
+                        <div class="wire-box accent">when (state.tipoElegido) {<br>  HAMBURGUESA -> Form Hamburguesa<br>  PIZZA       -> Form Pizza<br>}</div>
+                    </div>
+                    <p style="font-size:0.82rem; color:#94a3b8;"><strong>Cuándo usarla:</strong> Cuando el pedido es de <strong>1 producto cada vez</strong> (ej: añades una Hamburguesa o una Pizza al carrito). Ocupa la mitad de espacio que 2 columnas.</p>
+                    <div class="code-header"><span>Selector + when</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar</button></div>
+<pre><code>Row(verticalAlignment = Alignment.CenterVertically) {
+    TipoProducto.entries.forEach { tipo ->
+        RadioButton(selected = state.tipoElegido == tipo, onClick = { vm.cambiarTipo(tipo) })
+        Text(tipo.name, modifier = Modifier.padding(end = 10.dp))
+    }
+} // Aquí termina la Row
+when (state.tipoElegido) {
+    TipoProducto.HAMBURGUESA -> { /* Cantidad, Carne, Queso */ }
+    TipoProducto.PIZZA       -> { /* Cantidad, Tamaño, Tipo */ }
+}</code></pre>
+                </div>
+
+                <!-- COMBO 6 -->
+                <div class="combo-card">
+                    <div class="combo-title">6️⃣ 2 Listas Visibles a la Vez (En 2 Columnas o Apiladas)</div>
+                    <div class="wireframe">
+                        <div class="wire-row">
+                            <div class="wire-box" style="border-color:#ef4444;">🔥 URGENTES<br>LazyColumn(listaUrgente)</div>
+                            <div class="wire-box" style="border-color:#22c55e;">✅ NORMALES<br>LazyColumn(listaNormal)</div>
+                        </div>
+                    </div>
+                    <p style="font-size:0.82rem; color:#94a3b8;"><strong>Variante clave:</strong> En vez de filtrar con botones, ves ambas listas a la vez (o una debajo de otra con dos `LazyColumn` con `weight(1f)` cada una).</p>
+                    <div class="code-header"><span>2 LazyColumns lado a lado</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar</button></div>
+<pre><code>Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = Modifier.weight(1f)) {
+        Text("🔥 URGENTES (${state.listaPedidoUrgente.size})", fontWeight = FontWeight.Bold, color = Color.Red)
+        LazyColumn { items(state.listaPedidoUrgente) { p -> CardPedido(p) } }
+    } // Aquí termina la Column
+    Column(modifier = Modifier.weight(1f)) {
+        Text("✅ NORMALES (${state.listaPedidoNormal.size})", fontWeight = FontWeight.Bold)
+        LazyColumn { items(state.listaPedidoNormal) { p -> CardPedido(p) } }
+    } // Aquí termina la Column
+} // Aquí termina la Row</code></pre>
+                </div>
+
+                <!-- COMBO 7 -->
+                <div class="combo-card">
+                    <div class="combo-title">7️⃣ Todo Scrollable en 1 Sola `LazyColumn` (`item` + `items`)</div>
+                    <div class="wireframe">
+                        <div>LazyColumn(fillMaxSize) {</div>
+                        <div style="padding-left:12px;">item { Cabecera + Todo el Formulario }</div>
+                        <div style="padding-left:12px;">items(listaPedidos) { CardPedido(it) }</div>
+                        <div>}</div>
+                    </div>
+                    <p style="font-size:0.82rem; color:#94a3b8;"><strong>Truco salva-vidas:</strong> Si tienes MUCHOS campos en el formulario y la lista de abajo se queda sin espacio en el móvil, mete el formulario dentro de `item { ... }` de la propia `LazyColumn`.</p>
+                    <div class="code-header"><span>LazyColumn única (Sin cortes)</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar</button></div>
+<pre><code>LazyColumn(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    item {
+        // Cabecera + Formulario completo + Botón Guardar
+        HorizontalDivider()
+    }
+    items(listaMostrada) { pedido ->
+        CardPedido(pedido)
+    }
+}</code></pre>
+                </div>
+
+                <!-- COMBO 8 -->
+                <div class="combo-card">
+                    <div class="combo-title">8️⃣ Cuadrícula 2 Columnas (`LazyVerticalGrid`)</div>
+                    <div class="wireframe">
+                        <div class="wire-row">
+                            <div class="wire-box">Pedido #1</div>
+                            <div class="wire-box">Pedido #2</div>
+                        </div>
+                        <div class="wire-row" style="margin-top:6px;">
+                            <div class="wire-box">Pedido #3</div>
+                            <div class="wire-box">Pedido #4</div>
+                        </div>
+                    </div>
+                    <p style="font-size:0.82rem; color:#94a3b8;"><strong>Cuándo usarla:</strong> Cuando piden "mostrar los pedidos/productos en 2 columnas" o tipo catálogo visual con foto grande.</p>
+                    <div class="code-header"><span>Grid de 2 Columnas</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar</button></div>
+<pre><code>LazyVerticalGrid(
+    columns = GridCells.Fixed(2),
+    modifier = Modifier.weight(1f),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp)
+) {
+    items(listaMostrada) { pedido -> CardPedido(pedido) }
+}</code></pre>
+                </div>
+
+                <!-- COMBO 9 -->
+                <div class="combo-card">
+                    <div class="combo-title">9️⃣ Formulario Izquierda | Pedidos Derecha (Tablet / Apaisado)</div>
+                    <div class="wireframe">
+                        <div class="wire-row">
+                            <div class="wire-box">Columna Izq (weight 1f)<br>Todo el Formulario<br>+ Botón Guardar</div>
+                            <div style="width:2px; background:#475569;"></div>
+                            <div class="wire-box">Columna Der (weight 1f)<br>Filtro + LazyColumn<br>de Pedidos</div>
+                        </div>
+                    </div>
+                    <p style="font-size:0.82rem; color:#94a3b8;"><strong>Cuándo usarla:</strong> Si el enunciado pide "en la parte izquierda se introducen los datos y en la derecha se ven los resultados".</p>
+                    <div class="code-header"><span>Split Izquierda / Derecha</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar</button></div>
+<pre><code>Row(modifier = Modifier.fillMaxSize().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+        // Formulario + Botón
+    } // Aquí termina la Column
+    VerticalDivider()
+    Column(modifier = Modifier.weight(1f)) {
+        LazyColumn(modifier = Modifier.weight(1f)) { items(listaMostrada) { CardPedido(it) } }
+    } // Aquí termina la Column
+} // Aquí termina la Row</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             SECCIÓN 2B: MISMA ELECCIÓN DE 3 OPCIONES DE 5 MANERAS DISTINTAS
+             ========================================================================= -->
+        <section class="card-block" id="elegir-3-opciones">
+            <h2><span class="badge badge-green">Comparativa Clave</span> La MISMA Elección de 3 Opciones (<code>Peq / Med / Gra</code>) Hecha de 5 Maneras Distintas</h2>
+            <p style="color:#cbd5e1;">
+                Imagina que el examen te pide elegir entre <strong>3 opciones</strong> (por ejemplo: <code>enum class TamanoPizza { Peq, Med, Gra }</code>). Aquí ves exactamente cómo se programa <strong>el mismo estado</strong> en 5 controles distintos (y qué cambia si eliges <strong>varias</strong> a la vez con <code>Checkbox</code>):
+            </p>
+
+            <div class="alert-box blue">
+                <strong>💡 Base común en <code>datos/</code> y <code>ViewModel</code> (Sirve IDÉNTICA para las formas 1, 2, 3, 4 y 5A):</strong>
+<pre style="margin-top:8px;"><code>// Enum de 3 opciones:
+enum class TamanoPizza { Peq, Med, Gra }
+
+// En tu UIState:
+val tamanoPizza: TamanoPizza = TamanoPizza.Peq
+
+// En tu ViewModel:
+fun actualizarTamanoPizza(nuevo: TamanoPizza) {
+    _uiState.update { it.copy(tamanoPizza = nuevo) }
+}</code></pre>
+            </div>
+
+            <div class="combo-grid">
+                <!-- FORMA 1: RADIOBUTTONS -->
+                <div class="combo-card">
+                    <div class="combo-title">1️⃣ Con <code>RadioButton</code> (En Fila o Columna)</div>
+                    <p style="font-size:0.82rem; color:#94a3b8;">Solo permite 1 elegida. Si lo pones en <code>Row</code> quedan horizontales; si cambias <code>Row</code> por <code>Column</code>, quedan uno debajo de otro.</p>
+                    <div class="code-header"><span>RadioButton (Elegir 1 de 3)</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar</button></div>
+<pre><code>Row(verticalAlignment = Alignment.CenterVertically) { // Cambia Row por Column si los quieres verticales
+    TamanoPizza.entries.forEach { opcion ->
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.clickable { vm.actualizarTamanoPizza(opcion) }
+        ) {
+            RadioButton(
+                selected = (state.tamanoPizza == opcion),
+                onClick = { vm.actualizarTamanoPizza(opcion) }
+            )
+            Text(opcion.name, modifier = Modifier.padding(end = 8.dp))
+        } // Aquí termina la Row
+    }
+} // Aquí termina la Row</code></pre>
+                </div>
+
+                <!-- FORMA 2: LISTA DESPLEGABLE (DROPDOWNMENU) -->
+                <div class="combo-card">
+                    <div class="combo-title">2️⃣ Con Lista Desplegable (<code>DropdownMenu</code>)</div>
+                    <p style="font-size:0.82rem; color:#94a3b8;">Ahorra espacio. Al pulsar el botón/caja se abre un menú flotante encima y al tocar una opción se cierra solo.</p>
+                    <div class="code-header"><span>DropdownMenu (Elegir 1 de 3)</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar</button></div>
+<pre><code>var menuAbierto by remember { mutableStateOf(false) }
+
+Box(modifier = Modifier.fillMaxWidth()) {
+    OutlinedButton(onClick = { menuAbierto = true }, modifier = Modifier.fillMaxWidth()) {
+        Text("Tamaño: ${state.tamanoPizza.name} ▾")
+    }
+    DropdownMenu(expanded = menuAbierto, onDismissRequest = { menuAbierto = false }) {
+        TamanoPizza.entries.forEach { opcion ->
+            DropdownMenuItem(
+                text = { Text(opcion.name) },
+                onClick = {
+                    vm.actualizarTamanoPizza(opcion)
+                    menuAbierto = false
+                }
+            )
+        }
+    }
+}</code></pre>
+                </div>
+
+                <!-- FORMA 3: 3 BOTONES EN FILA -->
+                <div class="combo-card">
+                    <div class="combo-title">3️⃣ Con 3 <code>Button</code> (El elegido cambia de color)</div>
+                    <p style="font-size:0.82rem; color:#94a3b8;">Muy visual tipo "pestañas". El botón seleccionado va en color <code>primary</code> y los demás en gris.</p>
+                    <div class="code-header"><span>Row de 3 Botones</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar</button></div>
+<pre><code>Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    TamanoPizza.entries.forEach { opcion ->
+        val estaElegido = (state.tamanoPizza == opcion)
+        Button(
+            onClick = { vm.actualizarTamanoPizza(opcion) },
+            modifier = Modifier.weight(1f),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (estaElegido) MaterialTheme.colorScheme.primary else Color.DarkGray
+            )
+        ) {
+            Text(opcion.name)
+        }
+    }
+} // Aquí termina la Row</code></pre>
+                </div>
+
+                <!-- FORMA 4: DESPLEGABLE INLINE ACORDEON -->
+                <div class="combo-card">
+                    <div class="combo-title">4️⃣ Con Desplegable Inline (Acordeón <code>▲/▼</code>)</div>
+                    <p style="font-size:0.82rem; color:#94a3b8;">Igual que en <code>practicaExamen</code>: pulsas el título, se abren las 3 opciones debajo y al elegir una se contrae.</p>
+                    <div class="code-header"><span>Acordeón ▼/▲</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar</button></div>
+<pre><code>var abierto by remember { mutableStateOf(false) }
+
+Row(modifier = Modifier.fillMaxWidth().clickable { abierto = !abierto }.padding(6.dp)) {
+    Text("Tamaño: ${state.tamanoPizza.name}", fontWeight = FontWeight.Bold)
+    Spacer(Modifier.weight(1f))
+    Text(if (abierto) " ▲" else " ▼")
+} // Aquí termina la Row
+if (abierto) {
+    Column(modifier = Modifier.padding(start = 12.dp)) {
+        TamanoPizza.entries.forEach { opcion ->
+            Text(
+                text = "• ${opcion.name}",
+                modifier = Modifier.fillMaxWidth().clickable {
+                    vm.actualizarTamanoPizza(opcion)
+                    abierto = false
+                }.padding(6.dp)
+            )
+        }
+    } // Aquí termina la Column
+}</code></pre>
+                </div>
+
+                <!-- FORMA 5A: CHECKBOX EXCLUSIVO (SOLO 1) -->
+                <div class="combo-card">
+                    <div class="combo-title">5️⃣A Con <code>Checkbox</code> (Solo 1 a la vez — Exclusivo)</div>
+                    <p style="font-size:0.82rem; color:#94a3b8;">Visualmente son cuadraditos (<code>Checkbox</code>), pero en el estado sigues teniendo <strong>1 única variable</strong> (<code>tamanoPizza</code>), así que al marcar uno se desmarcan los otros dos.</p>
+                    <div class="code-header"><span>Checkbox Exclusivo (1 de 3)</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar</button></div>
+<pre><code>Row(verticalAlignment = Alignment.CenterVertically) {
+    TamanoPizza.entries.forEach { opcion ->
+        Checkbox(
+            checked = (state.tamanoPizza == opcion),
+            onCheckedChange = { marcado ->
+                if (marcado) vm.actualizarTamanoPizza(opcion)
+            }
+        )
+        Text(opcion.name, modifier = Modifier.padding(end = 8.dp))
+    }
+} // Aquí termina la Row</code></pre>
+                </div>
+
+                <!-- FORMA 5B: CHECKBOX MULTIPLE (VARIOS A LA VEZ) -->
+                <div class="combo-card" style="border: 1px solid rgba(16,185,129,0.35);">
+                    <div class="combo-title" style="color:#34d399;">5️⃣B Con <code>Checkbox</code> MÚLTIPLE (Elegir 1, 2 o las 3 a la vez)</div>
+                    <p style="font-size:0.82rem; color:#94a3b8;"><strong>¡OJO! Aquí SÍ cambia el UIState:</strong> en vez de guardar 1 valor, guardas un <code>Set&lt;TamanoPizza&gt;</code> (o 3 <code>Boolean</code>). Añadir = <code>+</code>, Quitar = <code>-</code>.</p>
+                    <div class="code-header"><span>UIState + VM + UI para Múltiples Checkbox</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar</button></div>
+<pre><code>// 1) En UIState (Set permite varios seleccionados sin duplicados):
+val opcionesMarcadas: Set&lt;TamanoPizza&gt; = emptySet()
+
+// 2) En ViewModel (añade o quita según esté marcado):
+fun toggleOpcion(opcion: TamanoPizza) {
+    _uiState.update { actual ->
+        val nuevoSet = if (opcion in actual.opcionesMarcadas) {
+            actual.opcionesMarcadas - opcion // Quitar si ya estaba
+        } else {
+            actual.opcionesMarcadas + opcion // Añadir si no estaba
+        }
+        actual.copy(opcionesMarcadas = nuevoSet)
+    }
+}
+
+// 3) En la Pantalla:
+Row(verticalAlignment = Alignment.CenterVertically) {
+    TamanoPizza.entries.forEach { opcion ->
+        Checkbox(
+            checked = (opcion in state.opcionesMarcadas),
+            onCheckedChange = { vm.toggleOpcion(opcion) }
+        )
+        Text(opcion.name, modifier = Modifier.padding(end = 8.dp))
+    }
+} // Aquí termina la Row</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             SECCIÓN 2C: PLANTILLAS DE BOTONES, COLORES, RADIOBUTTON, CHECKBOX, SWITCH, CARDS
+             ========================================================================= -->
+        <section class="card-block" id="plantillas-controles">
+            <h2><span class="badge badge-amber">Catálogo Copiar/Pegar</span> Plantillas de Botones, Colores, RadioButton, Checkbox, Switch, TextField y Cards</h2>
+            <p style="color:#cbd5e1;">
+                Todas las variantes de estilo y color más usadas en examen listas para copiar y pegar (cada bloque indica exactamente qué parámetro cambiar).
+            </p>
+
+            <div class="tabs-bar">
+                <button class="tab-btn active" onclick="cambiarTab('pc', 'pc_botones', this)">🔘 Tipos de Botones</button>
+                <button class="tab-btn" onclick="cambiarTab('pc', 'pc_colores', this)">🎨 Tabla de Colores (Color.* / Hex / Tema)</button>
+                <button class="tab-btn" onclick="cambiarTab('pc', 'pc_radios', this)">⭕ RadioButtons (Colores y Formas)</button>
+                <button class="tab-btn" onclick="cambiarTab('pc', 'pc_checks', this)">☑️ Checkbox y Switch (Colores y Variantes)</button>
+                <button class="tab-btn" onclick="cambiarTab('pc', 'pc_cards', this)">🗂️ Cards y OutlinedTextField (Bordes, Iconos, Error)</button>
+            </div>
+
+            <!-- TAB 1: BOTONES -->
+            <div id="pc_botones" class="tab-panel active">
+                <div class="code-header">
+                    <span>🔘 TODOS LOS TIPOS DE BOTONES EN MATERIAL 3 (Copiar/Pegar)</span>
+                    <button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar Botones</button>
+                </div>
+<pre><code>// 1. BOTÓN NORMAL RELLENO (El clásico de Guardar)
+Button(
+    onClick = { vm.guardar() },
+    modifier = Modifier.fillMaxWidth()
+) {
+    Text("Guardar Pedido")
+}
+
+// 2. BOTÓN CON COLOR PERSONALIZADO (Ej: Verde Guardar o Rojo Borrar)
+Button(
+    onClick = { vm.borrar() },
+    colors = ButtonDefaults.buttonColors(
+        containerColor = Color.Red,        // Fondo del botón (o Color(0xFF16A34A) verde)
+        contentColor = Color.White         // Color del texto/icono
+    )
+) {
+    Text("Borrar Todo")
+}
+
+// 3. BOTÓN CON BORDE (OutlinedButton - Ideal para filtros o botones secundarios)
+OutlinedButton(
+    onClick = { vm.limpiar() },
+    border = BorderStroke(1.5.dp, Color(0xFF38BDF8))
+) {
+    Text("Limpiar Formulario", color = Color(0xFF38BDF8))
+}
+
+// 4. BOTÓN CON SOMBRA/RELIEVE (ElevatedButton) y TONO SUAVE (FilledTonalButton)
+Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    ElevatedButton(onClick = { /* ... */ }) { Text("Con Relieve") }
+    FilledTonalButton(onClick = { /* ... */ }) { Text("Tonal Suave") }
+} // Aquí termina la Row
+
+// 5. BOTÓN SOLO TEXTO (TextButton - Típico para "Cancelar" en un Diálogo)
+TextButton(onClick = { cerrarDialogo = true }) {
+    Text("Cancelar", color = Color.Red)
+}
+
+// 6. BOTÓN CON ICONO + TEXTO + ESQUINAS MENOS REDONDAS + DESHABILITADO SI VACÍO
+Button(
+    onClick = { vm.anadir() },
+    enabled = state.nombre.isNotBlank(),   // Gris automático si está vacío
+    shape = RoundedCornerShape(8.dp)       // Esquinas más cuadradas
+) {
+    Icon(Icons.Default.Add, contentDescription = null)
+    Spacer(Modifier.width(6.dp))
+    Text("Añadir")
+}
+
+// 7. BOTÓN SOLO ICONO (IconButton - Papelera en tarjetas o flecha)
+IconButton(onClick = { vm.borrar(item) }) {
+    Icon(Icons.Default.Delete, contentDescription = "Borrar", tint = Color.Red)
+}
+
+// 8. FILA DE 3 BOTONES QUE CAMBIAN DE COLOR SEGÚN EL SELECCIONADO
+Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    listOf("Todos", "Urgentes", "Normales").forEach { nombre ->
+        val activo = (state.filtro == nombre)
+        Button(
+            onClick = { vm.cambiarFiltro(nombre) },
+            modifier = Modifier.weight(1f),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (activo) MaterialTheme.colorScheme.primary else Color.DarkGray
+            )
+        ) {
+            Text(nombre, maxLines = 1)
+        }
+    }
+} // Aquí termina la Row</code></pre>
+            </div>
+
+            <!-- TAB 2: COLORES -->
+            <div id="pc_colores" class="tab-panel">
+                <div class="code-header">
+                    <span>🎨 GUÍA COMPLETA DE COLORES (Color.*, Hexadecimal 0xFF... y MaterialTheme)</span>
+                    <button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar Colores</button>
+                </div>
+<pre><code>// 1️⃣ COLORES PREDETERMINADOS DIRECTOS DE KOTLIN (No hace falta saber el código)
+Color.Red          // Rojo
+Color.Green        // Verde chillón (para fondos suaves mejor usar Color(0xFFC8E6C9))
+Color.Blue         // Azul
+Color.Yellow       // Amarillo
+Color.Cyan         // Azul claro / Cian
+Color.Magenta      // Rosa fuerte
+Color.Black        // Negro
+Color.White        // Blanco
+Color.Gray         // Gris normal
+Color.DarkGray     // Gris oscuro (ideal para subtítulos o botones inactivos)
+Color.LightGray    // Gris clarito
+Color.Transparent  // Transparente
+
+// 2️⃣ COLORES PASTEL SUAVES EN HEXADECIMAL (¡SIEMPRE empiezan por 0xFF!)
+Color(0xFFFFCDD2)  // 🔴 Rojo pastel suave (Típico para Card URGENTE)
+Color(0xFFC8E6C9)  // 🟢 Verde pastel suave (Típico para Card NORMAL / COMPLETADA)
+Color(0xFFBBDEFB)  // 🔵 Azul pastel suave
+Color(0xFFFFF9C4)  // 🟡 Amarillo pastel suave
+Color(0xFFE1BEE7)  // 🟣 Morado pastel suave
+Color(0xFFFFE0B2)  // 🟠 Naranja pastel suave
+
+// 3️⃣ COLORES DEL TEMA MATERIAL 3 (Se adaptan a modo claro/oscuro)
+MaterialTheme.colorScheme.primary             // Color principal de la app
+MaterialTheme.colorScheme.secondary           // Color secundario
+MaterialTheme.colorScheme.primaryContainer    // Fondo suave del color principal
+MaterialTheme.colorScheme.secondaryContainer  // Fondo suave secundario
+MaterialTheme.colorScheme.error               // Rojo de error del tema
+MaterialTheme.colorScheme.onSurfaceVariant    // Gris elegante para subtítulos
+
+// 4️⃣ COLOR CONDICIONAL CON if / else (Muy típico en examen)
+val colorTarjeta = if (pedido.urgente) Color(0xFFFFCDD2) else Color(0xFFC8E6C9)
+val colorTexto   = if (stock == 0) Color.Red else Color.Black</code></pre>
+            </div>
+
+            <!-- TAB 3: RADIOBUTTONS -->
+            <div id="pc_radios" class="tab-panel">
+                <div class="code-header">
+                    <span>⭕ PLANTILLAS DE RADIOBUTTON (Horizontal, Vertical, Colores y Row Clickable)</span>
+                    <button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar RadioButtons</button>
+                </div>
+<pre><code>// 1. RADIOBUTTON EN HORIZONTAL (Row) CON TEXTO CLICKABLE Y COLOR PERSONALIZADO
+Row(
+    modifier = Modifier.fillMaxWidth(),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(12.dp)
+) {
+    TipoCarne.entries.forEach { opcion ->
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.clickable { vm.actualizarCarne(opcion) } // Permite pulsar también el texto
+        ) {
+            RadioButton(
+                selected = (state.carne == opcion),
+                onClick = { vm.actualizarCarne(opcion) },
+                colors = RadioButtonDefaults.colors(
+                    selectedColor = Color(0xFF2563EB),   // Color del círculo marcado
+                    unselectedColor = Color.Gray         // Color cuando no está marcado
+                )
+            )
+            Text(text = opcion.name)
+        } // Aquí termina la Row
+    }
+} // Aquí termina la Row
+
+// 2. RADIOBUTTON EN VERTICAL (Column - Uno debajo de otro, útil si hay texto largo)
+Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    TamanoPizza.entries.forEach { tam ->
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().clickable { vm.actualizarTamano(tam) }
+        ) {
+            RadioButton(
+                selected = (state.tamano == tam),
+                onClick = { vm.actualizarTamano(tam) }
+            )
+            Text(text = "Tamaño ${tam.name}", fontWeight = if (state.tamano == tam) FontWeight.Bold else FontWeight.Normal)
+        } // Aquí termina la Row
+    }
+} // Aquí termina la Column</code></pre>
+            </div>
+
+            <!-- TAB 4: CHECKBOX Y SWITCH -->
+            <div id="pc_checks" class="tab-panel">
+                <div class="code-header">
+                    <span>☑️ PLANTILLAS DE CHECKBOX Y SWITCH (Colores, Texto Clickable y Múltiples)</span>
+                    <button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar Checkbox/Switch</button>
+                </div>
+<pre><code>// 1. CHECKBOX ÚNICO CON COLOR PERSONALIZADO + FILA ENTERA CLICKABLE
+Row(
+    verticalAlignment = Alignment.CenterVertically,
+    modifier = Modifier.clickable { vm.actualizarQueso(!state.llevaQueso) }
+) {
+    Checkbox(
+        checked = state.llevaQueso,
+        onCheckedChange = { vm.actualizarQueso(it) },
+        colors = CheckboxDefaults.colors(
+            checkedColor = Color(0xFF16A34A),   // Fondo verde cuando se marca
+            checkmarkColor = Color.White,       // Color del tick ✔
+            uncheckedColor = Color.DarkGray     // Borde cuando está desmarcado
+        )
+    )
+    Text("Con queso extra", fontWeight = FontWeight.Bold)
+} // Aquí termina la Row
+
+// 2. GRUPO DE VARIOS CHECKBOX EN COLUMNA (Con Set&lt;MiEnum&gt; en UIState)
+Column {
+    ExtraPizza.entries.forEach { extra ->
+        val marcado = extra in state.extrasElegidos
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().clickable { vm.toggleExtra(extra) }
+        ) {
+            Checkbox(checked = marcado, onCheckedChange = { vm.toggleExtra(extra) })
+            Text(extra.name)
+        } // Aquí termina la Row
+    }
+} // Aquí termina la Column
+
+// 3. SWITCH (INTERRUPTOR) CON COLORES DE URGENTE (Rojo al activar)
+Row(
+    modifier = Modifier.fillMaxWidth(),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.SpaceBetween
+) {
+    Text(
+        text = if (state.esUrgente) "🔥 Pedido URGENTE" else "✅ Pedido Normal",
+        fontWeight = FontWeight.Bold,
+        color = if (state.esUrgente) Color.Red else Color.Unspecified
+    )
+    Switch(
+        checked = state.esUrgente,
+        onCheckedChange = { vm.cambiarUrgente(it) },
+        colors = SwitchDefaults.colors(
+            checkedThumbColor = Color.White,
+            checkedTrackColor = Color.Red,
+            uncheckedThumbColor = Color.DarkGray,
+            uncheckedTrackColor = Color.LightGray
+        )
+    )
+} // Aquí termina la Row</code></pre>
+            </div>
+
+            <!-- TAB 5: CARDS Y OUTLINEDTEXTFIELD -->
+            <div id="pc_cards" class="tab-panel">
+                <div class="code-header">
+                    <span>🗂️ PLANTILLAS DE CARDS Y OUTLINEDTEXTFIELD (Colores, Bordes, Error e Iconos)</span>
+                    <button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar Cards/TextField</button>
+                </div>
+<pre><code>// 1. CARD CON COLOR CONDICIONAL + BORDE + SOMBRA + CLICKABLE
+Card(
+    modifier = Modifier
+        .fillMaxWidth()
+        .padding(vertical = 4.dp)
+        .clickable { vm.alPulsarTarjeta(item) },
+    colors = CardDefaults.cardColors(
+        containerColor = if (item.urgente) Color(0xFFFFCDD2) else Color(0xFFC8E6C9)
+    ),
+    border = BorderStroke(1.5.dp, if (item.urgente) Color.Red else Color(0xFF16A34A)),
+    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+    shape = RoundedCornerShape(12.dp)
+) {
+    Column(modifier = Modifier.padding(12.dp)) {
+        Text("Título tarjeta", fontWeight = FontWeight.Bold, color = Color.Black)
+    } // Aquí termina la Column
+}
+
+// 2. OUTLINEDTEXTFIELD CON ICONO, BOTÓN LIMPIAR (X) Y MENSAJE DE ERROR ROJO
+OutlinedTextField(
+    value = state.textoBuscado,
+    onValueChange = { vm.cambiarTexto(it) },
+    label = { Text("Nombre del cliente") },
+    placeholder = { Text("Ej: Laura") },
+    singleLine = true,
+    isError = state.hayError, // Se pone el borde rojo automáticamente si hayError == true
+    supportingText = {
+        if (state.hayError) Text("Este campo no puede estar vacío", color = Color.Red)
+    },
+    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+    trailingIcon = {
+        if (state.textoBuscado.isNotEmpty()) {
+            IconButton(onClick = { vm.cambiarTexto("") }) {
+                Icon(Icons.Default.Close, contentDescription = "Limpiar")
+            }
+        }
+    },
+    modifier = Modifier.fillMaxWidth()
+)</code></pre>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             SECCIÓN 3: TODAS LAS VARIANTES DE LISTAS (1 LISTA VS 2 LISTAS VS FILTRO)
+             ========================================================================= -->
+        <section class="card-block" id="combos-listas">
+            <h2><span class="badge badge-green">Paso 3</span> Cómo manejar las Listas en Examen (1 Lista vs 2 Listas + Mostrar Pedidos)</h2>
+            <p style="color:#cbd5e1;">
+                Como dijiste, en el examen puede caer <strong>solo una lista</strong>, <strong>dos listas</strong> (urgente/normal o por tipo), mostrarlas juntas, filtrarlas con botones o mover elementos de una a otra. Aquí tienes la comparativa directa:
+            </p>
+
+            <table class="exam-table">
+                <thead>
+                    <tr>
+                        <th>Qué pide el examen</th>
+                        <th>Cómo declararlo en <code>UIState</code></th>
+                        <th>Cómo guardar en <code>ViewModel</code></th>
+                        <th>Cómo mostrarlo en pantalla (<code>LazyColumn</code>)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Caso A: Solo 1 lista normal</strong><br>(Sin prioridades ni filtros)</td>
+                        <td><code>val listaPedidos: List&lt;Pedido&gt; = emptyList()</code></td>
+                        <td><code>estado.copy(listaPedidos = estado.listaPedidos + nuevoPedido)</code></td>
+                        <td><code>items(state.listaPedidos) { p -&gt; CardPedido(p) }</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Caso B: 2 listas en UIState + Botones de Filtro</strong><br>(Exacto a tu <code>practicaExamen</code>)</td>
+                        <td><code>val listaUrgente: List&lt;Pedido&gt; = emptyList()</code><br><code>val listaNormal: List&lt;Pedido&gt; = emptyList()</code><br><code>val filtroMostrado: String = "TODOS"</code></td>
+                        <td><code>if (nuevo.prioridad == URGENTE)</code> suma a <code>listaUrgente + nuevo</code>, si no a <code>listaNormal + nuevo</code>.</td>
+                        <td><code>val lista = when(state.filtroMostrado) { "URGENTES" -> state.listaUrgente; "NORMALES" -> state.listaNormal; else -> state.listaUrgente + state.listaNormal }</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Caso C: 2 listas en UIState mostradas a la vez</strong><br>(Sin botones de filtro)</td>
+                        <td>Igual que Caso B (con 2 listas).</td>
+                        <td>Igual que Caso B.</td>
+                        <td>2 <code>LazyColumn</code> (una debajo de otra con título o lado a lado en un <code>Row</code>) — <em>¡Nunca metas una LazyColumn dentro de otra LazyColumn!</em></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Caso D: 1 sola lista + <code>filter { }</code></strong><br>(También muy común en clase)</td>
+                        <td><code>val listaPedidos: List&lt;Pedido&gt; = emptyList()</code><br><code>val soloUrgentes: Boolean? = null</code></td>
+                        <td>Siempre sumas a <code>listaPedidos + nuevo</code>. El filtro solo cambia <code>soloUrgentes</code>.</td>
+                        <td><code>val lista = when(state.soloUrgentes) { true -> state.listaPedidos.filter { it.prioridad == URGENTE }; false -> ...; null -> state.listaPedidos }</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- =========================================================================
+             SECCIÓN 4: TRADUCTOR RÁPIDO (QUÉ CAMBIAR EN CADA ARCHIVO)
+             ========================================================================= -->
+        <section class="card-block" id="tabla-cambios">
+            <h2><span class="badge badge-amber">Paso 4</span> Guía Rápida: Qué cambiar exactamente para ir volando</h2>
+            <p style="color:#cbd5e1;">
+                Casi todos los ejercicios cambian solo los nombres del dominio (Restaurante ➔ Taller, Veterinaria, Biblioteca, Gimnasio...). Usa esta tabla para adaptar cualquier plantilla en 2 minutos:
+            </p>
+            <table class="exam-table">
+                <thead>
+                    <tr>
+                        <th>Si el enunciado habla de...</th>
+                        <th>Cambia en <code>datos/</code> (Estado y Modelos)</th>
+                        <th>Cambia en <code>ui/ViewModel</code></th>
+                        <th>Cambia en <code>Pantalla.kt</code> (Visual)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Un texto o número escrito</strong><br>(Ej: Cantidad, Nombre cliente, Matrícula)</td>
+                        <td><code>val cantidad: Int = 0</code> (o <code>String = ""</code>)</td>
+                        <td><code>fun actualizarCantidad(n: Int) = _uiState.update { it.copy(cantidad = n) }</code></td>
+                        <td><code>OutlinedTextField(value = state.cantidad.toString(), onValueChange = { vm.actualizarCantidad(it.toIntOrNull() ?: 0) })</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Un Checkbox o Switch</strong><br>(Ej: ¿Con queso?, ¿Urgente?, ¿Socio?)</td>
+                        <td><code>val llevaQueso: Boolean = false</code></td>
+                        <td><code>fun actualizarQueso(b: Boolean) = _uiState.update { it.copy(llevaQueso = b) }</code></td>
+                        <td><code>Row(verticalAlignment = CenterVertically) { Checkbox(checked = state.llevaQueso, onCheckedChange = { vm.actualizarQueso(it) }); Text("Queso") }</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Elegir 1 de 2–4 opciones</strong><br>(Ej: Pollo/Ternera, Peq/Med/Gra)</td>
+                        <td><code>enum class TipoCarne { Pollo, Ternera }</code> + <code>val carne: TipoCarne = TipoCarne.Pollo</code></td>
+                        <td><code>fun actualizarCarne(c: TipoCarne) = _uiState.update { it.copy(carne = c) }</code></td>
+                        <td><code>TipoCarne.entries.forEach { RadioButton(selected = state.carne == it, onClick = { vm.actualizarCarne(it) }); Text(it.name) }</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Elegir 1 de muchas opciones</strong><br>(Ej: Países, Provincias, Menú)</td>
+                        <td><code>val tipoPizza: TipoPizza = TipoPizza.Margarita</code></td>
+                        <td><code>fun actualizarTipoPizza(t: TipoPizza) = _uiState.update { it.copy(tipoPizza = t) }</code></td>
+                        <td><code>DropdownMenuBox</code> con <code>TipoPizza.entries.forEach { DropdownMenuItem(...) }</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mostrar lista heterogénea</strong><br>(Ej: Pedido con Hamburguesa + Pizza)</td>
+                        <td><code>open class Producto(...)</code> + <code>val productos: List&lt;Producto&gt;</code></td>
+                        <td><code>val prods = listOf(Hamburguesa(...), Pizza(...))</code></td>
+                        <td>Dentro de <code>CardPedido</code>: <code>pedido.productos.forEach { prod -> when(prod) { is Hamburguesa -> ...; is Pizza -> ... } }</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- =========================================================================
+             SECCIÓN 5: PLANTILLAS COPIAR / PEGAR COMPLETAS
+             ========================================================================= -->
+        <section class="card-block" id="plantilla-a">
+            <h2><span class="badge badge-green">Plantilla A</span> COPIAR/PEGAR: 1 Lista + Formulario 1 Columna + Checkbox + Mostrar Items</h2>
+            <p style="color:#cbd5e1;">
+                La plantilla más directa y rápida si en el examen <strong>solo piden 1 lista</strong> (por ejemplo: apuntar alumnos, tareas, reservas o compras con un campo escrito, un selector y un checkbox). Cambia solo lo que lleva <code>[CAMBIA]</code>.
+            </p>
+
+            <div class="code-header">
+                <span>PLANTILLA A COMPLETA — Estado + ViewModel + Pantalla (Solo 1 Lista)</span>
+                <button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar Todo</button>
+            </div>
+<pre><code>// ==================== 1. CARPETA datos (Modelo y UIState) ====================
+enum class CategoriaItem { OPCION_1, OPCION_2, OPCION_3 } // [CAMBIA las opciones]
+
+data class MiRegistro( // [CAMBIA el nombre: Reserva, Compra, Tarea...]
+    val id: Int,
+    val textoEscrito: String,
+    val cantidad: Int,
+    val categoria: CategoriaItem,
+    val marcadoExtra: Boolean
+)
+
+data class Plantilla1ListaUIState(
+    // 1) Campos actuales del formulario
+    val textoInput: String = "",
+    val cantidadInput: Int = 1,
+    val categoriaElegida: CategoriaItem = CategoriaItem.OPCION_1,
+    val checkExtra: Boolean = false,
+    // 2) La ÚNICA lista donde se van guardando
+    val listaRegistros: List&lt;MiRegistro&gt; = emptyList()
+)
+
+// ==================== 2. CARPETA ui (ViewModel) ====================
+class Plantilla1ListaViewModel : ViewModel() {
+    private val _uiState = MutableStateFlow(Plantilla1ListaUIState())
+    val uiState = _uiState.asStateFlow()
+
+    private var contadorId = 1
+
+    fun cambiarTexto(nuevo: String) = _uiState.update { it.copy(textoInput = nuevo) }
+    fun cambiarCantidad(nueva: Int) = _uiState.update { it.copy(cantidadInput = nueva) }
+    fun cambiarCategoria(cat: CategoriaItem) = _uiState.update { it.copy(categoriaElegida = cat) }
+    fun cambiarCheck(valor: Boolean) = _uiState.update { it.copy(checkExtra = valor) }
+
+    fun guardarRegistro() {
+        _uiState.update { actual ->
+            if (actual.textoInput.isBlank()) return@update actual // Evita guardar vacío
+
+            val nuevo = MiRegistro(
+                id = contadorId++,
+                textoEscrito = actual.textoInput,
+                cantidad = actual.cantidadInput,
+                categoria = actual.categoriaElegida,
+                marcadoExtra = actual.checkExtra
+            )
+
+            // Añadimos (+ nuevo) y reseteamos el formulario a valores por defecto
+            actual.copy(
+                listaRegistros = actual.listaRegistros + nuevo,
+                textoInput = "",
+                cantidadInput = 1,
+                categoriaElegida = CategoriaItem.OPCION_1,
+                checkExtra = false
+            )
+        }
+    }
+
+    fun borrarRegistro(item: MiRegistro) {
+        _uiState.update { it.copy(listaRegistros = it.listaRegistros - item) }
+    }
+}
+
+// ==================== 3. PANTALLA COMPOSABLE (UI) ====================
+@Composable
+fun PantallaPlantilla1Lista(
+    modifier: Modifier = Modifier,
+    vm: Plantilla1ListaViewModel = viewModel()
+) {
+    val state by vm.uiState.collectAsState()
+
+    Column(
+        modifier = modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        // CABECERA CENTRADA CON COLOR DEL TEMA
+        Text(
+            text = "MI APLICACIÓN", // [CAMBIA]
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth() // ¡Clave para que centre!
+        )
+
+        // DATOS ESCRITOS (Texto + Número en la misma fila)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = state.textoInput,
+                onValueChange = { vm.cambiarTexto(it) },
+                label = { Text("Nombre / Descripción") },
+                singleLine = true,
+                modifier = Modifier.weight(2f)
+            )
+            OutlinedTextField(
+                value = if (state.cantidadInput == 0) "" else state.cantidadInput.toString(),
+                onValueChange = { vm.cambiarCantidad(it.toIntOrNull() ?: 0) },
+                label = { Text("Cant.") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+                modifier = Modifier.weight(1f)
+            )
+        } // Aquí termina la Row
+
+        // DATOS ELEGIDOS (RadioButtons desde el Enum)
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            CategoriaItem.entries.forEach { cat ->
+                RadioButton(
+                    selected = (state.categoriaElegida == cat),
+                    onClick = { vm.cambiarCategoria(cat) }
+                )
+                Text(cat.name, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(end = 6.dp))
+            }
+        } // Aquí termina la Row
+
+        // CHECKBOX DE OPCIÓN EXTRA
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { vm.cambiarCheck(!state.checkExtra) }) {
+            Checkbox(checked = state.checkExtra, onCheckedChange = { vm.cambiarCheck(it) })
+            Text("Incluir opción extra")
+        } // Aquí termina la Row
+
+        // BOTÓN GUARDAR
+        Button(onClick = { vm.guardarRegistro() }, modifier = Modifier.fillMaxWidth()) {
+            Text("Guardar en la Lista")
+        }
+
+        HorizontalDivider()
+
+        Text("Registros guardados (${state.listaRegistros.size}):", fontWeight = FontWeight.Bold)
+
+        // LISTA SCROLLABLE CON LAZYCOLUMN
+        LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(state.listaRegistros) { item ->
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("#${item.id} - ${item.textoEscrito}", fontWeight = FontWeight.Bold)
+                            Text("Categoría: ${item.categoria.name} | Cant: ${item.cantidad}")
+                            if (item.marcadoExtra) {
+                                Text("✔ Con opción extra", color = MaterialTheme.colorScheme.primary)
+                            }
+                        } // Aquí termina la Column
+                        IconButton(onClick = { vm.borrarRegistro(item) }) {
+                            Icon(Icons.Default.Delete, contentDescription = "Borrar", tint = Color.Red)
+                        }
+                    } // Aquí termina la Row
+                }
+            }
+        }
+    } // Aquí termina la Column
+}</code></pre>
+        </section>
+
+        <section class="card-block" id="plantilla-b">
+            <h2><span class="badge badge-purple">Plantilla B (ESTRELLA)</span> Tu <code>practicaExamen</code> COMPLETA: 2 Columnas + Desplegables + Checkbox + 2 Listas + Mostrar Pedidos con Filtro</h2>
+            <p style="color:#cbd5e1;">
+                Esta es <strong>TU propia estructura exacta</strong> de <code>practicaExamen</code> terminada al 100%: incluye <code>Producto</code>, los <code>enum</code>, <code>Hamburguesa</code>, <code>Pizza</code>, <code>Pedido</code>, <code>RestauranteUIState</code> con <code>listaPedidoUrgente</code> y <code>listaPedidoNormal</code>, el <code>RestauranteViewModel</code> completo (con todas las funciones <code>actualizar...</code>), el formulario en <strong>2 columnas con desplegables <code>▲/▼</code></strong>, checkbox de queso, radio buttons de carne/tamaño/tipo, prioridad urgente/normal, botón de guardar <strong>y la zona inferior mostrando los pedidos guardados con botones de filtro</strong>!
+            </p>
+
+            <div class="tabs-bar">
+                <button class="tab-btn active" onclick="cambiarTab('pb', 'pb1', this)">1️⃣ datos/ (Modelos + Enums + UIState)</button>
+                <button class="tab-btn" onclick="cambiarTab('pb', 'pb2', this)">2️⃣ ui/RestauranteViewModel.kt</button>
+                <button class="tab-btn" onclick="cambiarTab('pb', 'pb3', this)">3️⃣ ui/pruebaExamenRestaurante (Pantalla Completa)</button>
+            </div>
+
+            <div id="pb1" class="tab-panel active">
+                <div class="code-header">
+                    <span>datos/ — Enums, Producto, Hamburguesa, Pizza, Pedido y RestauranteUIState</span>
+                    <button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar Capa Datos</button>
+                </div>
+<pre><code>package com.example.practicaexamen.datos
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import com.example.practicaexamen.R
+
+// 1. ENUMS (Opciones cerradas)
+enum class FiltroPrioridad { URGENTE, NORMAL }
+enum class TipoCarne { Pollo, Ternera }
+enum class TamanoPizza { Peq, Med, Gra }
+enum class TipoPizza { Romana, Margarita }
+enum class FiltroVistaLista { TODOS, URGENTES, NORMALES }
+
+// 2. CLASE PADRE ABIERTA (Permite meter Hamburguesa y Pizza dentro de List<Producto>)
+open class Producto(
+    @DrawableRes val imagen: Int,
+    @StringRes val nombre: Int,
+    @DrawableRes val bandera: Int
+)
+
+// 3. PRODUCTOS HIJOS
+data class Hamburguesa(
+    val cantidad: Int,
+    val carne: TipoCarne,
+    val llevaQueso: Boolean
+) : Producto(
+    imagen = R.drawable.burguer,
+    nombre = R.string.hamburguesa,
+    bandera = R.drawable.eeuu
+)
+
+data class Pizza(
+    val cantidad: Int,
+    val tamanoPizza: TamanoPizza,
+    val tipoPizza: TipoPizza
+) : Producto(
+    imagen = R.drawable.pizza,
+    nombre = R.string.pizza,
+    bandera = R.drawable.italia
+)
+
+// 4. CLASE PEDIDO (Lo que guardamos en las listas)
+data class Pedido(
+    val numeroPedido: Int,
+    val productos: List&lt;Producto&gt;,
+    val prioridad: FiltroPrioridad
+)
+
+// 5. UI STATE COMPLETO (Formulario + 2 Listas + Filtro de vista)
+data class RestauranteUIState(
+    // Campos Hamburguesa
+    val cantidadHamburguesa: Int = 0,
+    val carne: TipoCarne = TipoCarne.Pollo,
+    val llevaQueso: Boolean = false,
+
+    // Campos Pizza
+    val cantidadPizza: Int = 0,
+    val tamanoPizza: TamanoPizza = TamanoPizza.Peq,
+    val tipoPizza: TipoPizza = TipoPizza.Margarita,
+
+    // Prioridad del pedido actual
+    val prioridad: FiltroPrioridad = FiltroPrioridad.NORMAL,
+
+    // Dos listas separadas donde guardamos los pedidos
+    val listaPedidoUrgente: List&lt;Pedido&gt; = emptyList(),
+    val listaPedidoNormal: List&lt;Pedido&gt; = emptyList(),
+
+    // Qué lista mostramos abajo (TODOS, URGENTES o NORMALES)
+    val filtroVista: FiltroVistaLista = FiltroVistaLista.TODOS
+)</code></pre>
+            </div>
+
+            <div id="pb2" class="tab-panel">
+                <div class="code-header">
+                    <span>ui/RestauranteViewModel.kt — Completo (Guardar, Resetear, Actualizar todos los campos y Filtrar)</span>
+                    <button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar ViewModel</button>
+                </div>
+<pre><code>package com.example.practicaexamen.ui
+
+import androidx.lifecycle.ViewModel
+import com.example.practicaexamen.datos.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+class RestauranteViewModel : ViewModel() {
+
+    private val _restauranteUIState = MutableStateFlow(RestauranteUIState())
+    val restauranteUIState = _restauranteUIState.asStateFlow()
+
+    var numPedido: Int = 1
+
+    fun guardarPedido() {
+        _restauranteUIState.update { estado ->
+            // Solo añadimos al pedido los productos cuya cantidad sea > 0
+            // (Si quieres meter siempre los dos aunque sean 0, usa listOf(Hamburguesa(...), Pizza(...)))
+            val productos = buildList {
+                if (estado.cantidadHamburguesa > 0) {
+                    add(Hamburguesa(estado.cantidadHamburguesa, estado.carne, estado.llevaQueso))
+                }
+                if (estado.cantidadPizza > 0) {
+                    add(Pizza(estado.cantidadPizza, estado.tamanoPizza, estado.tipoPizza))
+                }
+            }
+
+            // Si no ha pedido nada (ambos 0), no guardamos pedido vacío
+            if (productos.isEmpty()) return@update estado
+
+            val nuevoPedido = Pedido(
+                numeroPedido = numPedido,
+                productos = productos,
+                prioridad = estado.prioridad
+            )
+            numPedido++
+
+            // Guardamos en listaPedidoNormal o listaPedidoUrgente y reseteamos formulario
+            if (nuevoPedido.prioridad == FiltroPrioridad.NORMAL) {
+                estado.copy(
+                    listaPedidoNormal = estado.listaPedidoNormal + nuevoPedido,
+                    cantidadHamburguesa = 0, carne = TipoCarne.Pollo, llevaQueso = false,
+                    cantidadPizza = 0, tamanoPizza = TamanoPizza.Peq, tipoPizza = TipoPizza.Margarita,
+                    prioridad = FiltroPrioridad.NORMAL
+                )
+            } else {
+                estado.copy(
+                    listaPedidoUrgente = estado.listaPedidoUrgente + nuevoPedido,
+                    cantidadHamburguesa = 0, carne = TipoCarne.Pollo, llevaQueso = false,
+                    cantidadPizza = 0, tamanoPizza = TamanoPizza.Peq, tipoPizza = TipoPizza.Margarita,
+                    prioridad = FiltroPrioridad.NORMAL
+                )
+            }
+        }
+    }
+
+    // Funciones para actualizar cada dato del formulario
+    fun actualizarCantidadHamburguesa(nuevoDato: Int) = _restauranteUIState.update { it.copy(cantidadHamburguesa = nuevoDato) }
+    fun actualizarCarne(nuevoDato: TipoCarne) = _restauranteUIState.update { it.copy(carne = nuevoDato) }
+    fun actualizarQueso(nuevoDato: Boolean) = _restauranteUIState.update { it.copy(llevaQueso = nuevoDato) }
+
+    fun actualizarCantidadPizzas(nuevoDato: Int) = _restauranteUIState.update { it.copy(cantidadPizza = nuevoDato) }
+    fun actualizarTamanoPizza(nuevoDato: TamanoPizza) = _restauranteUIState.update { it.copy(tamanoPizza = nuevoDato) }
+    fun actualizarTipoPizza(nuevoDato: TipoPizza) = _restauranteUIState.update { it.copy(tipoPizza = nuevoDato) }
+
+    fun actualizarPrioridad(nueva: FiltroPrioridad) = _restauranteUIState.update { it.copy(prioridad = nueva) }
+    fun cambiarFiltroVista(nuevoFiltro: FiltroVistaLista) = _restauranteUIState.update { it.copy(filtroVista = nuevoFiltro) }
+}</code></pre>
+            </div>
+
+            <div id="pb3" class="tab-panel">
+                <div class="code-header">
+                    <span>ui/PruebaExamenRestaurante.kt — 2 Columnas Desplegables + Checkbox + Guardar + LazyColumn Pedidos</span>
+                    <button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar Pantalla</button>
+                </div>
+<pre><code>package com.example.practicaexamen.ui
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.practicaexamen.R
+import com.example.practicaexamen.datos.*
+
+@Composable
+fun pruebaExamenRestaurante(
+    modifier: Modifier = Modifier,
+    restauranteViewModel: RestauranteViewModel = viewModel()
+) {
+    val state by restauranteViewModel.restauranteUIState.collectAsState()
+
+    // Estados locales de los desplegables inline de cada columna
+    var hamburguesaAbierta by remember { mutableStateOf(true) }
+    var pizzaAbierta by remember { mutableStateOf(false) }
+
+    // Lista calculada según el botón de filtro pulsado abajo
+    val listaMostrada = when (state.filtroVista) {
+        FiltroVistaLista.URGENTES -> state.listaPedidoUrgente
+        FiltroVistaLista.NORMALES -> state.listaPedidoNormal
+        FiltroVistaLista.TODOS    -> state.listaPedidoUrgente + state.listaPedidoNormal
+    }
+
+    Column(
+        modifier = modifier.fillMaxSize().padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        // TÍTULO Y SUBTÍTULO CENTRADOS (Con fillMaxWidth() para centrar de lado a lado)
+        Text(
+            text = "RESTAURANTE DAM",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Text(
+            text = "Realiza tu pedido",
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        // TARJETA DIVIDIDA EN 2 COLUMNAS CON VERTICALDIVIDER
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+
+                // ---------------- ZONA IZQUIERDA: HAMBURGUESAS ----------------
+                Column(
+                    modifier = Modifier.weight(1f).padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().clickable { hamburguesaAbierta = !hamburguesaAbierta }
+                    ) {
+                        Text(stringResource(R.string.hamburguesa), fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.weight(1f))
+                        Text(if (hamburguesaAbierta) " ▲" else " ▼")
+                    } // Aquí termina la Row
+
+                    if (hamburguesaAbierta) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Image(painterResource(R.drawable.burguer), contentDescription = "Hamburguesa", modifier = Modifier.size(46.dp))
+                            Image(painterResource(R.drawable.eeuu), contentDescription = "EEUU", modifier = Modifier.size(width = 30.dp, height = 20.dp))
+                        } // Aquí termina la Row
+                        // RadioButtons de Carne
+                        TipoCarne.entries.forEach { tipo ->
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { restauranteViewModel.actualizarCarne(tipo) }) {
+                                RadioButton(selected = state.carne == tipo, onClick = { restauranteViewModel.actualizarCarne(tipo) })
+                                Text(tipo.name, style = MaterialTheme.typography.bodySmall)
+                            } // Aquí termina la Row
+                        }
+                        // Checkbox Queso
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { restauranteViewModel.actualizarQueso(!state.llevaQueso) }) {
+                            Checkbox(checked = state.llevaQueso, onCheckedChange = { restauranteViewModel.actualizarQueso(it) })
+                            Text("Con queso", style = MaterialTheme.typography.bodySmall)
+                        } // Aquí termina la Row
+                    }
+
+                    OutlinedTextField(
+                        value = if (state.cantidadHamburguesa == 0) "" else state.cantidadHamburguesa.toString(),
+                        onValueChange = { restauranteViewModel.actualizarCantidadHamburguesa(it.toIntOrNull() ?: 0) },
+                        label = { Text("Cant. Burg") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true
+                    )
+                } // Aquí termina la Column (Hamburguesas)
+
+                VerticalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+                // ---------------- ZONA DERECHA: PIZZAS ----------------
+                Column(
+                    modifier = Modifier.weight(1f).padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().clickable { pizzaAbierta = !pizzaAbierta }
+                    ) {
+                        Text(stringResource(R.string.pizza), fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.weight(1f))
+                        Text(if (pizzaAbierta) " ▲" else " ▼")
+                    } // Aquí termina la Row
+
+                    if (pizzaAbierta) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Image(painterResource(R.drawable.pizza), contentDescription = "Pizza", modifier = Modifier.size(46.dp))
+                            Image(painterResource(R.drawable.italia), contentDescription = "Italia", modifier = Modifier.size(width = 30.dp, height = 20.dp))
+                        } // Aquí termina la Row
+                        // RadioButtons Tamaño Pizza
+                        Row {
+                            TamanoPizza.entries.forEach { tam ->
+                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { restauranteViewModel.actualizarTamanoPizza(tam) }) {
+                                    RadioButton(selected = state.tamanoPizza == tam, onClick = { restauranteViewModel.actualizarTamanoPizza(tam) })
+                                    Text(tam.name, style = MaterialTheme.typography.labelSmall)
+                                } // Aquí termina la Row
+                            }
+                        } // Aquí termina la Row
+                        // RadioButtons Tipo Pizza
+                        TipoPizza.entries.forEach { tp ->
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { restauranteViewModel.actualizarTipoPizza(tp) }) {
+                                RadioButton(selected = state.tipoPizza == tp, onClick = { restauranteViewModel.actualizarTipoPizza(tp) })
+                                Text(tp.name, style = MaterialTheme.typography.bodySmall)
+                            } // Aquí termina la Row
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = if (state.cantidadPizza == 0) "" else state.cantidadPizza.toString(),
+                        onValueChange = { restauranteViewModel.actualizarCantidadPizzas(it.toIntOrNull() ?: 0) },
+                        label = { Text("Cant. Pizza") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true
+                    )
+                } // Aquí termina la Column (Pizzas)
+            } // Aquí termina la Row (2 Columnas)
+        }
+
+        // PRIORIDAD (Switch o Checkbox) + BOTÓN GUARDAR PEDIDO
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(
+                    checked = (state.prioridad == FiltroPrioridad.URGENTE),
+                    onCheckedChange = { marcado ->
+                        restauranteViewModel.actualizarPrioridad(if (marcado) FiltroPrioridad.URGENTE else FiltroPrioridad.NORMAL)
+                    }
+                )
+                Text("¿Pedido URGENTE?", fontWeight = FontWeight.Bold)
+            } // Aquí termina la Row
+            Button(onClick = { restauranteViewModel.guardarPedido() }) {
+                Text("Guardar Pedido")
+            }
+        } // Aquí termina la Row
+
+        HorizontalDivider()
+
+        // 3 BOTONES PARA FILTRAR LAS LISTAS GUARDADAS
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FiltroVistaLista.entries.forEach { filtro ->
+                Button(
+                    onClick = { restauranteViewModel.cambiarFiltroVista(filtro) },
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (state.filtroVista == filtro) MaterialTheme.colorScheme.primary else Color.DarkGray
+                    )
+                ) {
+                    Text(filtro.name, maxLines = 1, style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        } // Aquí termina la Row
+
+        // ZONA PARA MOSTRAR LOS PEDIDOS GUARDADOS (Usando 'when' sobre cada Producto)
+        LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(listaMostrada) { pedido ->
+                val esUrg = (pedido.prioridad == FiltroPrioridad.URGENTE)
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (esUrg) Color(0xFFFFCDD2) else Color(0xFFC8E6C9)
+                    )
+                ) {
+                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = "Pedido #${pedido.numeroPedido} — ${if (esUrg) "🔥 URGENTE" else "✅ NORMAL"}",
+                            fontWeight = FontWeight.Bold,
+                            color = Color.Black
+                        )
+                        // Recorremos cada Producto dentro del Pedido y pintamos según sea Hamburguesa o Pizza
+                        pedido.productos.forEach { prod ->
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Image(painterResource(prod.imagen), contentDescription = null, modifier = Modifier.size(32.dp))
+                                Image(painterResource(prod.bandera), contentDescription = null, modifier = Modifier.size(width = 24.dp, height = 16.dp))
+                                when (prod) {
+                                    is Hamburguesa -> Text(
+                                        text = "${prod.cantidad}x Hamburguesa (${prod.carne}, ${if (prod.llevaQueso) "con queso" else "sin queso"})",
+                                        color = Color.Black
+                                    )
+                                    is Pizza -> Text(
+                                        text = "${prod.cantidad}x Pizza ${prod.tipoPizza} (${prod.tamanoPizza})",
+                                        color = Color.Black
+                                    )
+                                }
+                            } // Aquí termina la Row
+                        }
+                    } // Aquí termina la Column
+                }
+            }
+        }
+    } // Aquí termina la Column principal
+}</code></pre>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             PLANTILLA C: 2 LISTAS A LA VEZ EN 2 COLUMNAS + MOVER DE LISTA
+             ========================================================================= -->
+        <section class="card-block" id="plantilla-c">
+            <h2><span class="badge badge-red">Plantilla C</span> COPIAR/PEGAR: Mostrar las 2 Listas A LA VEZ en 2 Columnas + Mover de Lista al Pulsar</h2>
+            <p style="color:#cbd5e1;">
+                Por si el enunciado pide: <em>"Muestra las tareas/pedidos urgentes a la izquierda y los normales a la derecha, y al pulsar sobre uno que pase de una lista a otra"</em>.
+            </p>
+            <div class="code-header">
+                <span>ViewModel (Mover entre 2 listas) + Pantalla (2 Columnas de LazyColumn)</span>
+                <button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar Plantilla C</button>
+            </div>
+<pre><code>// ==================== EN EL VIEWMODEL (Mover de lista al pulsar) ====================
+fun moverDeLista(pedido: Pedido) {
+    _restauranteUIState.update { actual ->
+        if (pedido.prioridad == FiltroPrioridad.NORMAL) {
+            // Lo quitamos de Normales (- pedido) y lo metemos como URGENTE en Urgentes (+)
+            val pedidoActualizado = pedido.copy(prioridad = FiltroPrioridad.URGENTE)
+            actual.copy(
+                listaPedidoNormal = actual.listaPedidoNormal - pedido,
+                listaPedidoUrgente = actual.listaPedidoUrgente + pedidoActualizado
+            )
+        } else {
+            // Lo quitamos de Urgentes (- pedido) y lo metemos como NORMAL en Normales (+)
+            val pedidoActualizado = pedido.copy(prioridad = FiltroPrioridad.NORMAL)
+            actual.copy(
+                listaPedidoUrgente = actual.listaPedidoUrgente - pedido,
+                listaPedidoNormal = actual.listaPedidoNormal + pedidoActualizado
+            )
+        }
+    }
+}
+
+// ==================== EN LA PANTALLA (2 Columnas paralelas mostrando ambas listas) ====================
+Row(
+    modifier = Modifier.fillMaxWidth().weight(1f),
+    horizontalArrangement = Arrangement.spacedBy(8.dp)
+) {
+    // COLUMNA IZQUIERDA: SOLO URGENTES
+    Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
+        Text(
+            text = "🔥 URGENTES (${state.listaPedidoUrgente.size})",
+            fontWeight = FontWeight.Bold,
+            color = Color.Red,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)
+        )
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(state.listaPedidoUrgente) { pedido ->
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable { vm.moverDeLista(pedido) },
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFCDD2))
+                ) {
+                    Column(Modifier.padding(8.dp)) {
+                        Text("Pedido #${pedido.numeroPedido}", fontWeight = FontWeight.Bold, color = Color.Black)
+                        Text("Pulsa para pasar a Normal ➔", style = MaterialTheme.typography.labelSmall, color = Color.DarkGray)
+                    } // Aquí termina la Column
+                }
+            }
+        }
+    } // Aquí termina la Column
+
+    VerticalDivider()
+
+    // COLUMNA DERECHA: SOLO NORMALES
+    Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
+        Text(
+            text = "✅ NORMALES (${state.listaPedidoNormal.size})",
+            fontWeight = FontWeight.Bold,
+            color = Color(0xFF16A34A),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)
+        )
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(state.listaPedidoNormal) { pedido ->
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable { vm.moverDeLista(pedido) },
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFC8E6C9))
+                ) {
+                    Column(Modifier.padding(8.dp)) {
+                        Text("Pedido #${pedido.numeroPedido}", fontWeight = FontWeight.Bold, color = Color.Black)
+                        Text("⬅️ Pulsa para hacer Urgente", style = MaterialTheme.typography.labelSmall, color = Color.DarkGray)
+                    } // Aquí termina la Column
+                }
+            }
+        }
+    } // Aquí termina la Column
+} // Aquí termina la Row</code></pre>
+        </section>
+
+        <!-- =========================================================================
+             PLANTILLA D: 1 SOLA ZONA QUE CAMBIA CON SELECTOR + DROPDOWN + WHEN
+             ========================================================================= -->
+        <section class="card-block" id="plantilla-d">
+            <h2><span class="badge badge-blue">Plantilla D</span> COPIAR/PEGAR: Desplegable <code>DropdownMenu</code> + <code>when</code> Dinámico (1 producto cada vez)</h2>
+            <p style="color:#cbd5e1;">
+                Si en lugar de 2 columnas fijas te piden elegir el tipo de elemento en un <strong>desplegable (<code>DropdownMenu</code>) o botones arriba</strong>, y que solo aparezcan las opciones de ese tipo (como en <code>Ud4_Ejemplo2</code> / <code>Ud4_Ejercicio</code>):
+            </p>
+            <div class="code-header">
+                <span>Bloque Selector DropdownMenu + when(tipoElegido)</span>
+                <button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar Plantilla D</button>
+            </div>
+<pre><code>// En tu UIState añade:
+// val tipoSeleccionado: String = "Hamburguesa"
+
+var menuAbierto by remember { mutableStateOf(false) }
+
+// 1. DESPLEGABLE PARA ELEGIR EL PRODUCTO
+Box(modifier = Modifier.fillMaxWidth()) {
+    OutlinedButton(onClick = { menuAbierto = true }, modifier = Modifier.fillMaxWidth()) {
+        Text("Tipo elegido: ${state.tipoSeleccionado} ▾")
+    }
+    DropdownMenu(expanded = menuAbierto, onDismissRequest = { menuAbierto = false }) {
+        listOf("Hamburguesa", "Pizza").forEach { opcion ->
+            DropdownMenuItem(
+                text = { Text(opcion) },
+                onClick = {
+                    vm.cambiarTipoSeleccionado(opcion)
+                    menuAbierto = false
+                }
+            )
+        }
+    }
+}
+
+// 2. ZONA DINÁMICA: SOLO MUESTRA LOS CAMPOS DEL TIPO SELECCIONADO
+when (state.tipoSeleccionado) {
+    "Hamburguesa" -> {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TipoCarne.entries.forEach { carne ->
+                    RadioButton(selected = state.carne == carne, onClick = { vm.actualizarCarne(carne) })
+                    Text(carne.name)
+                }
+            } // Aquí termina la Row
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = state.llevaQueso, onCheckedChange = { vm.actualizarQueso(it) })
+                Text("Con queso extra")
+            } // Aquí termina la Row
+        } // Aquí termina la Column
+    }
+    "Pizza" -> {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TamanoPizza.entries.forEach { tam ->
+                    RadioButton(selected = state.tamanoPizza == tam, onClick = { vm.actualizarTamanoPizza(tam) })
+                    Text(tam.name)
+                }
+            } // Aquí termina la Row
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TipoPizza.entries.forEach { tp ->
+                    RadioButton(selected = state.tipoPizza == tp, onClick = { vm.actualizarTipoPizza(tp) })
+                    Text(tp.name)
+                }
+            } // Aquí termina la Row
+        } // Aquí termina la Column
+    }
+}</code></pre>
+        </section>
+    </main>
+
+    <script>
+        function copiarBloque(btn) {
+            const header = btn.closest('.code-header');
+            const pre = header.nextElementSibling;
+            const text = pre ? pre.textContent : '';
+            navigator.clipboard.writeText(text);
+            const old = btn.textContent;
+            btn.textContent = '✅ ¡Copiado!';
+            setTimeout(() => btn.textContent = old, 1200);
+        }
+
+        function cambiarTab(grupo, panelId, btn) {
+            const card = btn.closest('.card-block');
+            card.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            card.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(panelId).classList.add('active');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5. El Caso "Restaurante" + Filtrado (Práctica Completa)</title>
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-code: #090d16;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --visual-bg: #064e3b;
+            --visual-border: #10b981;
+            --visual-text: #d1fae5;
+            --warn-bg: #451a03;
+            --warn-border: #f59e0b;
+            --warn-text: #fef3c7;
+            --badge-basic: #22c55e;
+            --badge-mid: #eab308;
+            --badge-pro: #ef4444;
+            --badge-exam: #a855f7;
+            --border-subtle: #334155;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+        .topbar {
+            background-color: #090d16;
+            border-bottom: 2px solid var(--border-subtle);
+            padding: 14px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .home-btn {
+            background-color: var(--accent);
+            color: #090d16;
+            font-weight: 900;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+        .page-links { display: flex; flex-wrap: wrap; gap: 6px; }
+        .page-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-card);
+        }
+        .page-links a.active, .page-links a:hover { color: #fff; border-color: var(--accent); background-color: #1e3a5f; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+        .page-title { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 900; color: var(--accent); margin-bottom: 8px; }
+        .page-subtitle { color: var(--text-muted); font-size: 1.1rem; margin-bottom: 24px; }
+        .quick-index {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 36px;
+        }
+        .quick-index h4 { color: var(--accent); margin-bottom: 10px; font-size: 0.95rem; text-transform: uppercase; }
+        .quick-index-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+        .quick-index-grid a {
+            color: var(--text-main);
+            text-decoration: none;
+            background-color: #090d16;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            border: 1px solid var(--border-subtle);
+        }
+        .quick-index-grid a:hover { border-color: var(--accent); color: var(--accent); }
+        .card-block {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        }
+        .card-block h3 { font-size: 1.35rem; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .badge { font-size: 0.76rem; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; font-weight: 800; color: #090d16; }
+        .badge-basic { background-color: var(--badge-basic); }
+        .badge-mid { background-color: var(--badge-mid); }
+        .badge-pro { background-color: var(--badge-pro); color: #fff; }
+        .badge-exam { background-color: var(--badge-exam); color: #fff; }
+        ul.bullets { list-style: none; margin: 12px 0 18px 0; }
+        ul.bullets li { position: relative; padding-left: 22px; margin-bottom: 8px; color: #e2e8f0; }
+        ul.bullets li::before { content: "▸"; position: absolute; left: 0; color: var(--accent); font-weight: bold; }
+        .prereq-box {
+            background-color: #1e1b4b;
+            border-left: 6px solid #818cf8;
+            color: #e0e7ff;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin: 14px 0;
+        }
+        .prereq-title {
+            color: #a5b4fc;
+            font-weight: 900;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            display: block;
+        }
+        .code-filename {
+            background-color: #162032;
+            color: #93c5fd;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 8px 16px;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            border-bottom: none;
+        }
+        pre {
+            background-color: var(--bg-code);
+            color: #e2e8f0;
+            padding: 18px;
+            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            overflow-x: auto;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+        .code-filename + pre { border-top-left-radius: 0; border-top-right-radius: 0; }
+        p code, li code { background-color: #090d16; color: #7dd3fc; padding: 2px 6px; border-radius: 5px; font-size: 0.9em; }
+        .kw { color: #f472b6; font-weight: bold; }
+        .an { color: #facc15; }
+        .tp { color: #38bdf8; }
+        .st { color: #4ade80; }
+        .cm { color: #64748b; font-style: italic; }
+        .nb { color: #fb923c; }
+        .visual-box {
+            background-color: var(--visual-bg);
+            border-left: 6px solid var(--visual-border);
+            color: var(--visual-text);
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-top: 14px;
+        }
+        .visual-box-title { font-weight: 900; font-size: 0.95rem; text-transform: uppercase; color: #34d399; margin-bottom: 6px; display: block; }
+        .exam-tip {
+            background-color: var(--warn-bg);
+            border-left: 6px solid var(--warn-border);
+            color: var(--warn-text);
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin: 14px 0;
+        }
+        .pager { display: flex; justify-content: space-between; margin-top: 40px; gap: 12px; flex-wrap: wrap; }
+        .pager a { background-color: var(--bg-card); color: var(--accent); text-decoration: none; padding: 14px 22px; border-radius: 10px; border: 2px solid var(--border-subtle); font-weight: 800; }
+        .pager a:hover { border-color: var(--accent); background-color: #1e3a5f; }
+        .motivation-banner { background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%); border-radius: 18px; padding: 36px 24px; text-align: center; margin-top: 48px; }
+        .motivation-banner h2 { font-size: 2rem; font-weight: 900; color: #fff; }
+    </style>
+    <script src="recursos_kotlin/buscador_total.js"></script>
+    <script src="recursos_kotlin/android_studio_theme.js"></script>
+</head>
+<body>
+
+    <nav class="topbar">
+        <a href="index.html" class="home-btn">🏠 Índice Principal</a>
+        <div class="page-links">
+            <a href="pagina1_estructura_mvvm.html">1. MVVM</a>
+            <a href="pagina2_columns_lazycolumns.html">2. Columns/Lazy</a>
+            <a href="pagina3_items_complejos.html">3. Items Complejos</a>
+            <a href="pagina4_grids.html">4. Grids</a>
+            <a href="pagina5_restaurante_practica.html" class="active">5. Restaurante</a>
+            <a href="pagina6_colecciones_set.html">6. Sets</a>
+            <a href="pagina7_componentes_iconos_dropdown.html">7. Componentes</a>
+            <a href="pagina8_ejercicios_clase.html">8. Ejercicios Hechos</a>
+            <a href="pagina9_analizador_enunciados.html">9. Analizador</a>
+            <a href="pagina10_constructor_ui.html" style="border-color:#10b981; color:#34d399;">🧱 10. Constructor Pantalla</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h1 class="page-title">5. EL CASO "RESTAURANTE" + Filtrado (Práctica Completa)</h1>
+        <p class="page-subtitle">10 bloques completos con todas las piezas del ejercicio híbrido (Restaurante DAM + Pedidos Urgentes/Normales + Botones de Filtro), comentados línea por línea como si los hiciera yo mismo desde cero.</p>
+
+        <div class="quick-index">
+            <h4>⚡ Saltar directamente al bloque:</h4>
+            <div class="quick-index-grid">
+                <a href="#ej1">1. Modelos: Producto, Hamburguesa, Pizza</a>
+                <a href="#ej2">2. Añadir 3er Producto (Bebida / Postre)</a>
+                <a href="#ej3">3. Modelo Pedido + RestauranteUIState</a>
+                <a href="#ej4">4. RestauranteUI Básica (Solo la Lista)</a>
+                <a href="#ej5">5. Filtrado Método A: 2 Listas en ViewModel</a>
+                <a href="#ej6">6. Filtrado Método B: .filter { } Dinámico</a>
+                <a href="#ej7">7. Selector de Producto (Foto + Radio + Texto)</a>
+                <a href="#ej8">8. Formulario Dinámico when (Producto)</a>
+                <a href="#ej9">9. Cantidad Numérica + Fecha LocalDate.now()</a>
+                <a href="#ej10">10. SOLUCIÓN COMPLETA INTEGRADA DE EXAMEN</a>
+            </div>
+        </div>
+
+        <div class="exam-tip">
+            <strong>🏆 LAS 4 CONSIDERACIONES QUE PUNTÚA EL PROFESOR EN LOS PDFs OFICIALES (`Ud4_Ejercicio.pdf` y `Ud4_Ejercicio2.pdf`):</strong>
+            <br>1. <em>"La aplicación debe estar preparada para añadir nuevos productos"</em> ➔ Usa herencia con <code>open class Producto</code>.
+            <br>2. <em>"La interfaz de usuario NO puede crear objetos dentro de sus funciones"</em> ➔ Los `Hamburguesa(...)`, `Pizza(...)` y `Pedido(...)` se instancian dentro del <code>RestauranteViewModel</code>, nunca en el `onClick` de la UI.
+            <br>3. <em>"La lista se mostrará debajo de un HorizontalDivider utilizando LazyColumn"</em>.
+            <br>4. <em>"Diferenciar claramente las tareas/pedidos urgentes de las normales y permitir filtrarlas"</em>.
+        </div>
+
+        <!-- BLOQUE 1 -->
+        <div class="card-block" id="ej1">
+            <h3><span class="badge badge-exam">Bloque 1</span> Modelos de Datos con Herencia: <code>Producto.kt</code>, <code>Hamburguesa.kt</code> y <code>Pizza.kt</code></h3>
+            <ul class="bullets">
+                <li>Crea estos archivos dentro del paquete <code>modelo</code>.</li>
+                <li><code>Producto</code> es una <code>open class</code> con la imagen (`@DrawableRes`) y el nombre.</li>
+                <li><code>Hamburguesa</code> y <code>Pizza</code> son <code>data class</code> que heredan de <code>Producto(...)</code> pasándole su icono de `R.drawable`.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Primero abro la carpeta de mi paquete principal en Android Studio (`app/java/com.example.ud4_ejercicio`), hago clic derecho ➔ <strong>New ➔ Package</strong> y me creo los 3 paquetes obligatorios de clase: <code>modelo</code>, <code>datos</code> y <code>ui</code>.<br>
+                2. Antes de escribir `R.drawable.hamburguesa` y `R.drawable.pizza`, tengo que haber metido las imágenes `hamburguesa.png` y `pizza.png` en `res/drawable-nodpi` (desde <em>Resource Manager ➔ + ➔ Import Drawables ➔ Density: No Density</em>), porque si no están metidas me saldrá `R.drawable.hamburguesa` en rojo.<br>
+                3. Dentro del paquete <code>modelo</code> hago clic derecho ➔ <strong>New ➔ Kotlin Class/File</strong> y me creo primero `Producto.kt`, luego `Hamburguesa.kt` y luego `Pizza.kt`.
+            </div>
+            <div class="code-filename">modelo/Producto.kt, modelo/Hamburguesa.kt y modelo/Pizza.kt (Oficial Ud4_Ejercicio)</div>
+<pre><code><span class="cm">// ==================== ARCHIVO 1: modelo/Producto.kt ====================</span>
+<span class="cm">// Indico que este archivo vive dentro de mi paquete 'modelo'</span>
+<span class="kw">package</span> com.example.ud4_ejercicio.modelo
+
+<span class="cm">// Importo @DrawableRes para decirle a Android que el número Int de la imagen es en realidad una foto de R.drawable</span>
+<span class="kw">import</span> androidx.annotation.DrawableRes
+
+<span class="cm">// Aquí me creo la clase padre Producto. Le pongo la palabra 'open' delante porque en Kotlin las clases son cerradas por defecto,</span>
+<span class="cm">// y si no pongo 'open', luego Hamburguesa y Pizza NO me dejarán heredar de Producto.</span>
+<span class="kw">open class</span> <span class="tp">Producto</span>(
+    <span class="cm">// Guardo el ID numérico de la foto (ej. R.drawable.hamburguesa). Le pongo = 0 por defecto por seguridad.</span>
+    <span class="an">@DrawableRes</span> <span class="kw">val</span> imagen: <span class="tp">Int</span> = <span class="nb">0</span>,
+    <span class="cm">// Guardo el nombre general del producto ("Hamburguesa" o "Pizza"). Lo inicio vacío "" por defecto.</span>
+    <span class="kw">val</span> nombre: <span class="tp">String</span> = <span class="st">""</span>
+)
+
+<span class="cm">// ==================== ARCHIVO 2: modelo/Hamburguesa.kt ====================</span>
+<span class="cm">// Este segundo archivo también lo guardo dentro del paquete 'modelo'</span>
+<span class="kw">package</span> com.example.ud4_ejercicio.modelo
+
+<span class="cm">// Importo la clase R de mi proyecto para poder acceder a R.drawable.hamburguesa</span>
+<span class="kw">import</span> com.example.ud4_ejercicio.R
+
+<span class="cm">// Me creo la data class Hamburguesa con los datos propios que SOLO tiene una hamburguesa</span>
+<span class="kw">data class</span> <span class="tp">Hamburguesa</span>(
+    <span class="cm">// Aquí guardo qué carne ha elegido el usuario en los RadioButtons ("Pollo" o "Ternera")</span>
+    <span class="kw">val</span> tipoCarne: <span class="tp">String</span> = <span class="st">""</span>,
+    <span class="cm">// Aquí guardo un booleano (true o false) para saber si ha marcado el Checkbox de "Con queso"</span>
+    <span class="kw">val</span> isQueso: <span class="tp">Boolean</span> = <span class="kw">false</span>
+<span class="cm">// Con los dos puntos ':' heredo de mi clase padre Producto y le paso ya fijos el dibujo de la hamburguesa y el texto "Hamburguesa"</span>
+) : <span class="tp">Producto</span>(imagen = R.drawable.hamburguesa, nombre = <span class="st">"Hamburguesa"</span>)
+
+<span class="cm">// ==================== ARCHIVO 3: modelo/Pizza.kt ====================</span>
+<span class="cm">// Este tercer archivo también va dentro del paquete 'modelo'</span>
+<span class="kw">package</span> com.example.ud4_ejercicio.modelo
+
+<span class="cm">// Importo R para poder usar la imagen R.drawable.pizza</span>
+<span class="kw">import</span> com.example.ud4_ejercicio.R
+
+<span class="cm">// Me creo la data class Pizza con las propiedades que SOLO tiene una pizza</span>
+<span class="kw">data class</span> <span class="tp">Pizza</span>(
+    <span class="cm">// Aquí guardo el tamaño elegido ("Pequeña", "Mediana" o "Grande")</span>
+    <span class="kw">val</span> tamanyo: <span class="tp">String</span> = <span class="st">""</span>,
+    <span class="cm">// Aquí guardo el tipo de pizza ("Margarita" o "Romana") según cómo esté el Switch</span>
+    <span class="kw">val</span> tipoPizza: <span class="tp">String</span> = <span class="st">""</span>
+<span class="cm">// Igual que antes, pongo ':' para heredar de Producto y le paso su icono R.drawable.pizza y el nombre "Pizza"</span>
+) : <span class="tp">Producto</span>(imagen = R.drawable.pizza, nombre = <span class="st">"Pizza"</span>)</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Asocia automáticamente cada tipo de comida con su imagen correspondiente (`R.drawable.hamburguesa` o `R.drawable.pizza`) y su título, de modo que al mostrar cualquier pedido en la lista siempre aparezca su dibujo a la izquierda sin tener que hacer `if/else` para saber qué foto pintar.
+            </div>
+        </div>
+
+        <!-- BLOQUE 2 -->
+        <div class="card-block" id="ej2">
+            <h3><span class="badge badge-mid">Bloque 2</span> ¿Y si en el Examen piden un 3er Producto (ej. <code>Bebida</code> o <code>Postre</code>)?</h3>
+            <ul class="bullets">
+                <li>Gracias a que `Producto` es `open class`, añadir un nuevo producto en el examen te lleva literalmente <strong>4 líneas de código</strong>.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Tengo que tener creada ya mi clase padre <code>Producto.kt</code> con la palabra <code>open</code> delante en el paquete <code>modelo</code> (del Bloque 1).<br>
+                2. Tengo que haber importado el icono <code>bebida.png</code> en `res/drawable-nodpi` para que exista `R.drawable.bebida`.<br>
+                3. En `datos/Datos.kt` tendré que añadir `"Bebida"` a mi `listaProductos = listOf("Hamburguesa", "Pizza", "Bebida")` para que salga el tercer botón en la pantalla.
+            </div>
+            <div class="code-filename">modelo/Bebida.kt (Supuesto de ampliación en el examen)</div>
+<pre><code><span class="cm">// Meto este nuevo archivo dentro de mi paquete 'modelo' junto a Producto, Hamburguesa y Pizza</span>
+<span class="kw">package</span> com.example.ud4_ejercicio.modelo
+
+<span class="cm">// Importo R para que reconozca el icono R.drawable.bebida que he metido en drawable</span>
+<span class="kw">import</span> com.example.ud4_ejercicio.R
+
+<span class="cm">// Me creo la data class Bebida por si el profesor en el examen me pide un tercer producto</span>
+<span class="kw">data class</span> <span class="tp">Bebida</span>(
+    <span class="cm">// Propiedad exclusiva de la bebida: qué sabor quiere (por defecto pongo "Cola")</span>
+    <span class="kw">val</span> sabor: <span class="tp">String</span> = <span class="st">"Cola"</span>,
+    <span class="cm">// Propiedad exclusiva de la bebida: un booleano para saber si lleva hielo (por defecto true)</span>
+    <span class="kw">val</span> conHielo: <span class="tp">Boolean</span> = <span class="kw">true</span>
+<span class="cm">// Heredo de Producto con ':' y le paso su foto R.drawable.bebida y el nombre "Bebida"</span>
+) : <span class="tp">Producto</span>(imagen = R.drawable.bebida, nombre = <span class="st">"Bebida"</span>)</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Permite que en la fila de selección de productos aparezca un tercer icono (`bebida.png`) y que al seleccionarlo muestre debajo las opciones de sabor y un Checkbox "¿Con hielo?".
+            </div>
+        </div>
+
+        <!-- BLOQUE 3 -->
+        <div class="card-block" id="ej3">
+            <h3><span class="badge badge-exam">Bloque 3</span> Modelo <code>Pedido.kt</code> y <code>RestauranteUIState.kt</code> (Con Urgentes y Normales)</h3>
+            <ul class="bullets">
+                <li>En <code>Pedido</code> guardamos el `producto: Producto`, `cantidad: Int`, `fecha: String` y `urgente: Boolean = false`.</li>
+                <li>En <code>RestauranteUIState</code> guardamos las dos listas separadas (`pedidosUrgentes` y `pedidosNormales`), la lista completa (`pedidosTodos`) y la lista que está pintando el `LazyColumn` en este momento (`pedidosVisibles`).</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Tengo que tener creada la clase <code>Producto.kt</code> en el paquete <code>modelo</code> (Bloque 1), porque `Pedido` lleva dentro una variable de tipo `Producto`.<br>
+                2. Hago clic derecho en el paquete <code>modelo</code> ➔ <strong>New ➔ Kotlin Class/File</strong> y creo `Pedido.kt` y `RestauranteUIState.kt`. No necesito tocar nada de Gradle para estas dos clases porque son clases puras de datos.
+            </div>
+            <div class="code-filename">modelo/Pedido.kt y modelo/RestauranteUIState.kt</div>
+<pre><code><span class="cm">// ==================== ARCHIVO 4: modelo/Pedido.kt ====================</span>
+<span class="cm">// Lo guardo dentro de mi paquete 'modelo'</span>
+<span class="kw">package</span> com.example.ud4_ejercicio.modelo
+
+<span class="cm">// Me creo la data class Pedido, que representa CADA tarjeta que se va a añadir a la lista de abajo</span>
+<span class="kw">data class</span> <span class="tp">Pedido</span>(
+    <span class="cm">// Aquí meto el producto elegido: como es de tipo 'Producto' (la clase padre), aquí cabe tanto una Hamburguesa como una Pizza</span>
+    <span class="kw">val</span> producto: <span class="tp">Producto</span>,
+    <span class="cm">// Aquí guardo cuántas unidades ha pedido el cliente (número entero)</span>
+    <span class="kw">val</span> cantidad: <span class="tp">Int</span>,
+    <span class="cm">// Aquí guardo la fecha del pedido en texto (ej. "2026-11-14")</span>
+    <span class="kw">val</span> fecha: <span class="tp">String</span>,
+    <span class="cm">// Aquí guardo si el pedido es urgente (true) o normal (false). Por defecto lo pongo en false (normal).</span>
+    <span class="kw">val</span> urgente: <span class="tp">Boolean</span> = <span class="kw">false</span>
+)
+
+<span class="cm">// ==================== ARCHIVO 5: modelo/RestauranteUIState.kt ====================</span>
+<span class="cm">// También dentro de mi paquete 'modelo'</span>
+<span class="kw">package</span> com.example.ud4_ejercicio.modelo
+
+<span class="cm">// Me creo la clase de estado RestauranteUIState que guarda las listas que el ViewModel vigila y actualiza</span>
+<span class="kw">data class</span> <span class="tp">RestauranteUIState</span>(
+    <span class="cm">// Lista con TODOS los pedidos que he ido insertando desde que abrí la app (empieza vacía con listOf())</span>
+    <span class="kw">val</span> pedidosTodos: <span class="tp">List</span>&lt;<span class="tp">Pedido</span>&gt; = listOf(),
+    <span class="cm">// Lista donde solo guardo los pedidos que tenían el Switch de urgente activado (urgente == true)</span>
+    <span class="kw">val</span> pedidosUrgentes: <span class="tp">List</span>&lt;<span class="tp">Pedido</span>&gt; = listOf(),
+    <span class="cm">// Lista donde solo guardo los pedidos normales (urgente == false)</span>
+    <span class="kw">val</span> pedidosNormales: <span class="tp">List</span>&lt;<span class="tp">Pedido</span>&gt; = listOf(),
+    <span class="cm">// Esta es la lista que realmente le paso al LazyColumn para que la pinte en pantalla según el botón de filtro pulsado</span>
+    <span class="kw">val</span> pedidosVisibles: <span class="tp">List</span>&lt;<span class="tp">Pedido</span>&gt; = listOf(),
+    <span class="cm">// Guardo en un String qué filtro está pulsado ahora mismo ("TODOS", "URGENTES" o "NORMALES")</span>
+    <span class="kw">val</span> filtroSeleccionado: <span class="tp">String</span> = <span class="st">"TODOS"</span>
+)</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Prepara la memoria de la pantalla para mantener clasificadas las comandas urgentes por un lado y las normales por otro, permitiendo cambiar qué lista se ve en el `LazyColumn` sin perder ningún pedido guardado.
+            </div>
+        </div>
+
+        <!-- BLOQUE 4 -->
+        <div class="card-block" id="ej4">
+            <h3><span class="badge badge-basic">Bloque 4</span> Interfaz <code>RestauranteUI</code> cuando SOLO contiene la Lista de Pedidos</h3>
+            <ul class="bullets">
+                <li>Si el ejercicio te pide una función composable llamada <code>RestauranteUI</code> que únicamente reciba/observe la lista de pedidos y los pinte en pantalla, aquí tienes tanto la versión conectada al `ViewModel` como la que recibe la `List&lt;Pedido&gt;` por parámetro.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. En `build.gradle.kts (Module :app)` tengo que haber añadido dentro de `dependencies { ... }` la librería del ViewModel para Compose: <code>implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")</code> y darle a <em>Sync Now</em>.<br>
+                2. Tengo que tener creados `Pedido.kt` y `RestauranteUIState.kt` en el paquete `modelo` (Bloque 3), y mi clase `RestauranteViewModel.kt` en el paquete `ui`.<br>
+                3. Tengo que tener creada la función composable `ItemPedidoRestaurante(pedido: Pedido)` que dibuja la tarjeta individual de cada pedido.
+            </div>
+            <div class="code-filename">ui/RestauranteUI.kt (2 Variantes: Con ViewModel o recibiendo List&lt;Pedido&gt;)</div>
+<pre><code><span class="cm">// ==================== VARIANTE A: Observando directamente el RestauranteViewModel ====================</span>
+<span class="cm">// Pongo @Composable porque esta función va a dibujar elementos visuales en la pantalla</span>
+<span class="an">@Composable</span>
+<span class="kw">fun</span> <span class="tp">RestauranteUI</span>(
+    <span class="cm">// Recibo el modifier por parámetro (con valor por defecto Modifier) por si desde MainActivity le pasan el innerPadding del Scaffold</span>
+    modifier: <span class="tp">Modifier</span> = <span class="tp">Modifier</span>,
+    <span class="cm">// Conecto mi pantalla con el RestauranteViewModel usando la función viewModel()</span>
+    restauranteViewModel: <span class="tp">RestauranteViewModel</span> = viewModel()
+) {
+    <span class="cm">// Con collectAsState() me quedo "escuchando" el StateFlow del ViewModel: cada vez que cambie la lista, la pantalla se redibujará sola</span>
+    <span class="kw">val</span> uIState <span class="kw">by</span> restauranteViewModel.restauranteUIState.collectAsState()
+
+    <span class="cm">// Uso LazyColumn porque es una lista vertical con scroll que solo renderiza los pedidos que caben en pantalla</span>
+    <span class="tp">LazyColumn</span>(
+        <span class="cm">// Hago que ocupe toda la pantalla (.fillMaxSize()) y le dejo un margen interior de 12.dp (.padding(12.dp))</span>
+        modifier = modifier.fillMaxSize().padding(<span class="nb">12</span>.dp),
+        <span class="cm">// Separo cada tarjeta de pedido 8.dp respecto a la de abajo para que no salgan pegadas</span>
+        verticalArrangement = <span class="tp">Arrangement</span>.spacedBy(<span class="nb">8</span>.dp)
+    ) {
+        <span class="cm">// Recorro con items(...) la lista de pedidosVisibles que hay guardada en mi uIState</span>
+        items(uIState.pedidosVisibles) { pedido -&gt;
+            <span class="cm">// Por cada 'pedido' de la lista, llamo al Composable que me dibuja su tarjeta con foto y texto</span>
+            <span class="tp">ItemPedidoRestaurante</span>(pedido = pedido)
+        }
+    }
+}
+
+<span class="cm">// ==================== VARIANTE B: Recibiendo solo la lista por parámetro ====================</span>
+<span class="cm">// Uso esta variante si esta función solo pinta la lista y el ViewModel ya lo tengo arriba en otra función padre</span>
+<span class="an">@Composable</span>
+<span class="kw">fun</span> <span class="tp">RestauranteUILista</span>(
+    <span class="cm">// Recibo directamente la lista de objetos Pedido que quiero pintar</span>
+    listaPedidos: <span class="tp">List</span>&lt;<span class="tp">Pedido</span>&gt;,
+    <span class="cm">// Recibo un Modifier opcional por si quiero cambiarle el tamaño o el padding desde fuera</span>
+    modifier: <span class="tp">Modifier</span> = <span class="tp">Modifier</span>
+) {
+    <span class="cm">// Creo la columna perezosa (con scroll automático) que ocupa todo el ancho disponible</span>
+    <span class="tp">LazyColumn</span>(
+        modifier = modifier.fillMaxWidth(),
+        <span class="cm">// Dejo 8.dp de hueco vertical entre un pedido y el siguiente</span>
+        verticalArrangement = <span class="tp">Arrangement</span>.spacedBy(<span class="nb">8</span>.dp)
+    ) {
+        <span class="cm">// Le paso 'listaPedidos' a items(...) — ¡Recuerda importar androidx.compose.foundation.lazy.items!</span>
+        items(listaPedidos) { pedido -&gt;
+            <span class="cm">// Pinto el componente visual de cada pedido individual</span>
+            <span class="tp">ItemPedidoRestaurante</span>(pedido = pedido)
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Esto dibujará únicamente el contenedor vertical deslizable (`LazyColumn`) con las tarjetas de los pedidos una debajo de otra, separadas por 8dp, sin ningún formulario encima.
+            </div>
+        </div>
+
+        <!-- BLOQUE 5 -->
+        <div class="card-block" id="ej5">
+            <h3><span class="badge badge-exam">Bloque 5</span> FILTRADO DE LISTAS - Método 1: Dos Listas Separadas (Urgentes vs Normales) + Botones</h3>
+            <ul class="bullets">
+                <li><strong>Cómo funciona en el ViewModel:</strong> Cuando insertas un pedido, si `pedido.urgente` es `true`, se mete en `pedidosUrgentes` (y en `pedidosTodos`). Si es `false`, se mete en `pedidosNormales` (y en `pedidosTodos`).</li>
+                <li>Y tienes 3 funciones directas para los 3 botones: <code>mostrarSoloUrgentes()</code>, <code>mostrarSoloNormales()</code> y <code>mostrarTodos()</code>.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Tengo que tener creado `RestauranteUIState.kt` en el paquete `modelo` con las 4 propiedades: `pedidosTodos`, `pedidosUrgentes`, `pedidosNormales` y `pedidosVisibles` (Bloque 3).<br>
+                2. En mi `RestauranteViewModel.kt` tengo que haber declarado arriba el `_restauranteUIState = MutableStateFlow(RestauranteUIState())`.<br>
+                3. En mi pantalla de UI tengo que estar observando el estado con `val uIState by restauranteViewModel.restauranteUIState.collectAsState()`.
+            </div>
+            <div class="code-filename">FiltradoMetodo1_DosListas.kt (ViewModel + Barra de 3 Botones en UI)</div>
+<pre><code><span class="cm">// ==================== 1. ESTAS 3 FUNCIONES LAS METO DENTRO DE MI RestauranteViewModel.kt ====================</span>
+
+<span class="cm">// Función para cuando el usuario pulse el botón "Todos"</span>
+<span class="kw">fun</span> mostrarTodos() {
+    <span class="cm">// Uso .update para modificar el estado actual del StateFlow de forma segura</span>
+    _restauranteUIState.update { actual -&gt;
+        <span class="cm">// Hago una copia (.copy) del estado actual pero cambiando pedidosVisibles para que apunte a la lista con TODOS los pedidos</span>
+        actual.copy(
+            pedidosVisibles = actual.pedidosTodos,
+            filtroSeleccionado = <span class="st">"TODOS"</span>
+        )
+    }
+}
+
+<span class="cm">// Función para cuando el usuario pulse el botón "Urgentes"</span>
+<span class="kw">fun</span> mostrarSoloUrgentes() {
+    <span class="cm">// Abro .update sobre mi _restauranteUIState privado</span>
+    _restauranteUIState.update { actual -&gt;
+        <span class="cm">// Copio el estado pero ahora digo que pedidosVisibles sea solo la lista de pedidosUrgentes</span>
+        actual.copy(
+            pedidosVisibles = actual.pedidosUrgentes,
+            filtroSeleccionado = <span class="st">"URGENTES"</span>
+        )
+    }
+}
+
+<span class="cm">// Función para cuando el usuario pulse el botón "Normales"</span>
+<span class="kw">fun</span> mostrarSoloNormales() {
+    <span class="cm">// Abro .update sobre mi _restauranteUIState privado</span>
+    _restauranteUIState.update { actual -&gt;
+        <span class="cm">// Copio el estado pero ahora digo que pedidosVisibles sea solo la lista de pedidosNormales</span>
+        actual.copy(
+            pedidosVisibles = actual.pedidosNormales,
+            filtroSeleccionado = <span class="st">"NORMALES"</span>
+        )
+    }
+}
+
+<span class="cm">// ==================== 2. ESTA FILA DE BOTONES LA METO EN MI UI (ENCIMA DEL LazyColumn) ====================</span>
+<span class="cm">// Me creo un Row (fila horizontal) para poner los 3 botones de filtro uno al lado del otro</span>
+<span class="tp">Row</span>(
+    <span class="cm">// Hago que la fila ocupe todo el ancho de la pantalla y tenga 8.dp de margen arriba y abajo</span>
+    modifier = <span class="tp">Modifier</span>.fillMaxWidth().padding(vertical = <span class="nb">8</span>.dp),
+    <span class="cm">// Uso SpaceEvenly para repartir el espacio libre a partes iguales entre los 3 botones</span>
+    horizontalArrangement = <span class="tp">Arrangement</span>.SpaceEvenly
+) {
+    <span class="cm">// Botón 1: Al hacer clic llamo a la función mostrarSoloUrgentes() de mi ViewModel</span>
+    <span class="tp">Button</span>(onClick = { restauranteViewModel.mostrarSoloUrgentes() }) {
+        <span class="cm">// Muestro el texto y entre paréntesis cuántos pedidos urgentes hay usando .size</span>
+        <span class="tp">Text</span>(<span class="st">"🔥 Urgentes (${uIState.pedidosUrgentes.size})"</span>)
+    }
+    <span class="cm">// Botón 2: Al hacer clic llamo a la función mostrarSoloNormales() de mi ViewModel</span>
+    <span class="tp">Button</span>(onClick = { restauranteViewModel.mostrarSoloNormales() }) {
+        <span class="cm">// Muestro el texto y el contador de pedidos normales usando .size</span>
+        <span class="tp">Text</span>(<span class="st">"✅ Normales (${uIState.pedidosNormales.size})"</span>)
+    }
+    <span class="cm">// Botón 3: Al hacer clic llamo a la función mostrarTodos() de mi ViewModel</span>
+    <span class="tp">Button</span>(onClick = { restauranteViewModel.mostrarTodos() }) {
+        <span class="cm">// Muestro el texto y el total de pedidos guardados usando .size</span>
+        <span class="tp">Text</span>(<span class="st">"📋 Todos (${uIState.pedidosTodos.size})"</span>)
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Dibuja una fila con 3 botones: <strong>"🔥 Urgentes (2)"</strong>, <strong>"✅ Normales (4)"</strong> y <strong>"📋 Todos (6)"</strong>. Al tocar "🔥 Urgentes", los 4 pedidos normales desaparecen de la lista inferior y solo quedan en pantalla las 2 tarjetas de pedidos urgentes. Al tocar "📋 Todos", vuelven a aparecer los 6 pedidos.
+            </div>
+        </div>
+
+        <!-- BLOQUE 6 -->
+        <div class="card-block" id="ej6">
+            <h3><span class="badge badge-pro">Bloque 6</span> FILTRADO DE LISTAS - Método 2: Filtrado Ultrarrápido con <code>.filter { ... }</code> (También por Hamburguesa / Pizza)</h3>
+            <ul class="bullets">
+                <li>¿Y si en el examen te piden filtrar también por <strong>"Solo Hamburguesas"</strong> o <strong>"Solo Pizzas"</strong> además de Urgentes/Normales?</li>
+                <li>Con la función <code>.filter { ... }</code> de Kotlin puedes filtrar cualquier lista en una sola línea.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Tengo que tener creadas las clases `Producto`, `Hamburguesa`, `Pizza` y `Pedido` en el paquete `modelo` (Bloques 1 y 3).<br>
+                2. En `RestauranteUIState` me basta con tener `val pedidosTodos: List&lt;Pedido&gt; = listOf()` y `val filtroSeleccionado: String = "TODOS"`.<br>
+                3. Importar `androidx.compose.foundation.lazy.items` en el archivo de la UI donde esté mi `LazyColumn`.
+            </div>
+            <div class="code-filename">FiltradoMetodo2_ConFilter.kt</div>
+<pre><code><span class="cm">// Aquí me creo una variable 'listaFiltrada' que calcula al vuelo qué pedidos deben verse según lo que valga 'filtroSeleccionado'</span>
+<span class="kw">val</span> listaFiltrada = <span class="kw">when</span> (uIState.filtroSeleccionado) {
+    <span class="cm">// Si he pulsado "URGENTES", filtro mi lista completa y me quedo SOLO con los pedidos donde it.urgente sea true</span>
+    <span class="st">"URGENTES"</span>     -&gt; uIState.pedidosTodos.filter { it.urgente }
+    <span class="cm">// Si he pulsado "NORMALES", filtro mi lista y con la exclamación '!' me quedo SOLO con los que NO son urgentes (it.urgente == false)</span>
+    <span class="st">"NORMALES"</span>     -&gt; uIState.pedidosTodos.filter { !it.urgente }
+    <span class="cm">// Si he pulsado "HAMBURGUESAS", uso 'is Hamburguesa' para quedarme solo con los pedidos cuyo producto sea de la clase Hamburguesa</span>
+    <span class="st">"HAMBURGUESAS"</span> -&gt; uIState.pedidosTodos.filter { it.producto <span class="kw">is</span> <span class="tp">Hamburguesa</span> }
+    <span class="cm">// Si he pulsado "PIZZAS", uso 'is Pizza' para quedarme solo con los pedidos cuyo producto sea de la clase Pizza</span>
+    <span class="st">"PIZZAS"</span>       -&gt; uIState.pedidosTodos.filter { it.producto <span class="kw">is</span> <span class="tp">Pizza</span> }
+    <span class="cm">// En cualquier otro caso (cuando está en "TODOS"), devuelvo la lista completa sin filtrar nada</span>
+    <span class="kw">else</span>           -&gt; uIState.pedidosTodos
+}
+
+<span class="cm">// Ahora en mi LazyColumn le paso directamente esa variable 'listaFiltrada' que acabo de calcular arriba</span>
+<span class="tp">LazyColumn</span> {
+    <span class="cm">// Recorro solo los elementos que han superado el filtro</span>
+    items(listaFiltrada) { pedido -&gt;
+        <span class="cm">// Pinto la tarjeta de cada pedido filtrado</span>
+        <span class="tp">ItemPedidoRestaurante</span>(pedido = pedido)
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Permite que el `LazyColumn` cambie dinámicamente entre 5 vistas distintas (Todos, Solo Urgentes, Solo Normales, Solo Hamburguesas o Solo Pizzas) sin necesidad de mantener 5 listas separadas en memoria.
+            </div>
+        </div>
+
+        <!-- BLOQUE 7 -->
+        <div class="card-block" id="ej7">
+            <h3><span class="badge badge-exam">Bloque 7</span> Selector de Producto Oficial (Pulsa en Imagen, RadioButton o Nombre)</h3>
+            <ul class="bullets">
+                <li>En el PDF de `Ud4_Ejercicio.pdf` dice: <em>"Se elegirá un producto si se pulsa sobre el radiobutton, el nombre o la imagen de este"</em>.</li>
+                <li>Para conseguirlo, ponemos <code>Modifier.selectable(...)</code> tanto en la `Image` como en el `Row` del `RadioButton` + `Text`.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Tengo que haber importado las imágenes `hamburguesa.png` y `pizza.png` en `res/drawable-nodpi` para que `R.drawable.hamburguesa` y `R.drawable.pizza` no den error.<br>
+                2. En mi paquete `datos` tengo que tener un archivo `Datos.kt` con la lista `val listaProductos = listOf("Hamburguesa", "Pizza")` (o declararla arriba).<br>
+                3. En mi `RestauranteViewModel` (`vm`) tengo que tener creada la variable `var eleccProducto by mutableStateOf("Hamburguesa")` y la función `fun actualizarProducto(prod: String) { eleccProducto = prod }`.
+            </div>
+            <div class="code-filename">SelectorProductoRestaurante.kt (Oficial Ud4_Ejercicio)</div>
+<pre><code><span class="cm">// Creo una tarjeta Card que envuelve los iconos de los productos con un margen exterior de 10.dp</span>
+<span class="tp">Card</span>(
+    modifier = <span class="tp">Modifier</span>.padding(<span class="nb">10</span>.dp),
+    <span class="cm">// Le pongo un color de fondo azulado/morado semitransparente como en el ejercicio de clase</span>
+    colors = <span class="tp">CardDefaults</span>.cardColors(containerColor = <span class="tp">Color</span>(<span class="nb">0x5C3F51B5</span>))
+) {
+    <span class="cm">// Dentro de la tarjeta pongo un Row para que Hamburguesa salga a la izquierda y Pizza a la derecha</span>
+    <span class="tp">Row</span>(
+        <span class="cm">// Le pongo .selectableGroup() para indicar que los RadioButtons de dentro forman un único grupo de selección</span>
+        modifier = <span class="tp">Modifier</span>.selectableGroup().fillMaxWidth(),
+        <span class="cm">// Centro los elementos horizontalmente dentro de la tarjeta</span>
+        horizontalArrangement = <span class="tp">Arrangement</span>.Center
+    ) {
+        <span class="cm">// Recorro mi lista de textos ("Hamburguesa", "Pizza") con un bucle .forEach</span>
+        listaProductos.forEach { opcion -&gt;
+            <span class="cm">// Según el nombre de la opción que esté dando la vuelta ahora, elijo qué dibujo de drawable le toca</span>
+            <span class="kw">val</span> icono = <span class="kw">when</span> (opcion) {
+                <span class="st">"Hamburguesa"</span> -&gt; R.drawable.hamburguesa
+                <span class="st">"Pizza"</span> -&gt; R.drawable.pizza
+                <span class="kw">else</span> -&gt; R.drawable.pizza
+            }
+            <span class="cm">// Por cada producto pongo un Column para colocar la Foto arriba y el RadioButton + Nombre justo debajo</span>
+            <span class="tp">Column</span>(horizontalAlignment = <span class="tp">Alignment</span>.CenterHorizontally) {
+                <span class="cm">// Pinto la foto del producto usando painterResource(icono)</span>
+                <span class="tp">Image</span>(
+                    painter = painterResource(icono),
+                    contentDescription = opcion,
+                    modifier = <span class="tp">Modifier</span>
+                        <span class="cm">// Le doy un tamaño fijo de 100x100 dp a la imagen</span>
+                        .size(<span class="nb">100</span>.dp)
+                        <span class="cm">// ¡TRUCO DE EXAMEN! Le pongo .selectable a la foto para que si el usuario toca la imagen también cambie el producto</span>
+                        .selectable(
+                            selected = (opcion == vm.eleccProducto),
+                            onClick = { vm.actualizarProducto(opcion) }
+                        )
+                )
+                <span class="cm">// Debajo de la foto hago un Row para poner el circulito del RadioButton al lado del nombre del producto</span>
+                <span class="tp">Row</span>(
+                    <span class="cm">// También le pongo .selectable a toda la fila para que al tocar el texto "Pizza" o "Hamburguesa" también se seleccione</span>
+                    modifier = <span class="tp">Modifier</span>.selectable(
+                        selected = (opcion == vm.eleccProducto),
+                        onClick = { vm.actualizarProducto(opcion) }
+                    ),
+                    <span class="cm">// Alineo verticalmente el circulito y el texto para que queden a la misma altura</span>
+                    verticalAlignment = <span class="tp">Alignment</span>.CenterVertically
+                ) {
+                    <span class="cm">// Pinto el circulito del RadioButton: estará marcado (selected = true) si coincide con vm.eleccProducto</span>
+                    <span class="tp">RadioButton</span>(
+                        selected = (opcion == vm.eleccProducto),
+                        onClick = { vm.actualizarProducto(opcion) }
+                    )
+                    <span class="cm">// Pinto el nombre del producto ("Hamburguesa" o "Pizza")</span>
+                    <span class="tp">Text</span>(text = opcion)
+                }
+            }
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Dibuja un recuadro morado/azulado suave con el dibujo de la Hamburguesa a la izquierda y la Pizza a la derecha, y debajo de cada dibujo su círculo de `RadioButton` y su nombre. Tanto si el usuario toca la foto de la pizza, como la palabra "Pizza", como el circulito, se marca el RadioButton de Pizza.
+            </div>
+        </div>
+
+        <!-- BLOQUE 8 -->
+        <div class="card-block" id="ej8">
+            <h3><span class="badge badge-exam">Bloque 8</span> Campos Dinámicos según el Producto Elegido (<code>Checkbox</code> para Hamburguesa, <code>Switch</code> para Pizza)</h3>
+            <ul class="bullets">
+                <li>Usa un bloque <code>when (vm.eleccProducto)</code> justo debajo de la tarjeta de selección para cambiar qué controles aparecen en pantalla.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. En mi archivo `datos/Datos.kt` tengo que tener definidas las dos listas de opciones: `val listaCarne = listOf("Pollo", "Ternera")` y `val listaTam = listOf("Pequeña", "Mediana", "Grande")`.<br>
+                2. En mi `RestauranteViewModel` (`vm`) tengo que tener creadas las variables `queso`, `eleccCarne`, `tipoPizzaRomana` y `elecTam` con sus funciones `actualizarQueso(...)`, `actualizarCarne(...)`, `actualizarTipoPizza(...)` y `actualizarTam(...)`.
+            </div>
+            <div class="code-filename">CamposSegunProducto.kt (Oficial Ud4_Ejercicio)</div>
+<pre><code><span class="cm">// Miro qué producto está seleccionado ahora mismo en el ViewModel ("Hamburguesa" o "Pizza")</span>
+<span class="kw">when</span> (vm.eleccProducto) {
+    <span class="cm">// CASO 1: Si el usuario tiene marcada "Hamburguesa", pinto los controles de la hamburguesa</span>
+    <span class="st">"Hamburguesa"</span> -&gt; {
+        <span class="cm">// Creo una columna centrada que ocupa todo el ancho</span>
+        <span class="tp">Column</span>(
+            modifier = <span class="tp">Modifier</span>.fillMaxWidth(),
+            horizontalAlignment = <span class="tp">Alignment</span>.CenterHorizontally
+        ) {
+            <span class="cm">// Primera fila de Hamburguesa: el texto "Queso" y su casilla Checkbox al lado</span>
+            <span class="tp">Row</span>(verticalAlignment = <span class="tp">Alignment</span>.CenterVertically) {
+                <span class="tp">Text</span>(<span class="st">"Queso"</span>, style = <span class="tp">MaterialTheme</span>.typography.titleLarge)
+                <span class="cm">// Casilla cuadrada Checkbox conectada a la variable booleana vm.queso</span>
+                <span class="tp">Checkbox</span>(
+                    checked = vm.queso,
+                    <span class="cm">// Cuando el usuario la marca o desmarca, 'it' vale true o false y se lo mando al ViewModel</span>
+                    onCheckedChange = { vm.actualizarQueso(it) }
+                )
+            }
+            <span class="cm">// Segunda fila de Hamburguesa: elegir el tipo de carne ("Pollo" o "Ternera")</span>
+            <span class="tp">Row</span>(verticalAlignment = <span class="tp">Alignment</span>.CenterVertically) {
+                <span class="tp">Text</span>(<span class="st">"Carne: "</span>, style = <span class="tp">MaterialTheme</span>.typography.titleLarge)
+                <span class="cm">// Recorro mi listaCarne ("Pollo", "Ternera") para crear un RadioButton por cada tipo de carne</span>
+                listaCarne.forEach { carne -&gt;
+                    <span class="tp">RadioButton</span>(
+                        <span class="cm">// Se marca el circulito si esta carne coincide con la que guarda el ViewModel en vm.eleccCarne</span>
+                        selected = (carne == vm.eleccCarne),
+                        onClick = { vm.actualizarCarne(carne) }
+                    )
+                    <span class="cm">// Escribo el nombre de la carne al lado de su circulito</span>
+                    <span class="tp">Text</span>(text = carne)
+                }
+            }
+        }
+    }
+    <span class="cm">// CASO 2: Si el usuario tiene marcada "Pizza", desaparece lo de arriba y se pinta esto en su lugar</span>
+    <span class="st">"Pizza"</span> -&gt; {
+        <span class="cm">// Creo una columna centrada que ocupa todo el ancho</span>
+        <span class="tp">Column</span>(
+            modifier = <span class="tp">Modifier</span>.fillMaxWidth(),
+            horizontalAlignment = <span class="tp">Alignment</span>.CenterHorizontally
+        ) {
+            <span class="cm">// Primera fila de Pizza: interruptor Switch para elegir entre Margarita (apagado) o Romana (encendido)</span>
+            <span class="tp">Row</span>(verticalAlignment = <span class="tp">Alignment</span>.CenterVertically) {
+                <span class="tp">Text</span>(<span class="st">"Margarita / Romana"</span>, style = <span class="tp">MaterialTheme</span>.typography.titleLarge)
+                <span class="cm">// Dejo 8.dp de separación entre el texto y el interruptor</span>
+                <span class="tp">Spacer</span>(<span class="tp">Modifier</span>.width(<span class="nb">8</span>.dp))
+                <span class="cm">// Interruptor deslizante conectado al booleano vm.tipoPizzaRomana</span>
+                <span class="tp">Switch</span>(
+                    checked = vm.tipoPizzaRomana,
+                    onCheckedChange = { vm.actualizarTipoPizza(it) }
+                )
+            }
+            <span class="cm">// Segunda fila de Pizza: RadioButtons para elegir el tamaño ("Pequeña", "Mediana", "Grande")</span>
+            <span class="tp">Row</span>(verticalAlignment = <span class="tp">Alignment</span>.CenterVertically) {
+                <span class="tp">Text</span>(<span class="st">"Tamaño: "</span>, style = <span class="tp">MaterialTheme</span>.typography.titleLarge)
+                <span class="cm">// Recorro mi listaTam para pintar los 3 RadioButtons de tamaño</span>
+                listaTam.forEach { tam -&gt;
+                    <span class="tp">RadioButton</span>(
+                        selected = (tam == vm.elecTam),
+                        onClick = { vm.actualizarTam(tam) }
+                    )
+                    <span class="tp">Text</span>(text = tam)
+                }
+            }
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Si está marcada "Hamburguesa", debajo aparece una casilla cuadrada de verificación ("Queso") y dos opciones de radio ("Pollo" y "Ternera"). En el instante en que tocas "Pizza", esos controles desaparecen y en su lugar aparece un interruptor deslizante ("Margarita / Romana") y tres opciones de radio ("Pequeña", "Mediana", "Grande").
+            </div>
+        </div>
+
+        <!-- BLOQUE 9 -->
+        <div class="card-block" id="ej9">
+            <h3><span class="badge badge-mid">Bloque 9</span> Fecha Automática <code>LocalDate.now()</code> + Cantidad Numérica + Switch Urgente</h3>
+            <ul class="bullets">
+                <li>Recuerda que <code>LocalDate.now()</code> necesita <code>import java.time.LocalDate</code> y la anotación <code>@RequiresApi(Build.VERSION_CODES.O)</code> encima de la función.</li>
+                <li>Para que el campo Fecha esté deshabilitado como exige el PDF, ponle <code>enabled = false</code>.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Tengo que importar arriba del archivo `import java.time.LocalDate`, `import android.os.Build` y `import androidx.annotation.RequiresApi`.<br>
+                2. Para que el teclado sea solo numérico (`KeyboardType.Number`), tengo que importar `androidx.compose.foundation.text.KeyboardOptions` y `androidx.compose.ui.text.input.KeyboardType`.<br>
+                3. En mi `RestauranteViewModel` tengo que tener creadas las variables `cantidad` (String) y `urgente` (Boolean) para pasárselas a este Composable.
+            </div>
+            <div class="code-filename">CantidadFechaYUrgente.kt</div>
+<pre><code><span class="cm">// Pongo @RequiresApi(Build.VERSION_CODES.O) porque LocalDate.now() requiere Android 8 (API 26) o superior</span>
+<span class="an">@RequiresApi</span>(<span class="tp">Build</span>.<span class="tp">VERSION_CODES</span>.O)
+<span class="an">@Composable</span>
+<span class="kw">fun</span> <span class="tp">BloqueComunPedido</span>(
+    <span class="cm">// Recibo el texto actual de la caja Cantidad desde el ViewModel</span>
+    cantidad: <span class="tp">String</span>,
+    <span class="cm">// Recibo la función lambda para avisar al ViewModel cada vez que el usuario escriba un número</span>
+    onCantidadChange: (<span class="tp">String</span>) -&gt; <span class="tp">Unit</span>,
+    <span class="cm">// Recibo si el interruptor de urgente está encendido o apagado</span>
+    urgente: <span class="tp">Boolean</span>,
+    <span class="cm">// Recibo la función lambda para avisar al ViewModel cuando el usuario cambie el Switch de urgente</span>
+    onUrgenteChange: (<span class="tp">Boolean</span>) -&gt; <span class="tp">Unit</span>
+) {
+    <span class="cm">// Calculo la fecha de hoy con LocalDate.now().toString() y la guardo con remember para no recalcularla en cada recomposición</span>
+    <span class="kw">val</span> fechaActual = remember { <span class="tp">LocalDate</span>.now().toString() }
+
+    <span class="cm">// Creo una columna centrada para poner la fila de (Cantidad + Fecha) arriba y el Switch de Urgente debajo</span>
+    <span class="tp">Column</span>(horizontalAlignment = <span class="tp">Alignment</span>.CenterHorizontally) {
+        <span class="cm">// Fila que contiene las dos cajas de texto (Cantidad a la izquierda y Fecha a la derecha)</span>
+        <span class="tp">Row</span>(
+            modifier = <span class="tp">Modifier</span>.fillMaxWidth().padding(<span class="nb">10</span>.dp),
+            verticalAlignment = <span class="tp">Alignment</span>.CenterVertically
+        ) {
+            <span class="cm">// Caja de texto 1: Cantidad</span>
+            <span class="tp">OutlinedTextField</span>(
+                value = cantidad,
+                onValueChange = onCantidadChange,
+                label = { <span class="tp">Text</span>(<span class="st">"Cantidad"</span>) },
+                <span class="cm">// Fuerzo a que cuando el usuario toque esta caja se abra el teclado numérico de Android</span>
+                keyboardOptions = <span class="tp">KeyboardOptions</span>(keyboardType = <span class="tp">KeyboardType</span>.Number),
+                <span class="cm">// Impido que la caja crezca a varias líneas si pulsan Enter</span>
+                singleLine = <span class="kw">true</span>,
+                <span class="cm">// Le doy el 35% del ancho de la fila usando .weight(0.35f)</span>
+                modifier = <span class="tp">Modifier</span>.weight(<span class="nb">0.35f</span>)
+            )
+            <span class="cm">// Dejo un 5% del ancho de la fila como espacio vacío en medio</span>
+            <span class="tp">Spacer</span>(modifier = <span class="tp">Modifier</span>.weight(<span class="nb">0.05f</span>))
+            <span class="cm">// Caja de texto 2: Fecha automática bloqueada</span>
+            <span class="tp">OutlinedTextField</span>(
+                value = fechaActual,
+                <span class="cm">// Como no se puede editar, dejo el onValueChange vacío {}</span>
+                onValueChange = {},
+                label = { <span class="tp">Text</span>(<span class="st">"Fecha"</span>) },
+                <span class="cm">// ¡MUY IMPORTANTE! Pongo enabled = false como exige el PDF para que nadie pueda borrar ni cambiar la fecha a mano</span>
+                enabled = <span class="kw">false</span>,
+                <span class="cm">// Le doy el 60% restante del ancho de la fila</span>
+                modifier = <span class="tp">Modifier</span>.weight(<span class="nb">0.60f</span>)
+            )
+        }
+
+        <span class="cm">// Debajo de las cajas de texto pongo una fila con el interruptor de Pedido Urgente</span>
+        <span class="tp">Row</span>(verticalAlignment = <span class="tp">Alignment</span>.CenterVertically) {
+            <span class="tp">Text</span>(<span class="st">"¿Es un pedido URGENTE?"</span>, fontWeight = <span class="tp">FontWeight</span>.Bold)
+            <span class="tp">Spacer</span>(modifier = <span class="tp">Modifier</span>.width(<span class="nb">10</span>.dp))
+            <span class="cm">// Interruptor que marca si el pedido irá a la lista de urgentes o a la de normales</span>
+            <span class="tp">Switch</span>(checked = urgente, onCheckedChange = onUrgenteChange)
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Dibuja una fila con la caja "Cantidad" (que solo abre el teclado de números) y la caja "Fecha" en gris claro deshabilitada con la fecha de hoy (ej. `2026-11-14`), y justo debajo un interruptor para marcar si el pedido es urgente o normal.
+            </div>
+        </div>
+
+        <!-- BLOQUE 10 -->
+        <div class="card-block" id="ej10">
+            <h3><span class="badge badge-pro">Bloque 10</span> SOLUCIÓN COMPLETA INTEGRADA (ViewModel + UI Completa Lista para Copiar)</h3>
+            <ul class="bullets">
+                <li>Aquí tienes el archivo <code>RestauranteViewModel.kt</code> completo fusionando el ejercicio de Restaurante y el de Tareas Urgentes/Normales con los 3 botones de filtro.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Haber añadido `implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")` en `build.gradle.kts (Module :app)` y haber sincronizado Gradle.<br>
+                2. Tener creados en el paquete `modelo` los 5 archivos de los Bloques 1 y 3: `Producto.kt`, `Hamburguesa.kt`, `Pizza.kt`, `Pedido.kt` y `RestauranteUIState.kt`.<br>
+                3. Tener importadas las fotos `hamburguesa.png` y `pizza.png` en `res/drawable-nodpi`.<br>
+                4. Crear este archivo `RestauranteViewModel.kt` dentro del paquete `ui`.
+            </div>
+            <div class="exam-tip">
+                <strong>💡 ACLARACIÓN IMPORTANTE SOBRE DOS ESTILOS VÁLIDOS DE VIEWMODEL:</strong><br>
+                En este Bloque 10 verás los campos del formulario con <code>var ... by mutableStateOf(...)</code> en el ViewModel y las listas dentro de <code>RestauranteUIState</code>. En cambio, en <a href="pagina11_combinaciones_pantallas_y_plantillas.html" style="color:#38bdf8;">Página 11 (<code>practicaExamen</code>)</a> y <a href="pagina13_razonamiento_conceptos_clave.html" style="color:#38bdf8;">Página 13</a> se guarda <strong>todo junto en el <code>UIState</code></strong> usando <code>_uiState.update { it.copy(...) }</code>. <strong>Se recomienda meter todo dentro del <code>UIState</code></strong> porque es el patrón más uniforme y limpio para el examen.
+            </div>
+            <div class="code-filename">ui/RestauranteViewModel.kt (Completo y 100% Cumpliendo Reglas de Examen)</div>
+<pre><code><span class="cm">// Indico que este ViewModel está dentro de mi paquete 'ui'</span>
+<span class="kw">package</span> com.example.ud4_ejercicio.ui
+
+<span class="cm">// Importo todas las librerías necesarias para fechas, estados de Compose, ViewModel y StateFlow</span>
+<span class="kw">import</span> android.os.Build
+<span class="kw">import</span> androidx.annotation.RequiresApi
+<span class="kw">import</span> androidx.compose.runtime.getValue
+<span class="kw">import</span> androidx.compose.runtime.mutableStateOf
+<span class="kw">import</span> androidx.compose.runtime.setValue
+<span class="kw">import</span> androidx.lifecycle.ViewModel
+<span class="cm">// Importo con .* todas mis clases del paquete modelo (Producto, Hamburguesa, Pizza, Pedido, RestauranteUIState)</span>
+<span class="kw">import</span> com.example.ud4_ejercicio.modelo.*
+<span class="kw">import</span> kotlinx.coroutines.flow.MutableStateFlow
+<span class="kw">import</span> kotlinx.coroutines.flow.StateFlow
+<span class="kw">import</span> kotlinx.coroutines.flow.asStateFlow
+<span class="kw">import</span> kotlinx.coroutines.flow.update
+<span class="kw">import</span> java.time.LocalDate
+
+<span class="cm">// Me creo la clase RestauranteViewModel heredando de ViewModel() de Android Jetpack</span>
+<span class="kw">class</span> <span class="tp">RestauranteViewModel</span> : <span class="tp">ViewModel</span>() {
+
+    <span class="cm">// 1. Variable PRIVADA y MUTABLE (_restauranteUIState): solo este ViewModel puede modificar las listas de pedidos</span>
+    <span class="kw">private val</span> _restauranteUIState = <span class="tp">MutableStateFlow</span>(<span class="tp">RestauranteUIState</span>())
+    <span class="cm">// 2. Variable PÚBLICA y de SOLO LECTURA (restauranteUIState): la pantalla UI la observa con collectAsState() pero no puede romperla</span>
+    <span class="kw">val</span> restauranteUIState: <span class="tp">StateFlow</span>&lt;<span class="tp">RestauranteUIState</span>&gt; = _restauranteUIState.asStateFlow()
+
+    <span class="cm">// ==================== VARIABLES DE ESTADO DE LOS CONTROLES DEL FORMULARIO ====================</span>
+    <span class="cm">// Guardo qué producto está seleccionado en los RadioButtons superiores (por defecto "Hamburguesa").</span>
+    <span class="cm">// Le pongo 'private set' debajo para que la UI pueda leer el valor pero solo pueda cambiarlo llamando a mis funciones actualizar...</span>
+    <span class="kw">var</span> eleccProducto <span class="kw">by</span> mutableStateOf(<span class="st">"Hamburguesa"</span>)
+        <span class="kw">private set</span>
+    <span class="cm">// Guardo si el Checkbox de queso de la hamburguesa está marcado (true) o desmarcado (false)</span>
+    <span class="kw">var</span> queso <span class="kw">by</span> mutableStateOf(<span class="kw">false</span>)
+        <span class="kw">private set</span>
+    <span class="cm">// Guardo qué RadioButton de carne está elegido (por defecto "Pollo")</span>
+    <span class="kw">var</span> eleccCarne <span class="kw">by</span> mutableStateOf(<span class="st">"Pollo"</span>)
+        <span class="kw">private set</span>
+    <span class="cm">// Guardo el estado del Switch de la pizza: false significa "Margarita" y true significa "Romana"</span>
+    <span class="kw">var</span> tipoPizzaRomana <span class="kw">by</span> mutableStateOf(<span class="kw">false</span>)
+        <span class="kw">private set</span>
+    <span class="cm">// Guardo qué RadioButton de tamaño de pizza está marcado (por defecto "Pequeña")</span>
+    <span class="kw">var</span> elecTam <span class="kw">by</span> mutableStateOf(<span class="st">"Pequeña"</span>)
+        <span class="kw">private set</span>
+    <span class="cm">// Guardo lo que el usuario va escribiendo en el OutlinedTextField de Cantidad</span>
+    <span class="kw">var</span> cantidad <span class="kw">by</span> mutableStateOf(<span class="st">""</span>)
+        <span class="kw">private set</span>
+    <span class="cm">// Guardo si el Switch de "¿Es un pedido urgente?" está activado o no</span>
+    <span class="kw">var</span> urgente <span class="kw">by</span> mutableStateOf(<span class="kw">false</span>)
+        <span class="kw">private set</span>
+
+    <span class="cm">// ==================== FUNCIONES SENCILLAS PARA ACTUALIZAR CADA CONTROL DESDE LA UI ====================</span>
+    <span class="kw">fun</span> actualizarProducto(prod: <span class="tp">String</span>) { eleccProducto = prod }
+    <span class="kw">fun</span> actualizarQueso(q: <span class="tp">Boolean</span>) { queso = q }
+    <span class="kw">fun</span> actualizarCarne(c: <span class="tp">String</span>) { eleccCarne = c }
+    <span class="kw">fun</span> actualizarTipoPizza(romana: <span class="tp">Boolean</span>) { tipoPizzaRomana = romana }
+    <span class="kw">fun</span> actualizarTam(t: <span class="tp">String</span>) { elecTam = t }
+    <span class="kw">fun</span> actualizarCantidad(cant: <span class="tp">String</span>) { cantidad = cant }
+    <span class="kw">fun</span> actualizarUrgente(urg: <span class="tp">Boolean</span>) { urgente = urg }
+
+    <span class="cm">// ==================== FUNCIÓN PRINCIPAL AL PULSAR EL BOTÓN "AÑADIR PEDIDO" ====================</span>
+    <span class="an">@RequiresApi</span>(<span class="tp">Build</span>.<span class="tp">VERSION_CODES</span>.O)
+    <span class="kw">fun</span> insertarPedido() {
+        <span class="cm">// REGLA DE ORO DEL EXAMEN: La creación de objetos (Hamburguesa, Pizza, Pedido) la hago AQUÍ en el ViewModel, NUNCA en la UI.</span>
+        <span class="cm">// 1. Según lo que valga 'eleccProducto', instancio un objeto Hamburguesa o un objeto Pizza y lo guardo en 'prod'</span>
+        <span class="kw">val</span> prod: <span class="tp">Producto</span> = <span class="kw">if</span> (eleccProducto == <span class="st">"Hamburguesa"</span>) {
+            <span class="tp">Hamburguesa</span>(tipoCarne = eleccCarne, isQueso = queso)
+        } <span class="kw">else</span> {
+            <span class="tp">Pizza</span>(tamanyo = elecTam, tipoPizza = <span class="kw">if</span> (tipoPizzaRomana) <span class="st">"Romana"</span> <span class="kw">else</span> <span class="st">"Margarita"</span>)
+        }
+
+        <span class="cm">// 2. Creo el objeto Pedido pasándole el producto, la cantidad convertida a Int (si está vacía o mal escrita pongo 1 por defecto),</span>
+        <span class="cm">// la fecha actual del sistema y si es urgente o no</span>
+        <span class="kw">val</span> nuevo = <span class="tp">Pedido</span>(
+            producto = prod,
+            cantidad = cantidad.toIntOrNull() ?: <span class="nb">1</span>,
+            fecha = <span class="tp">LocalDate</span>.now().toString(),
+            urgente = urgente
+        )
+
+        <span class="cm">// 3. Actualizo el UIState añadiendo el nuevo pedido a las listas correspondientes</span>
+        _restauranteUIState.update { actual -&gt;
+            <span class="cm">// Siempre lo sumo a la lista general de todos los pedidos</span>
+            <span class="kw">val</span> todos = actual.pedidosTodos + nuevo
+            <span class="cm">// Si el nuevo pedido es urgente, lo sumo también a la lista de urgentes; si no, dejo la lista de urgentes como estaba</span>
+            <span class="kw">val</span> urgentes = <span class="kw">if</span> (nuevo.urgente) actual.pedidosUrgentes + nuevo <span class="kw">else</span> actual.pedidosUrgentes
+            <span class="cm">// Si el nuevo pedido NO es urgente, lo sumo a la lista de normales; si no, dejo la de normales como estaba</span>
+            <span class="kw">val</span> normales = <span class="kw">if</span> (!nuevo.urgente) actual.pedidosNormales + nuevo <span class="kw">else</span> actual.pedidosNormales
+
+            <span class="cm">// Miro qué botón de filtro tiene pulsado el usuario ahora mismo para decidir qué lista pasarle al LazyColumn</span>
+            <span class="kw">val</span> visibles = <span class="kw">when</span> (actual.filtroSeleccionado) {
+                <span class="st">"URGENTES"</span> -&gt; urgentes
+                <span class="st">"NORMALES"</span> -&gt; normales
+                <span class="kw">else</span> -&gt; todos
+            }
+
+            <span class="cm">// Devuelvo una copia (.copy) del UIState con las 4 listas ya actualizadas</span>
+            actual.copy(
+                pedidosTodos = todos,
+                pedidosUrgentes = urgentes,
+                pedidosNormales = normales,
+                pedidosVisibles = visibles
+            )
+        }
+
+        <span class="cm">// 4. Limpio la caja de cantidad y apago el Switch de urgente para dejar el formulario listo para el siguiente pedido</span>
+        cantidad = <span class="st">""</span>
+        urgente = <span class="kw">false</span>
+    }
+
+    <span class="cm">// ==================== FUNCIONES DE LOS 3 BOTONES DE FILTRO ====================</span>
+    <span class="kw">fun</span> mostrarTodos() {
+        <span class="cm">// Cambio pedidosVisibles para que muestre la lista completa pedidosTodos</span>
+        _restauranteUIState.update { it.copy(pedidosVisibles = it.pedidosTodos, filtroSeleccionado = <span class="st">"TODOS"</span>) }
+    }
+
+    <span class="kw">fun</span> mostrarSoloUrgentes() {
+        <span class="cm">// Cambio pedidosVisibles para que muestre solo la lista pedidosUrgentes</span>
+        _restauranteUIState.update { it.copy(pedidosVisibles = it.pedidosUrgentes, filtroSeleccionado = <span class="st">"URGENTES"</span>) }
+    }
+
+    <span class="kw">fun</span> mostrarSoloNormales() {
+        <span class="cm">// Cambio pedidosVisibles para que muestre solo la lista pedidosNormales</span>
+        _restauranteUIState.update { it.copy(pedidosVisibles = it.pedidosNormales, filtroSeleccionado = <span class="st">"NORMALES"</span>) }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Gestiona de principio a fin la pantalla del examen: actualiza en vivo los RadioButtons, Checkbox y Switch del producto elegido; al pulsar "Añadir" construye el pedido con la fecha de hoy, lo clasifica como Urgente o Normal, vacía la caja de cantidad y actualiza inmediatamente la `LazyColumn` respetando el botón de filtro activo.
+            </div>
+        </div>
+
+        <div class="pager">
+            <a href="pagina4_grids.html">⬅️ Anterior: 4. Grids</a>
+            <a href="index.html">🏠 Índice</a>
+            <a href="pagina6_colecciones_set.html">Siguiente: 6. Colecciones Set ➡️</a>
+        </div>
+
+        <div class="motivation-banner">
+            <h2>¡A SEGUIR TRABAJANDO Y DÁNDOLE DURO A LOS EJERCICIOS!</h2>
+        </div>
+    </main>
+
+</body>
+</html>

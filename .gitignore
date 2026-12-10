@@ -1,0 +1,32 @@
+# IDE metadata
+.metadata/
+.idea/
+.vs/
+*.iml
+
+# Maven / Java build outputs
+target/
+
+# Android / Gradle build outputs
+.gradle/
+**/build/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Large virtual machine archive (GitHub file limit)
+UbuntuOdoo 1.ova
+
+# Compiled Java / C# artifacts
+bin/
+obj/
+*.class
+*.jar
+*.exe
+*.dll
+*.pdb

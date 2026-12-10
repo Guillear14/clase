@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4. Grids (LazyVerticalGrid y LazyHorizontalGrid)</title>
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-code: #090d16;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --visual-bg: #064e3b;
+            --visual-border: #10b981;
+            --visual-text: #d1fae5;
+            --badge-basic: #22c55e;
+            --badge-mid: #eab308;
+            --badge-pro: #ef4444;
+            --badge-exam: #a855f7;
+            --border-subtle: #334155;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+        .topbar {
+            background-color: #090d16;
+            border-bottom: 2px solid var(--border-subtle);
+            padding: 14px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .home-btn {
+            background-color: var(--accent);
+            color: #090d16;
+            font-weight: 900;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+        .page-links { display: flex; flex-wrap: wrap; gap: 6px; }
+        .page-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-card);
+        }
+        .page-links a.active, .page-links a:hover { color: #fff; border-color: var(--accent); background-color: #1e3a5f; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+        .page-title { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 900; color: var(--accent); margin-bottom: 8px; }
+        .page-subtitle { color: var(--text-muted); font-size: 1.1rem; margin-bottom: 24px; }
+        .quick-index {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 36px;
+        }
+        .quick-index h4 { color: var(--accent); margin-bottom: 10px; font-size: 0.95rem; text-transform: uppercase; }
+        .quick-index-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+        .quick-index-grid a {
+            color: var(--text-main);
+            text-decoration: none;
+            background-color: #090d16;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            border: 1px solid var(--border-subtle);
+        }
+        .quick-index-grid a:hover { border-color: var(--accent); color: var(--accent); }
+        .card-block {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        }
+        .card-block h3 { font-size: 1.35rem; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .badge { font-size: 0.76rem; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; font-weight: 800; color: #090d16; }
+        .badge-basic { background-color: var(--badge-basic); }
+        .badge-mid { background-color: var(--badge-mid); }
+        .badge-pro { background-color: var(--badge-pro); color: #fff; }
+        .badge-exam { background-color: var(--badge-exam); color: #fff; }
+        ul.bullets { list-style: none; margin: 12px 0 18px 0; }
+        ul.bullets li { position: relative; padding-left: 22px; margin-bottom: 8px; color: #e2e8f0; }
+        ul.bullets li::before { content: "▸"; position: absolute; left: 0; color: var(--accent); font-weight: bold; }
+        .prereq-box {
+            background-color: #1e1b4b;
+            border-left: 6px solid #818cf8;
+            color: #e0e7ff;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 0.93rem;
+        }
+        .prereq-title {
+            font-weight: 900;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            color: #a5b4fc;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .prereq-box ul { margin-left: 18px; margin-top: 6px; }
+        .prereq-box li { margin-bottom: 4px; }
+        .code-filename {
+            background-color: #162032;
+            color: #93c5fd;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 8px 16px;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            border-bottom: none;
+        }
+        pre {
+            background-color: var(--bg-code);
+            color: #e2e8f0;
+            padding: 18px;
+            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            overflow-x: auto;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+        .code-filename + pre { border-top-left-radius: 0; border-top-right-radius: 0; }
+        p code, li code { background-color: #090d16; color: #7dd3fc; padding: 2px 6px; border-radius: 5px; font-size: 0.9em; }
+        .kw { color: #f472b6; font-weight: bold; }
+        .an { color: #facc15; }
+        .tp { color: #38bdf8; }
+        .st { color: #4ade80; }
+        .cm { color: #64748b; font-style: italic; }
+        .nb { color: #fb923c; }
+        .visual-box {
+            background-color: var(--visual-bg);
+            border-left: 6px solid var(--visual-border);
+            color: var(--visual-text);
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-top: 14px;
+        }
+        .visual-box-title { font-weight: 900; font-size: 0.95rem; text-transform: uppercase; color: #34d399; margin-bottom: 6px; display: block; }
+        .pager { display: flex; justify-content: space-between; margin-top: 40px; gap: 12px; flex-wrap: wrap; }
+        .pager a { background-color: var(--bg-card); color: var(--accent); text-decoration: none; padding: 14px 22px; border-radius: 10px; border: 2px solid var(--border-subtle); font-weight: 800; }
+        .pager a:hover { border-color: var(--accent); background-color: #1e3a5f; }
+        .motivation-banner { background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%); border-radius: 18px; padding: 36px 24px; text-align: center; margin-top: 48px; }
+        .motivation-banner h2 { font-size: 2rem; font-weight: 900; color: #fff; }
+    </style>
+    <script src="recursos_kotlin/buscador_total.js"></script>
+    <script src="recursos_kotlin/android_studio_theme.js"></script>
+</head>
+<body>
+
+    <nav class="topbar">
+        <a href="index.html" class="home-btn">🏠 Índice Principal</a>
+        <div class="page-links">
+            <a href="pagina1_estructura_mvvm.html">1. MVVM</a>
+            <a href="pagina2_columns_lazycolumns.html">2. Columns/Lazy</a>
+            <a href="pagina3_items_complejos.html">3. Items Complejos</a>
+            <a href="pagina4_grids.html" class="active">4. Grids</a>
+            <a href="pagina5_restaurante_practica.html">5. Restaurante</a>
+            <a href="pagina6_colecciones_set.html">6. Sets</a>
+            <a href="pagina7_componentes_iconos_dropdown.html">7. Componentes</a>
+            <a href="pagina8_ejercicios_clase.html">8. Ejercicios Hechos</a>
+            <a href="pagina9_analizador_enunciados.html">9. Analizador</a>
+            <a href="pagina10_constructor_ui.html" style="border-color:#10b981; color:#34d399;">🧱 10. Constructor Pantalla</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h1 class="page-title">4. Grids (LazyVerticalGrid y LazyHorizontalGrid)</h1>
+        <p class="page-subtitle">8 ejemplos prácticos de cuadrículas super comentados en primera persona: qué tengo que preparar antes y cómo funciona cada línea.</p>
+
+        <div class="quick-index">
+            <h4>⚡ Saltar directamente al ejemplo:</h4>
+            <div class="quick-index-grid">
+                <a href="#ej1">Ej 1. Grid Fijo de 2 Columnas (Oficial Ud3)</a>
+                <a href="#ej2">Ej 2. Grid Adaptable minSize (Oficial Ud3)</a>
+                <a href="#ej3">Ej 3. Carta Restaurante Seleccionable en Grid</a>
+                <a href="#ej4">Ej 4. Comandero de Pedidos (Tickets 2x2)</a>
+                <a href="#ej5">Ej 5. LazyHorizontalGrid (Filas Horizontales)</a>
+                <a href="#ej6">Ej 6. Título a Ancho Completo dentro de Grid</a>
+                <a href="#ej7">Ej 7. Grid con contentPadding y Sombra</a>
+                <a href="#ej8">Ej 8. Botón Alternar Vista Lista vs Vista Grid</a>
+            </div>
+        </div>
+
+        <!-- EJEMPLO 1 -->
+        <div class="card-block" id="ej1">
+            <h3><span class="badge badge-basic">Ejemplo 1</span> <code>LazyVerticalGrid</code> con Columnas Fijas (<code>GridCells.Fixed(2)</code> - Apuntes Ud3 pág. 12)</h3>
+            <ul class="bullets">
+                <li>Usa <code>GridCells.Fixed(2)</code> cuando quieras exactamente 2 columnas sin importar el tamaño del teléfono.</li>
+                <li>Importa <code>androidx.compose.foundation.lazy.grid.items</code> (¡ojo, es del paquete <code>lazy.grid</code>, distinto del <code>lazy</code> de <code>LazyColumn</code>!).</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                Antes de montar este Grid de 2 columnas fijas, necesito tener preparado:
+                <ul>
+                    <li><strong>1. En mi paquete <code>modelo</code>:</strong> La <code>data class Bandera(@StringRes val stringResourceId: Int, @DrawableRes val imagenResourceId: Int)</code>.</li>
+                    <li><strong>2. En mi paquete <code>ui</code>:</strong> El componente <code>TarjetaBandera(bandera: Bandera)</code> que dibuja una sola casilla (lo hicimos en el Ejemplo 1 de la Página 3).</li>
+                    <li><strong>3. En mi paquete <code>datos</code>:</strong> Una lista <code>List&lt;Bandera&gt;</code> con varios países, sus fotos en <code>res/drawable</code> y sus textos en <code>res/values/strings.xml</code>.</li>
+                </ul>
+            </div>
+            <div class="code-filename">GridFijo2Columnas.kt</div>
+<pre><code><span class="cm">// ¡MUY IMPORTANTE! Me aseguro de importar estos 3 de la carpeta 'lazy.grid' (si importo el 'items' normal de LazyColumn me dará error)</span>
+<span class="kw">import</span> androidx.compose.foundation.lazy.grid.GridCells
+<span class="kw">import</span> androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+<span class="kw">import</span> androidx.compose.foundation.lazy.grid.items
+
+<span class="an">@Composable</span>
+<span class="cm">// Recibo la lista de banderas que quiero pintar en cuadrícula y un modifier opcional</span>
+<span class="kw">fun</span> <span class="tp">GridBanderasFijo</span>(lista: <span class="tp">List</span>&lt;<span class="tp">Bandera</span>&gt;, modifier: <span class="tp">Modifier</span> = <span class="tp">Modifier</span>) {
+    <span class="cm">// Uso LazyVerticalGrid porque quiero una cuadrícula que hace scroll de arriba hacia abajo</span>
+    <span class="tp">LazyVerticalGrid</span>(
+        <span class="cm">// Con GridCells.Fixed(count = 2) le obligo a partir la pantalla siempre en 2 columnas iguales</span>
+        columns = <span class="tp">GridCells</span>.Fixed(count = <span class="nb">2</span>),
+        <span class="cm">// Dejo 8.dp de hueco vertical entre la fila de arriba y la fila de abajo</span>
+        verticalArrangement = <span class="tp">Arrangement</span>.spacedBy(<span class="nb">8</span>.dp),
+        <span class="cm">// Dejo 8.dp de hueco horizontal entre la columna izquierda y la columna derecha</span>
+        horizontalArrangement = <span class="tp">Arrangement</span>.spacedBy(<span class="nb">8</span>.dp),
+        <span class="cm">// Pongo 8.dp de margen exterior alrededor de toda la cuadrícula</span>
+        modifier = modifier.padding(<span class="nb">8</span>.dp)
+    ) {
+        <span class="cm">// Recorro mi 'lista' de banderas y por cada una llamo a mi componente TarjetaBandera</span>
+        items(lista) { bandera -&gt;
+            <span class="cm">// Android las va colocando solas: la 1ª a la izquierda, la 2ª a la derecha, la 3ª abajo a la izquierda...</span>
+            <span class="tp">TarjetaBandera</span>(bandera = bandera)
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Divide la pantalla verticalmente en <strong>2 columnas idénticas</strong> (50% del ancho cada una) con una separación de 8dp tanto entre columnas como entre filas. Los elementos se rellenan en zigzag: izquierda-derecha en la fila 1, izquierda-derecha en la fila 2.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 2 -->
+        <div class="card-block" id="ej2">
+            <h3><span class="badge badge-basic">Ejemplo 2</span> <code>LazyVerticalGrid</code> Adaptable (<code>GridCells.Adaptive(minSize = 128.dp)</code> - Apuntes Ud3 pág. 12)</h3>
+            <ul class="bullets">
+                <li>Cuando no sabes cuántas columnas cabrán o quieres que al girar el móvil salgan más columnas, indicas el ancho mínimo de cada celda con <code>minSize</code>.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                Exactamente igual que en el Ejemplo 1, antes de escribir esto necesito:
+                <ul>
+                    <li><strong>1. La <code>data class Bandera</code></strong> en mi paquete <code>modelo</code> y el composable <code>TarjetaBandera</code> en <code>ui</code>.</li>
+                    <li><strong>2. Los mismos 3 imports de <code>androidx.compose.foundation.lazy.grid.*</code></strong> y el import de <code>androidx.compose.ui.unit.dp</code>.</li>
+                </ul>
+            </div>
+            <div class="code-filename">GridAdaptable.kt</div>
+<pre><code><span class="an">@Composable</span>
+<span class="kw">fun</span> <span class="tp">GridBanderasAdaptable</span>(lista: <span class="tp">List</span>&lt;<span class="tp">Bandera</span>&gt;, modifier: <span class="tp">Modifier</span> = <span class="tp">Modifier</span>) {
+    <span class="tp">LazyVerticalGrid</span>(
+        <span class="cm">// En vez de decirle cuántas columnas quiero, con Adaptive(minSize = 128.dp) le digo:</span>
+        <span class="cm">// "Haz que cada tarjeta mida como mínimo 128.dp de ancho y mete todas las columnas que te quepan en la pantalla"</span>
+        columns = <span class="tp">GridCells</span>.Adaptive(minSize = <span class="nb">128</span>.dp),
+        <span class="cm">// Separación vertical de 8.dp entre filas</span>
+        verticalArrangement = <span class="tp">Arrangement</span>.spacedBy(<span class="nb">8</span>.dp),
+        <span class="cm">// Separación horizontal de 8.dp entre columnas</span>
+        horizontalArrangement = <span class="tp">Arrangement</span>.spacedBy(<span class="nb">8</span>.dp),
+        <span class="cm">// Margen exterior de 8.dp</span>
+        modifier = modifier.padding(<span class="nb">8</span>.dp)
+    ) {
+        <span class="cm">// Recorro la lista igual que antes y pinto cada bandera en su celda</span>
+        items(lista) { bandera -&gt;
+            <span class="tp">TarjetaBandera</span>(bandera = bandera)
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                En un móvil en vertical (de unos 390dp de ancho) dibujará 3 columnas de ~128dp cada una. Si giras el móvil en horizontal (unos 800dp de ancho), pasará automáticamente a mostrar 6 columnas sin tocar el código.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 3 -->
+        <div class="card-block" id="ej3">
+            <h3><span class="badge badge-mid">Ejemplo 3</span> Selector de Productos del Restaurante usando un Grid de Tarjetas</h3>
+            <ul class="bullets">
+                <li>Si en el examen hay 4 o más productos (Hamburguesa, Pizza, Bebida, Postre) y piden elegirlos en una cuadrícula en vez de un <code>Row</code>, usa este bloque.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                Para que este selector de platos en cuadrícula funcione en mi examen, antes necesito:
+                <ul>
+                    <li><strong>1. En mi paquete <code>modelo</code>:</strong> La clase <code>Producto(val nombre: String, @DrawableRes val imagen: Int)</code>.</li>
+                    <li><strong>2. En <code>res/drawable/</code>:</strong> Las imágenes de cada producto (<code>hamburguesa.png</code>, <code>pizza.png</code>, etc.).</li>
+                    <li><strong>3. En mi <code>UiState</code> y <code>ViewModel</code>:</strong> Una variable <code>tipoProductoSeleccionado: String</code> y una función en el ViewModel <code>seleccionarProducto(nombre: String)</code> que actualice ese String cuando el usuario toque una casilla.</li>
+                </ul>
+            </div>
+            <div class="code-filename">GridSelectorProductos.kt</div>
+<pre><code><span class="an">@Composable</span>
+<span class="kw">fun</span> <span class="tp">GridSelectorProducto</span>(
+    <span class="cm">// Lista de productos disponibles para elegir en el menú</span>
+    productos: <span class="tp">List</span>&lt;<span class="tp">Producto</span>&gt;,
+    <span class="cm">// El nombre del producto que está marcado ahora mismo en el ViewModel (ej. "Pizza")</span>
+    seleccionado: <span class="tp">String</span>,
+    <span class="cm">// Función lambda para avisar al ViewModel cuando el usuario toque otro producto distinto</span>
+    onProductoClick: (<span class="tp">String</span>) -&gt; <span class="tp">Unit</span>
+) {
+    <span class="cm">// Creo un Grid de 2 columnas fijas.</span>
+    <span class="cm">// ¡OJO! Como este selector va arriba del formulario, le pongo .height(220.dp) fijo para que no ocupe toda la pantalla entera.</span>
+    <span class="tp">LazyVerticalGrid</span>(
+        columns = <span class="tp">GridCells</span>.Fixed(<span class="nb">2</span>),
+        verticalArrangement = <span class="tp">Arrangement</span>.spacedBy(<span class="nb">10</span>.dp),
+        horizontalArrangement = <span class="tp">Arrangement</span>.spacedBy(<span class="nb">10</span>.dp),
+        modifier = <span class="tp">Modifier</span>.height(<span class="nb">220</span>.dp).padding(<span class="nb">8</span>.dp)
+    ) {
+        <span class="cm">// Recorro todos los productos del catálogo</span>
+        items(productos) { prod -&gt;
+            <span class="cm">// Me creo esta variable booleana para saber si ESTE producto de la casilla es el que está seleccionado ahora mismo</span>
+            <span class="kw">val</span> estaElegido = (prod.nombre == seleccionado)
+            <span class="cm">// Dibujo la tarjeta de la casilla</span>
+            <span class="tp">Card</span>(
+                modifier = <span class="tp">Modifier</span>
+                    <span class="cm">// Al hacer clic en la tarjeta, llamo a la lambda pasándole el nombre de este producto ("Hamburguesa", "Pizza"...)</span>
+                    .clickable { onProductoClick(prod.nombre) }
+                    <span class="cm">// Si está elegido, le pinto un borde grueso de 3.dp del color primario; si no, borde de 0.dp transparente</span>
+                    .border(
+                        width = <span class="kw">if</span> (estaElegido) <span class="nb">3</span>.dp <span class="kw">else</span> <span class="nb">0</span>.dp,
+                        color = <span class="kw">if</span> (estaElegido) <span class="tp">MaterialTheme</span>.colorScheme.primary <span class="kw">else</span> <span class="tp">Color</span>.Transparent
+                    )
+            ) {
+                <span class="cm">// Dentro de cada casilla uso Column centrada horizontalmente para poner la foto arriba y el nombre debajo</span>
+                <span class="tp">Column</span>(
+                    modifier = <span class="tp">Modifier</span>.fillMaxWidth().padding(<span class="nb">10</span>.dp),
+                    horizontalAlignment = <span class="tp">Alignment</span>.CenterHorizontally
+                ) {
+                    <span class="cm">// Dibujo el icono del plato de 56x56 dp</span>
+                    <span class="tp">Image</span>(
+                        painter = painterResource(prod.imagen),
+                        contentDescription = prod.nombre,
+                        modifier = <span class="tp">Modifier</span>.size(<span class="nb">56</span>.dp)
+                    )
+                    <span class="cm">// Debajo del icono escribo el nombre del plato en negrita</span>
+                    <span class="tp">Text</span>(text = prod.nombre, fontWeight = <span class="tp">FontWeight</span>.Bold)
+                }
+            }
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Dibuja una cuadrícula 2x2 de tarjetas cuadradas con el icono del plato arriba y su nombre debajo. Cuando el usuario toca una casilla (por ejemplo "Pizza"), esa casilla se rodea con un borde azul grueso de 3dp indicando que está seleccionada.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 4 -->
+        <div class="card-block" id="ej4">
+            <h3><span class="badge badge-exam">Ejemplo 4</span> Comandero de Pedidos del Restaurante en Grid (Tickets Cuadrados)</h3>
+            <ul class="bullets">
+                <li>Si en el examen piden mostrar la lista de pedidos realizados usando un <code>LazyVerticalGrid</code> en vez de un <code>LazyColumn</code>, así queda cada ticket cuadrado con su urgencia.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                Antes de pintar los tickets de pedidos en cuadrícula, tengo que haber creado:
+                <ul>
+                    <li><strong>1. En mi paquete <code>modelo</code>:</strong> Mi clase <code>Producto(val nombre: String, @DrawableRes val imagen: Int)</code> y mi <code>data class Pedido(val producto: Producto, val cantidad: Int, val urgente: Boolean, val fecha: String)</code>.</li>
+                    <li><strong>2. En <code>res/drawable/</code>:</strong> Las fotos de los productos referenciadas en <code>pedido.producto.imagen</code>.</li>
+                    <li><strong>3. En mi <code>ViewModel</code>:</strong> La lista de pedidos guardada en el <code>UiState</code> que le pasaré por el parámetro <code>pedidos</code>.</li>
+                </ul>
+            </div>
+            <div class="code-filename">GridComanderoPedidos.kt</div>
+<pre><code><span class="an">@Composable</span>
+<span class="kw">fun</span> <span class="tp">GridPedidosRestaurante</span>(pedidos: <span class="tp">List</span>&lt;<span class="tp">Pedido</span>&gt;, modifier: <span class="tp">Modifier</span> = <span class="tp">Modifier</span>) {
+    <span class="cm">// Creo un Grid vertical de 2 columnas para que los pedidos se vean como tickets cuadrados de cocina</span>
+    <span class="tp">LazyVerticalGrid</span>(
+        columns = <span class="tp">GridCells</span>.Fixed(<span class="nb">2</span>),
+        verticalArrangement = <span class="tp">Arrangement</span>.spacedBy(<span class="nb">10</span>.dp),
+        horizontalArrangement = <span class="tp">Arrangement</span>.spacedBy(<span class="nb">10</span>.dp),
+        modifier = modifier.fillMaxSize().padding(<span class="nb">8</span>.dp)
+    ) {
+        <span class="cm">// Recorro la lista de pedidos que me llega del ViewModel</span>
+        items(pedidos) { pedido -&gt;
+            <span class="cm">// Cada ticket es una Card cuyo color de fondo cambia a rojo suave si 'pedido.urgente' es true</span>
+            <span class="tp">Card</span>(
+                colors = <span class="tp">CardDefaults</span>.cardColors(
+                    containerColor = <span class="kw">if</span> (pedido.urgente) <span class="tp">Color</span>(<span class="nb">0xFFFFCDD2</span>) <span class="kw">else</span> <span class="tp">MaterialTheme</span>.colorScheme.surfaceVariant
+                )
+            ) {
+                <span class="cm">// Uso una Column centrada horizontalmente porque en una celda estrecha de Grid queda mejor apilar arriba-abajo que usar Row</span>
+                <span class="tp">Column</span>(
+                    modifier = <span class="tp">Modifier</span>.fillMaxWidth().padding(<span class="nb">12</span>.dp),
+                    horizontalAlignment = <span class="tp">Alignment</span>.CenterHorizontally
+                ) {
+                    <span class="cm">// 1. Arriba del ticket: la foto del plato (52x52 dp)</span>
+                    <span class="tp">Image</span>(
+                        painter = painterResource(pedido.producto.imagen),
+                        contentDescription = pedido.producto.nombre,
+                        modifier = <span class="tp">Modifier</span>.size(<span class="nb">52</span>.dp)
+                    )
+                    <span class="cm">// 2. En el medio: la cantidad y el nombre del producto en negrita (ej. "3x Pizza")</span>
+                    <span class="tp">Text</span>(
+                        text = <span class="st">"${pedido.cantidad}x ${pedido.producto.nombre}"</span>,
+                        fontWeight = <span class="tp">FontWeight</span>.Bold
+                    )
+                    <span class="cm">// 3. Debajo: la fecha del pedido en letra pequeña</span>
+                    <span class="tp">Text</span>(text = pedido.fecha, style = <span class="tp">MaterialTheme</span>.typography.bodySmall)
+                    <span class="cm">// 4. Abajo del todo: si es urgente, añado este aviso en letras rojas y negrita</span>
+                    <span class="kw">if</span> (pedido.urgente) {
+                        <span class="tp">Text</span>(text = <span class="st">"🔥 URGENTE"</span>, color = <span class="tp">Color</span>.Red, fontWeight = <span class="tp">FontWeight</span>.Bold)
+                    }
+                }
+            }
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Muestra los pedidos como tickets cuadrados distribuidos en 2 columnas: cada ticket tiene la imagen centrada arriba, debajo la cantidad y nombre, debajo la fecha, y si es urgente toda la casilla se vuelve rojiza con la etiqueta "🔥 URGENTE" al pie.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 5 -->
+        <div class="card-block" id="ej5">
+            <h3><span class="badge badge-mid">Ejemplo 5</span> <code>LazyHorizontalGrid</code> (Recorrido Horizontal por Filas - Apuntes Ud3 pág. 11)</h3>
+            <ul class="bullets">
+                <li>En lugar del parámetro <code>columns</code>, utiliza <code>rows = GridCells.Fixed(2)</code> y se desplaza hacia la derecha.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                Para usar un <code>LazyHorizontalGrid</code> sin que me dé fallos, antes tengo que tener:
+                <ul>
+                    <li><strong>1. Mi <code>data class Pedido</code></strong> creada en el paquete <code>modelo</code>.</li>
+                    <li><strong>2. El import específico:</strong> <code>import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid</code> (además de <code>GridCells</code> e <code>items</code> del paquete <code>lazy.grid</code>).</li>
+                    <li><strong>3. Darle una altura fija (<code>.height(200.dp)</code>) al Grid:</strong> Si no le fijo la altura a un Grid horizontal que va dentro de una pantalla con <code>Column</code>, puede ocupar toda la pantalla o dar error de altura infinita.</li>
+                </ul>
+            </div>
+            <div class="code-filename">GridHorizontal.kt</div>
+<pre><code><span class="cm">// Importo LazyHorizontalGrid del paquete lazy.grid</span>
+<span class="kw">import</span> androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
+
+<span class="an">@Composable</span>
+<span class="kw">fun</span> <span class="tp">GridHorizontalPedidos</span>(pedidos: <span class="tp">List</span>&lt;<span class="tp">Pedido</span>&gt;) {
+    <span class="cm">// Uso LazyHorizontalGrid porque quiero que el scroll vaya de izquierda a derecha con el dedo</span>
+    <span class="tp">LazyHorizontalGrid</span>(
+        <span class="cm">// ¡OJO! Aquí el parámetro NO se llama 'columns', se llama 'rows' (filas). Le pongo 2 filas horizontales.</span>
+        rows = <span class="tp">GridCells</span>.Fixed(<span class="nb">2</span>),
+        <span class="cm">// Hueco horizontal de 8.dp entre una tarjeta y la de su derecha</span>
+        horizontalArrangement = <span class="tp">Arrangement</span>.spacedBy(<span class="nb">8</span>.dp),
+        <span class="cm">// Hueco vertical de 8.dp entre la fila 1 y la fila 2</span>
+        verticalArrangement = <span class="tp">Arrangement</span>.spacedBy(<span class="nb">8</span>.dp),
+        <span class="cm">// Le fijo la altura del carrusel en 200.dp para que las 2 filas midan unos ~95.dp de alto cada una</span>
+        modifier = <span class="tp">Modifier</span>.height(<span class="nb">200</span>.dp).padding(<span class="nb">8</span>.dp)
+    ) {
+        <span class="cm">// Recorro mis pedidos y pinto una tarjeta de 160.dp de ancho para cada uno</span>
+        items(pedidos) { pedido -&gt;
+            <span class="tp">Card</span>(modifier = <span class="tp">Modifier</span>.width(<span class="nb">160</span>.dp)) {
+                <span class="tp">Column</span>(modifier = <span class="tp">Modifier</span>.padding(<span class="nb">8</span>.dp)) {
+                    <span class="tp">Text</span>(<span class="st">"${pedido.cantidad}x ${pedido.producto.nombre}"</span>, fontWeight = <span class="tp">FontWeight</span>.Bold)
+                    <span class="tp">Text</span>(pedido.fecha)
+                }
+            }
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Dibuja una franja de 200dp de alto dividida en 2 filas que se deslizan lateralmente de izquierda a derecha como las estanterías de Netflix o Spotify.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 6 -->
+        <div class="card-block" id="ej6">
+            <h3><span class="badge badge-pro">Ejemplo 6</span> Poner una Cabecera que Ocupe Todas las Columnas del Grid (<code>GridItemSpan</code>)</h3>
+            <ul class="bullets">
+                <li>Si metes un <code>item { Text("Título") }</code> normal en un Grid de 2 columnas, el título se queda encerrado en la columna izquierda.</li>
+                <li>Usando <code>span = { GridItemSpan(maxLineSpan) }</code> haces que ese elemento ocupe la fila entera de lado a lado.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                Antes de poner esta cabecera ancha en mi cuadrícula, necesito tener:
+                <ul>
+                    <li><strong>1. Mi <code>data class Pedido</code></strong> en el paquete <code>modelo</code> y mi componente <code>ItemPedidoRestaurante</code> en el paquete <code>ui</code>.</li>
+                    <li><strong>2. Importar <code>GridItemSpan</code>:</strong> Añadir arriba del archivo <code>import androidx.compose.foundation.lazy.grid.GridItemSpan</code>.</li>
+                </ul>
+            </div>
+            <div class="code-filename">GridConCabeceraCompleta.kt</div>
+<pre><code><span class="cm">// Importo GridItemSpan para poder decirle a un elemento suelto que ocupe varias columnas a la vez</span>
+<span class="kw">import</span> androidx.compose.foundation.lazy.grid.GridItemSpan
+
+<span class="cm">// Creo mi cuadrícula de 2 columnas fijas</span>
+<span class="tp">LazyVerticalGrid</span>(
+    columns = <span class="tp">GridCells</span>.Fixed(<span class="nb">2</span>),
+    verticalArrangement = <span class="tp">Arrangement</span>.spacedBy(<span class="nb">8</span>.dp),
+    horizontalArrangement = <span class="tp">Arrangement</span>.spacedBy(<span class="nb">8</span>.dp)
+) {
+    <span class="cm">// Meto un 'item' individual para el título, y en 'span' le paso GridItemSpan(maxLineSpan).</span>
+    <span class="cm">// 'maxLineSpan' significa: "ocupa todas las columnas que tenga esta fila (las 2 columnas enteras)".</span>
+    item(span = { <span class="tp">GridItemSpan</span>(maxLineSpan) }) {
+        <span class="tp">Text</span>(
+            text = <span class="st">"📋 Carta Completa del Restaurante"</span>,
+            style = <span class="tp">MaterialTheme</span>.typography.headlineSmall,
+            modifier = <span class="tp">Modifier</span>.padding(<span class="nb">8</span>.dp)
+        )
+    }
+
+    <span class="cm">// Debajo del título ya meto mis 'items(pedidos)' normales, que sí se colocarán de 2 en 2 columnas</span>
+    items(pedidos) { pedido -&gt;
+        <span class="tp">ItemPedidoRestaurante</span>(pedido = pedido)
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Arriba del todo muestra el título <strong>"📋 Carta Completa del Restaurante"</strong> ocupando el 100% del ancho de la pantalla, y justo debajo empiezan las tarjetas repartidas de 2 en 2 columnas.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 7 -->
+        <div class="card-block" id="ej7">
+            <h3><span class="badge badge-mid">Ejemplo 7</span> <code>LazyVerticalGrid</code> con <code>contentPadding</code> y Elevación de Tarjetas</h3>
+            <ul class="bullets">
+                <li><code>contentPadding = PaddingValues(16.dp)</code> deja margen alrededor de las tarjetas pero sin cortarlas cuando haces scroll hacia arriba.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                Para usar este Grid con bordes redondeados y sombra sin que se corte al hacer scroll, antes necesito:
+                <ul>
+                    <li><strong>1. Mi <code>data class Pedido</code> y <code>Producto</code></strong> en el paquete <code>modelo</code>, con las fotos en <code>res/drawable/</code>.</li>
+                    <li><strong>2. Importar <code>PaddingValues</code> y <code>RoundedCornerShape</code>:</strong> De <code>androidx.compose.foundation.layout.PaddingValues</code> y <code>androidx.compose.foundation.shape.RoundedCornerShape</code>.</li>
+                </ul>
+            </div>
+            <div class="code-filename">GridConPaddingYRelieve.kt</div>
+<pre><code><span class="cm">// Importo PaddingValues para darle margen interior al contenido del Grid</span>
+<span class="kw">import</span> androidx.compose.foundation.layout.PaddingValues
+
+<span class="cm">// Creo una cuadrícula de 3 columnas fijas</span>
+<span class="tp">LazyVerticalGrid</span>(
+    columns = <span class="tp">GridCells</span>.Fixed(<span class="nb">3</span>),
+    <span class="cm">// Uso contentPadding en vez de Modifier.padding para que las tarjetas tengan 16.dp de aire alrededor,</span>
+    <span class="cm">// pero cuando deslice hacia abajo no se vean cortadas por una línea invisible arriba</span>
+    contentPadding = <span class="tp">PaddingValues</span>(<span class="nb">16</span>.dp),
+    <span class="cm">// Dejo 12.dp de separación entre filas y entre columnas para que quepa bien la sombra de cada tarjeta</span>
+    verticalArrangement = <span class="tp">Arrangement</span>.spacedBy(<span class="nb">12</span>.dp),
+    horizontalArrangement = <span class="tp">Arrangement</span>.spacedBy(<span class="nb">12</span>.dp)
+) {
+    <span class="cm">// Recorro la lista de pedidos</span>
+    items(pedidos) { pedido -&gt;
+        <span class="cm">// Creo cada tarjeta con 6.dp de sombra (elevation) y esquinas muy redondeadas de 16.dp</span>
+        <span class="tp">Card</span>(
+            elevation = <span class="tp">CardDefaults</span>.cardElevation(defaultElevation = <span class="nb">6</span>.dp),
+            shape = <span class="tp">RoundedCornerShape</span>(<span class="nb">16</span>.dp)
+        ) {
+            <span class="cm">// Dentro de la casilla apilo la foto arriba y la cantidad ("x2") debajo, centrado al medio</span>
+            <span class="tp">Column</span>(
+                modifier = <span class="tp">Modifier</span>.padding(<span class="nb">10</span>.dp).fillMaxWidth(),
+                horizontalAlignment = <span class="tp">Alignment</span>.CenterHorizontally
+            ) {
+                <span class="tp">Image</span>(
+                    painter = painterResource(pedido.producto.imagen),
+                    contentDescription = <span class="kw">null</span>,
+                    modifier = <span class="tp">Modifier</span>.size(<span class="nb">44</span>.dp)
+                )
+                <span class="tp">Text</span>(<span class="st">"x${pedido.cantidad}"</span>, fontWeight = <span class="tp">FontWeight</span>.Bold)
+            }
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Dibuja una cuadrícula de 3 columnas con esquinas muy redondeadas (16dp) y sombra pronunciada (6dp) que no se corta en los bordes al deslizar la lista.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 8 -->
+        <div class="card-block" id="ej8">
+            <h3><span class="badge badge-pro">Ejemplo 8</span> Botón para Alternar en Vivo entre <code>LazyColumn</code> (Lista) y <code>LazyVerticalGrid</code> (Cuadrícula)</h3>
+            <ul class="bullets">
+                <li>Con una simple variable booleana <code>var verEnGrid by remember { mutableStateOf(false) }</code> permites al usuario cambiar el modo de visualización con un clic.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                Para montar este cambiador entre modo Lista y modo Cuadrícula, antes necesito tener hechos:
+                <ul>
+                    <li><strong>1. Mi componente <code>GridPedidosRestaurante</code>:</strong> El que programé en el Ejemplo 4 de esta misma página.</li>
+                    <li><strong>2. Mi componente <code>ItemPedidoRestaurante</code>:</strong> El que programé en el Ejemplo 5 de la Página 3 para las filas del <code>LazyColumn</code>.</li>
+                    <li><strong>3. Mi <code>data class Pedido</code>:</strong> Creada en el paquete <code>modelo</code>.</li>
+                </ul>
+            </div>
+            <div class="code-filename">AlternarListaYGrid.kt</div>
+<pre><code><span class="an">@Composable</span>
+<span class="kw">fun</span> <span class="tp">PedidosListaOGrid</span>(pedidos: <span class="tp">List</span>&lt;<span class="tp">Pedido</span>&gt;) {
+    <span class="cm">// Me declaro este booleano con remember para recordar si el usuario quiere ver la cuadrícula (true) o la lista normal (false)</span>
+    <span class="kw">var</span> verEnGrid <span class="kw">by</span> remember { mutableStateOf(<span class="kw">false</span>) }
+
+    <span class="cm">// Columna general que ocupa toda la zona de pedidos</span>
+    <span class="tp">Column</span>(modifier = <span class="tp">Modifier</span>.fillMaxSize()) {
+        <span class="cm">// Arriba a la derecha (Alignment.End) pongo el botón que invierte el valor de 'verEnGrid' al pulsarlo</span>
+        <span class="tp">Button</span>(
+            onClick = { verEnGrid = !verEnGrid },
+            modifier = <span class="tp">Modifier</span>.align(<span class="tp">Alignment</span>.End).padding(<span class="nb">8</span>.dp)
+        ) {
+            <span class="cm">// Cambio el texto del botón según el modo en el que estemos para que el usuario sepa a qué va a cambiar</span>
+            <span class="tp">Text</span>(<span class="kw">if</span> (verEnGrid) <span class="st">"📋 Ver como Lista"</span> <span class="kw">else</span> <span class="st">"🔲 Ver como Cuadrícula"</span>)
+        }
+
+        <span class="cm">// Si 'verEnGrid' es true, dibujo mi componente GridPedidosRestaurante ocupando el resto de la pantalla con weight(1f)</span>
+        <span class="kw">if</span> (verEnGrid) {
+            <span class="tp">GridPedidosRestaurante</span>(pedidos = pedidos, modifier = <span class="tp">Modifier</span>.weight(<span class="nb">1f</span>))
+        } <span class="kw">else</span> {
+            <span class="cm">// Si 'verEnGrid' es false, dibujo mi LazyColumn tradicional de una sola columna de arriba a abajo</span>
+            <span class="tp">LazyColumn</span>(modifier = <span class="tp">Modifier</span>.weight(<span class="nb">1f</span>)) {
+                items(pedidos) { pedido -&gt;
+                    <span class="tp">ItemPedidoRestaurante</span>(pedido = pedido)
+                }
+            }
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Coloca un botón arriba a la derecha que dice <strong>"🔲 Ver como Cuadrícula"</strong>. Al tocarlo, la lista de filas anchas (<code>LazyColumn</code>) se transforma al instante en un mosaico de 2 columnas (<code>LazyVerticalGrid</code>), y el texto del botón cambia a <strong>"📋 Ver como Lista"</strong>.
+            </div>
+        </div>
+
+        <div class="pager">
+            <a href="pagina3_items_complejos.html">⬅️ Anterior: 3. Items Complejos</a>
+            <a href="index.html">🏠 Índice</a>
+            <a href="pagina5_restaurante_practica.html">Siguiente: 5. Caso Restaurante ➡️</a>
+        </div>
+
+        <div class="motivation-banner">
+            <h2>¡A SEGUIR TRABAJANDO Y DÁNDOLE DURO A LOS EJERCICIOS!</h2>
+        </div>
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>14. Prácticas Progresivas Guiadas (Niveles 1 a 4 con Pistas y Solución Oculta)</title>
+    <style>
+        :root {
+            --bg-main: #050507;
+            --bg-card: #0e1015;
+            --bg-code: #000000;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-green: #10b981;
+            --accent-amber: #fbbf24;
+            --accent-purple: #a78bfa;
+            --accent-red: #f87171;
+            --border-subtle: rgba(255, 255, 255, 0.07);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: rgba(5, 5, 7, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 10px 18px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
+        }
+        .top-nav-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .nav-links { display: flex; flex-wrap: wrap; gap: 6px; }
+        .nav-pill {
+            text-decoration: none;
+            color: var(--text-main);
+            background-color: #14171f;
+            border: 1px solid var(--border-subtle);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .nav-pill:hover, .nav-pill.active { background-color: var(--accent); color: #050507; }
+        .container { max-width: 1180px; margin: 22px auto; padding: 0 18px; }
+        .page-title { font-size: clamp(1.6rem, 3vw, 2.35rem); font-weight: 900; color: #ffffff; margin-bottom: 6px; }
+        .page-subtitle { color: var(--text-muted); font-size: 0.98rem; margin-bottom: 18px; }
+
+        .sim-nav {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+        .sim-link {
+            text-decoration: none;
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            padding: 13px 15px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.82);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            border-top: 3px solid var(--accent);
+        }
+        .sim-link:hover { background-color: #151a26; transform: translateY(-2px); }
+        .sim-card {
+            background-color: var(--bg-card);
+            border-radius: 16px;
+            padding: 22px 24px;
+            margin-bottom: 28px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.88);
+        }
+        .sim-card h2 {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .badge {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 900;
+        }
+        .b-green { background: #059669; color: #fff; }
+        .b-amber { background: #d97706; color: #fff; }
+        .b-purple { background: #7c3aed; color: #fff; }
+        .b-red { background: #dc2626; color: #fff; }
+
+        .enunciado-box {
+            background-color: #020305;
+            border-left: 5px solid #38bdf8;
+            border-radius: 10px;
+            padding: 15px 18px;
+            margin: 12px 0;
+            color: #e0f2fe;
+            font-size: 0.96rem;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.92);
+        }
+        .sub-box {
+            background-color: #090b10;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-top: 12px;
+            box-shadow: inset 0 1px 6px rgba(0, 0, 0, 0.88);
+        }
+        .sub-box h3 {
+            font-size: 0.98rem;
+            color: #38bdf8;
+            margin-bottom: 6px;
+        }
+        ul.clean, ol.clean { margin-left: 20px; color: #e2e8f0; font-size: 0.92rem; }
+        ul.clean li, ol.clean li { margin-bottom: 5px; }
+
+        .toggle-btn {
+            background-color: #1e293b;
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 8px;
+            padding: 7px 14px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .toggle-btn:hover { background-color: #38bdf8; color: #050507; }
+        .toggle-btn.sol {
+            background-color: #064e3b;
+            color: #6ee7b7;
+            border-color: rgba(16, 185, 129, 0.45);
+        }
+        .toggle-btn.sol:hover { background-color: #10b981; color: #052e16; }
+
+        .hidden-panel { display: none; margin-top: 10px; }
+        p code, li code { background-color: #000000; color: #7dd3fc; padding: 2px 6px; border-radius: 5px; font-size: 0.88em; }
+        pre { padding: 14px; overflow-x: auto; font-size: 0.84rem; line-height: 1.5; margin: 10px 0; }
+    </style>
+    <script src="recursos_kotlin/buscador_total.js"></script>
+    <script src="recursos_kotlin/android_studio_theme.js"></script>
+</head>
+<body>
+
+    <header class="top-nav">
+        <div class="top-nav-inner">
+            <a href="index.html" class="nav-pill">🏠 Índice Principal</a>
+            <div class="nav-links">
+                <a href="pagina12_guia_definitiva_paso_a_paso.html" class="nav-pill">🧭 12. Paso a Paso</a>
+                <a href="pagina13_razonamiento_conceptos_clave.html" class="nav-pill">🧠 13. Razonamiento + Conceptos</a>
+                <a href="pagina14_practicas_guiadas.html" class="nav-pill active">📝 14. Prácticas Guiadas</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1 class="page-title">📝 14. PRÁCTICAS PROGRESIVAS GUIADAS (NIVEL 1 ➔ NIVEL 4)</h1>
+        <p class="page-subtitle">
+            Ejercicios inéditos con nombres, dominios y requisitos distintos para entrenar tu razonamiento desde cero sin memorizar plantillas. Intenta primero sacar las clases, el estado y las funciones por fases, abre las pistas si te atascas, y revela la solución solo al final para corregirte.
+        </p>
+
+        <!-- BUSCADOR TOTAL -->
+        <div style="width:100%; margin:0 0 18px 0; background:#0e1015; border-radius:12px; padding:12px 16px; box-shadow:0 8px 24px rgba(0,0,0,0.85);">
+            <input type="text" id="inpBuscadorP14" oninput="ejecutarBusquedaTotal(this.value, 'resBuscadorP14')" placeholder="🔍 Buscador de dudas mientras resuelves las prácticas..." style="width:100%; background:#000000; color:#f8fafc; border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:9px 12px; font-size:0.88rem;">
+            <div id="resBuscadorP14" style="display:none; margin-top:10px;"></div>
+        </div>
+
+        <div class="sim-nav">
+            <a href="#sim1" class="sim-link" style="border-top-color:#10b981;">
+                <strong style="color:#34d399;">Práctica 1 · Nivel Básico</strong>
+                <span style="font-size:0.84rem;">🦷 Clínica Dental (1 Lista + Radios + Checkbox)</span>
+            </a>
+            <a href="#sim2" class="sim-link" style="border-top-color:#fbbf24;">
+                <strong style="color:#fbbf24;">Práctica 2 · Nivel Medio</strong>
+                <span style="font-size:0.84rem;">📚 Biblioteca (DropdownMenu + Check en Card + Filtro)</span>
+            </a>
+            <a href="#sim3" class="sim-link" style="border-top-color:#a78bfa;">
+                <strong style="color:#c4b5fd;">Práctica 3 · Nivel Avanzado</strong>
+                <span style="font-size:0.84rem;">🔧 Taller Mecánico (Herencia + when + 2 Listas + Mover)</span>
+            </a>
+            <a href="#sim4" class="sim-link" style="border-top-color:#f87171;">
+                <strong style="color:#fca5a5;">Práctica 4 · Reto Multi-pantalla</strong>
+                <span style="font-size:0.84rem;">🛴 Patinetes (2 Pantallas + Set Extras + LazyRow + Grid)</span>
+            </a>
+        </div>
+
+        <!-- =========================================================================
+             PRÁCTICA 1: NIVEL BÁSICO (CLÍNICA DENTAL)
+             ========================================================================= -->
+        <section class="sim-card" id="sim1">
+            <h2><span class="badge b-green">Práctica 1 · Nivel Básico</span> 🦷 Gestor de Citas de Clínica Dental</h2>
+
+            <div class="enunciado-box">
+                <strong>1. ENUNCIADO:</strong><br>
+                Una clínica dental necesita una app de una pantalla para apuntar citas. El recepcionista escribe el <strong>nombre del paciente</strong>, elige el <strong>tratamiento</strong> (<em>Limpieza, Empaste o Revisión</em>) y marca si es <strong>primera visita</strong>. Al pulsar <em>"Registrar Cita"</em>, se asigna un número automático empezando en 1, se añade la cita a una lista inferior (<code>LazyColumn</code>) mostrando todos los datos dentro de tarjetas (<code>Card</code>) con un botón de papelera para eliminarla, y el formulario queda limpio otra vez.
+            </div>
+
+            <div class="sub-box">
+                <h3>2. Análisis guiado + 3. Pistas para identificar clases y propiedades</h3>
+                <p style="font-size:0.88rem; color:#94a3b8;">Antes de abrir el desplegable, pregúntate: ¿Hay herencia? ¿Qué enum necesito? ¿Cuántas listas hay?</p>
+                <button type="button" class="toggle-btn" onclick="togglePanel(this)">💡 Ver Análisis y Pistas</button>
+                <div class="hidden-panel">
+                    <ul class="clean">
+                        <li><strong>¿Hay varios subtipos con atributos diferentes?</strong> NO. Todas las citas tienen los mismos campos ➔ Basta con una sola <code>data class Cita</code> (sin <code>open class</code>).</li>
+                        <li><strong>¿Hay opciones cerradas fijas?</strong> SÍ: <em>Limpieza, Empaste, Revisión</em> ➔ <code>enum class Tratamiento { LIMPIEZA, EMPASTE, REVISION }</code>.</li>
+                        <li><strong>¿Qué propiedades tiene <code>Cita</code>?</strong> <code>numero: Int</code>, <code>paciente: String</code>, <code>tratamiento: Tratamiento</code>, <code>primeraVisita: Boolean</code>.</li>
+                        <li><strong>¿Qué guarda <code>CitaUIState</code>?</strong> Campos del formulario (<code>nombrePaciente</code>, <code>tratamientoElegido</code>, <code>primeraVisita</code>, <code>hayError</code>) + <code>listaCitas: List&lt;Cita&gt;</code>.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="sub-box">
+                <h3>4. Estructura que debes crear y 5. Ejercicios por fases</h3>
+                <ol class="clean">
+                    <li><strong>Fase 1 (<code>datos/</code>):</strong> Crea `Tratamiento` (enum), `Cita` (data class) y `CitaUIState` (data class con valores por defecto).</li>
+                    <li><strong>Fase 2 (<code>ui/CitaViewModel.kt</code>):</strong> Añade `_uiState`/`uiState`, contador `var numCita = 1`, funciones `cambiarNombre`, `cambiarTratamiento`, `cambiarPrimeraVisita`, `registrarCita()` (que valide que el nombre no esté vacío) y `eliminarCita(cita)`.</li>
+                    <li><strong>Fase 3 (<code>ui/PantallaCitas.kt</code>):</strong> Monta `Column` con Título centrado ➔ `OutlinedTextField` (con `isError`) ➔ `Row` con `RadioButton` de los 3 tratamientos ➔ `Row` con `Checkbox` ➔ `Button` ➔ `HorizontalDivider` ➔ `LazyColumn(weight(1f))` con `Card` + `IconButton` borrar.</li>
+                </ol>
+            </div>
+
+            <div class="sub-box">
+                <h3>6. Solución explicada (Mírala solo tras intentarlo)</h3>
+                <button type="button" class="toggle-btn sol" onclick="togglePanel(this)">👁️ Ya lo intenté: Ver Solución Completa</button>
+                <div class="hidden-panel">
+<pre><code>// ==================== 1. CARPETA datos ====================
+enum class Tratamiento { LIMPIEZA, EMPASTE, REVISION }
+
+data class Cita(
+    val numero: Int,
+    val paciente: String,
+    val tratamiento: Tratamiento,
+    val primeraVisita: Boolean
+)
+
+data class CitaUIState(
+    val nombrePaciente: String = "",
+    val tratamientoElegido: Tratamiento = Tratamiento.REVISION,
+    val primeraVisita: Boolean = false,
+    val hayErrorNombre: Boolean = false,
+    val listaCitas: List&lt;Cita&gt; = emptyList()
+)
+
+// ==================== 2. CARPETA ui/CitaViewModel.kt ====================
+class CitaViewModel : ViewModel() {
+    private val _uiState = MutableStateFlow(CitaUIState())
+    val uiState: StateFlow&lt;CitaUIState&gt; = _uiState.asStateFlow()
+
+    private var numCita = 1
+
+    fun cambiarNombre(v: String) = _uiState.update { it.copy(nombrePaciente = v, hayErrorNombre = false) }
+    fun cambiarTratamiento(t: Tratamiento) = _uiState.update { it.copy(tratamientoElegido = t) }
+    fun cambiarPrimeraVisita(b: Boolean) = _uiState.update { it.copy(primeraVisita = b) }
+
+    fun registrarCita() {
+        _uiState.update { actual -&gt;
+            if (actual.nombrePaciente.isBlank()) return@update actual.copy(hayErrorNombre = true)
+
+            val nueva = Cita(
+                numero = numCita++,
+                paciente = actual.nombrePaciente.trim(),
+                tratamiento = actual.tratamientoElegido,
+                primeraVisita = actual.primeraVisita
+            )
+            actual.copy(
+                listaCitas = actual.listaCitas + nueva,
+                nombrePaciente = "",
+                tratamientoElegido = Tratamiento.REVISION,
+                primeraVisita = false,
+                hayErrorNombre = false
+            )
+        }
+    }
+
+    fun eliminarCita(cita: Cita) {
+        _uiState.update { it.copy(listaCitas = it.listaCitas - cita) }
+    }
+}
+
+// ==================== 3. CARPETA ui/PantallaCitas.kt ====================
+@Composable
+fun PantallaCitas(modifier: Modifier = Modifier, vm: CitaViewModel = viewModel()) {
+    val state by vm.uiState.collectAsState()
+
+    Column(
+        modifier = modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = "CLÍNICA DENTAL",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        OutlinedTextField(
+            value = state.nombrePaciente,
+            onValueChange = { vm.cambiarNombre(it) },
+            label = { Text("Nombre del paciente") },
+            isError = state.hayErrorNombre,
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        if (state.hayErrorNombre) Text("Escribe un nombre antes de guardar", color = Color.Red)
+
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Tratamiento.entries.forEach { t -&gt;
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { vm.cambiarTratamiento(t) }) {
+                    RadioButton(selected = state.tratamientoElegido == t, onClick = { vm.cambiarTratamiento(t) })
+                    Text(t.name, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(end = 6.dp))
+                } // Aquí termina la Row
+            }
+        } // Aquí termina la Row
+
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { vm.cambiarPrimeraVisita(!state.primeraVisita) }) {
+            Checkbox(checked = state.primeraVisita, onCheckedChange = { vm.cambiarPrimeraVisita(it) })
+            Text("¿Es primera visita?")
+        } // Aquí termina la Row
+
+        Button(onClick = { vm.registrarCita() }, modifier = Modifier.fillMaxWidth()) {
+            Text("Registrar Cita")
+        }
+
+        HorizontalDivider()
+
+        LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(state.listaCitas) { cita -&gt;
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("#${cita.numero} - ${cita.paciente}", fontWeight = FontWeight.Bold)
+                            Text("${cita.tratamiento.name} ${if (cita.primeraVisita) "• ⭐ Primera visita" else ""}")
+                        } // Aquí termina la Column
+                        IconButton(onClick = { vm.eliminarCita(cita) }) {
+                            Icon(Icons.Default.Delete, contentDescription = "Eliminar", tint = Color.Red)
+                        }
+                    } // Aquí termina la Row
+                }
+            }
+        }
+    } // Aquí termina la Column
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="sub-box" style="border-left:4px solid #f87171;">
+                <h3 style="color:#fca5a5;">7. Errores frecuentes y comprobaciones</h3>
+                <ul class="clean">
+                    <li>¿Si pulsas "Registrar Cita" con el nombre en blanco, se pone rojo el campo en vez de añadir una cita vacía?</li>
+                    <li>¿Tras registrar una cita, la caja vuelve a `""` y el `Checkbox` vuelve a desmarcado?</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             PRÁCTICA 2: NIVEL MEDIO (BIBLIOTECA CON DROPDOWN + CHECK EN TARJETA + FILTRO)
+             ========================================================================= -->
+        <section class="sim-card" id="sim2">
+            <h2><span class="badge b-amber">Práctica 2 · Nivel Medio</span> 📚 Biblioteca Escolar (`DropdownMenu` + Check en Tarjeta + Filtro)</h2>
+
+            <div class="enunciado-box">
+                <strong>1. ENUNCIADO:</strong><br>
+                Una biblioteca necesita registrar préstamos de libros. El bibliotecario escribe el <strong>título del libro</strong> y los <strong>días de préstamo</strong> (número entero), y selecciona el <strong>género</strong> (<em>Novela, Ciencia, Historia, Cómic</em>) desde un <strong>menú desplegable (<code>DropdownMenu</code>)</strong>. Abajo se muestra la lista de préstamos; cada tarjeta tendrá un <code>Checkbox</code> propio para marcar el libro como <strong>devuelto</strong> (cambiando el fondo de la tarjeta a verde si está devuelto o amarillo si sigue pendiente). Arriba de la lista habrá 3 botones para filtrar: <em>Todos, Pendientes, Devueltos</em>.
+            </div>
+
+            <div class="sub-box">
+                <h3>2. Análisis y 3. Pistas clave</h3>
+                <button type="button" class="toggle-btn" onclick="togglePanel(this)">💡 Ver Análisis y Pistas</button>
+                <div class="hidden-panel">
+                    <ul class="clean">
+                        <li><strong>Enums necesarios:</strong> <code>enum class Genero { NOVELA, CIENCIA, HISTORIA, COMIC }</code> y <code>enum class FiltroPrestamo { TODOS, PENDIENTES, DEVUELTOS }</code>.</li>
+                        <li><strong>Modelo:</strong> <code>data class Prestamo(val id: Int, val titulo: String, val dias: Int, val genero: Genero, val devuelto: Boolean = false)</code>.</li>
+                        <li><strong>Clave del `ViewModel`:</strong> Al cambiar el `Checkbox` de <em>dentro</em> de una tarjeta ya guardada, debes buscar ese préstamo por su `id` usando <code>.map { if (it.id == id) it.copy(devuelto = !it.devuelto) else it }</code>!</li>
+                        <li><strong>Filtro:</strong> Usa <code>val listaVisible = when (state.filtro) { ... }</code> en la pantalla (con `.filter { !it.devuelto }` y `.filter { it.devuelto }`) sin destruir la lista original.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="sub-box">
+                <h3>4. Estructura y 5. Fases de construcción</h3>
+                <ol class="clean">
+                    <li><strong>Fase 1 (`datos/`):</strong> Define los 2 `enum`, `Prestamo` y `BibliotecaUIState`.</li>
+                    <li><strong>Fase 2 (`ViewModel`):</strong> Crea `prestarLibro()` (usando `toIntOrNull() ?: 7` para días) y `alternarDevuelto(id: Int)` con `.map { ... }`.</li>
+                    <li><strong>Fase 3 (`UI`):</strong> `Box + OutlinedButton + DropdownMenu` para el género ➔ caja de días numérica ➔ botón Prestar ➔ fila de 3 botones filtro ➔ `LazyColumn` con `Checkbox` dentro de cada `Card`.</li>
+                </ol>
+            </div>
+
+            <div class="sub-box">
+                <h3>6. Solución explicada (Mírala solo tras intentarlo)</h3>
+                <button type="button" class="toggle-btn sol" onclick="togglePanel(this)">👁️ Ya lo intenté: Ver Solución Completa</button>
+                <div class="hidden-panel">
+<pre><code>enum class Genero { NOVELA, CIENCIA, HISTORIA, COMIC }
+enum class FiltroPrestamo { TODOS, PENDIENTES, DEVUELTOS }
+
+data class Prestamo(
+    val id: Int,
+    val titulo: String,
+    val dias: Int,
+    val genero: Genero,
+    val devuelto: Boolean = false
+)
+
+data class BibliotecaUIState(
+    val tituloInput: String = "",
+    val diasInput: String = "7",
+    val generoElegido: Genero = Genero.NOVELA,
+    val filtro: FiltroPrestamo = FiltroPrestamo.TODOS,
+    val prestamos: List&lt;Prestamo&gt; = emptyList()
+)
+
+class BibliotecaViewModel : ViewModel() {
+    private val _uiState = MutableStateFlow(BibliotecaUIState())
+    val uiState = _uiState.asStateFlow()
+    private var nextId = 1
+
+    fun setTitulo(v: String) = _uiState.update { it.copy(tituloInput = v) }
+    fun setDias(v: String) = _uiState.update { it.copy(diasInput = v) }
+    fun setGenero(g: Genero) = _uiState.update { it.copy(generoElegido = g) }
+    fun setFiltro(f: FiltroPrestamo) = _uiState.update { it.copy(filtro = f) }
+
+    fun prestarLibro() {
+        _uiState.update { actual -&gt;
+            if (actual.tituloInput.isBlank()) return@update actual
+            val nuevo = Prestamo(
+                id = nextId++,
+                titulo = actual.tituloInput.trim(),
+                dias = actual.diasInput.toIntOrNull() ?: 7,
+                genero = actual.generoElegido
+            )
+            actual.copy(prestamos = actual.prestamos + nuevo, tituloInput = "", diasInput = "7")
+        }
+    }
+
+    // Cambia 'devuelto' del préstamo concreto cuya tarjeta se marcó
+    fun alternarDevuelto(id: Int) {
+        _uiState.update { actual -&gt;
+            actual.copy(
+                prestamos = actual.prestamos.map { p -&gt;
+                    if (p.id == id) p.copy(devuelto = !p.devuelto) else p
+                }
+            )
+        }
+    }
+}
+
+@Composable
+fun PantallaBiblioteca(modifier: Modifier = Modifier, vm: BibliotecaViewModel = viewModel()) {
+    val state by vm.uiState.collectAsState()
+    var menuAbierto by remember { mutableStateOf(false) }
+
+    val listaVisible = when (state.filtro) {
+        FiltroPrestamo.TODOS      -&gt; state.prestamos
+        FiltroPrestamo.PENDIENTES -&gt; state.prestamos.filter { !it.devuelto }
+        FiltroPrestamo.DEVUELTOS  -&gt; state.prestamos.filter { it.devuelto }
+    }
+
+    Column(modifier = modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("BIBLIOTECA DAM", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(value = state.tituloInput, onValueChange = { vm.setTitulo(it) }, label = { Text("Libro") }, singleLine = true, modifier = Modifier.weight(2f))
+            OutlinedTextField(value = state.diasInput, onValueChange = { vm.setDias(it) }, label = { Text("Días") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.weight(1f))
+        } // Aquí termina la Row
+
+        Box(modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = { menuAbierto = true }, modifier = Modifier.fillMaxWidth()) {
+                Text("Género: ${state.generoElegido.name} ▾")
+            }
+            DropdownMenu(expanded = menuAbierto, onDismissRequest = { menuAbierto = false }) {
+                Genero.entries.forEach { g -&gt;
+                    DropdownMenuItem(text = { Text(g.name) }, onClick = { vm.setGenero(g); menuAbierto = false })
+                }
+            }
+        }
+
+        Button(onClick = { vm.prestarLibro() }, modifier = Modifier.fillMaxWidth()) { Text("Registrar Préstamo") }
+        HorizontalDivider()
+
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FiltroPrestamo.entries.forEach { f -&gt;
+                Button(
+                    onClick = { vm.setFiltro(f) },
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(containerColor = if (state.filtro == f) MaterialTheme.colorScheme.primary else Color.DarkGray)
+                ) { Text(f.name, maxLines = 1, style = MaterialTheme.typography.labelSmall) }
+            }
+        } // Aquí termina la Row
+
+        LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(listaVisible) { p -&gt;
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = if (p.devuelto) Color(0xFFC8E6C9) else Color(0xFFFFF9C4))
+                ) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("#${p.id} ${p.titulo}", fontWeight = FontWeight.Bold, color = Color.Black)
+                            Text("${p.genero.name} • ${p.dias} días", color = Color.DarkGray)
+                        } // Aquí termina la Column
+                        Checkbox(checked = p.devuelto, onCheckedChange = { vm.alternarDevuelto(p.id) })
+                        Text(if (p.devuelto) "Devuelto" else "Prestado", color = Color.Black)
+                    } // Aquí termina la Row
+                }
+            }
+        }
+    } // Aquí termina la Column
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="sub-box" style="border-left:4px solid #f87171;">
+                <h3 style="color:#fca5a5;">7. Errores frecuentes y comprobaciones</h3>
+                <ul class="clean">
+                    <li>¿Al pulsar una opción del `DropdownMenu` se cierra el menú (`menuAbierto = false`)?</li>
+                    <li>¿Si estás en el filtro `PENDIENTES` y marcas su `Checkbox`, desaparece automáticamente de Pendientes y pasa a aparecer en `DEVUELTOS`?</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             PRÁCTICA 3: NIVEL AVANZADO (TALLER MECÁNICO HÍBRIDO + 2 LISTAS)
+             ========================================================================= -->
+        <section class="sim-card" id="sim3">
+            <h2><span class="badge b-purple">Práctica 3 · Nivel Avanzado</span> 🔧 Taller Mecánico (Herencia + <code>when</code> + 2 Listas + Mover)</h2>
+
+            <div class="enunciado-box">
+                <strong>1. ENUNCIADO:</strong><br>
+                Un taller mecánico gestiona reparaciones de <strong>Coches</strong> y <strong>Motos</strong> (debe quedar preparado para añadir nuevos vehículos en el futuro). El mecánico escribe la <strong>matrícula</strong>, elige el tipo de vehículo con `RadioButton` y, dinámicamente con <code>when</code>: si es <strong>Coche</strong> elige combustible (<em>Gasolina/Diésel/Eléctrico</em>) y marca si <strong>trae ITV caducada</strong>; si es <strong>Moto</strong> elige cilindrada (<em>125cc/500cc</em>) y marca si es <strong>carenada</strong>. Además hay un <code>Switch</code> de <strong>Avería Urgente</strong>.<br>
+                Las reparaciones deben guardarse en <strong>2 listas separadas</strong> dentro del estado (`listaUrgentes` y `listaNormales`), mostrarse debajo con 3 botones de filtro (`Todos`, `Urgentes`, `Normales`) y al pulsar sobre una tarjeta normal debe pasar a urgentes (y viceversa).
+            </div>
+
+            <div class="sub-box">
+                <h3>2. Análisis y 3. Pistas clave</h3>
+                <button type="button" class="toggle-btn" onclick="togglePanel(this)">💡 Ver Análisis y Pistas</button>
+                <div class="hidden-panel">
+                    <ul class="clean">
+                        <li><strong>"Preparado para añadir nuevos vehículos":</strong> ➔ Herencia con <code>open class Vehiculo(open val matricula: String)</code> + `data class Coche(...) : Vehiculo(matricula)` + `data class Moto(...) : Vehiculo(matricula)`.</li>
+                        <li><strong>Envoltura de la lista:</strong> `data class Reparacion(val id: Int, val vehiculo: Vehiculo, val esUrgente: Boolean)`.</li>
+                        <li><strong>2 Listas separadas en `TallerUIState`:</strong> `listaUrgentes: List&lt;Reparacion&gt;`, `listaNormales: List&lt;Reparacion&gt;`.</li>
+                        <li><strong>Mover entre listas al pulsar `Card`:</strong> `if (rep.esUrgente)` lo quitas de `listaUrgentes` (`- rep`) y lo sumas a `listaNormales` (`+ rep.copy(esUrgente = false)`).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="sub-box">
+                <h3>4. Estructura y 5. Fases de construcción</h3>
+                <ol class="clean">
+                    <li><strong>Fase 1:</strong> `TipoVehiculo`, `Combustible`, `FiltroTaller`, `open class Vehiculo`, `Coche`, `Moto`, `Reparacion` y `TallerUIState`.</li>
+                    <li><strong>Fase 2 (`ViewModel`):</strong> En `guardarReparacion()`, instancia `Coche` o `Moto` dentro del ViewModel según `actual.tipoElegido`, crea `Reparacion`, añádela a `listaUrgentes` o `listaNormales` y resetea campos. Añade `moverPrioridad(rep: Reparacion)`.</li>
+                    <li><strong>Fase 3 (`UI`):</strong> Selector `RadioButton` + `when (state.tipoElegido)` + `Switch` Urgente + `Button` + 3 botones filtro + `LazyColumn` con `when (rep.vehiculo) { is Coche -> ... is Moto -> ... }`.</li>
+                </ol>
+            </div>
+
+            <div class="sub-box">
+                <h3>6. Solución explicada (Mírala solo tras intentarlo)</h3>
+                <button type="button" class="toggle-btn sol" onclick="togglePanel(this)">👁️ Ya lo intenté: Ver Solución Completa</button>
+                <div class="hidden-panel">
+<pre><code>enum class TipoVehiculo { COCHE, MOTO }
+enum class Combustible { GASOLINA, DIESEL, ELECTRICO }
+enum class FiltroTaller { TODOS, URGENTES, NORMALES }
+
+open class Vehiculo(open val matricula: String)
+data class Coche(override val matricula: String, val combustible: Combustible, val itvCaducada: Boolean) : Vehiculo(matricula)
+data class Moto(override val matricula: String, val cilindrada: String, val carenada: Boolean) : Vehiculo(matricula)
+
+data class Reparacion(val id: Int, val vehiculo: Vehiculo, val esUrgente: Boolean)
+
+data class TallerUIState(
+    val matricula: String = "",
+    val tipoElegido: TipoVehiculo = TipoVehiculo.COCHE,
+    val combustible: Combustible = Combustible.GASOLINA,
+    val itvCaducada: Boolean = false,
+    val cilindrada: String = "125cc",
+    val carenada: Boolean = false,
+    val esUrgente: Boolean = false,
+    val filtro: FiltroTaller = FiltroTaller.TODOS,
+    val listaUrgentes: List&lt;Reparacion&gt; = emptyList(),
+    val listaNormales: List&lt;Reparacion&gt; = emptyList()
+)
+
+class TallerViewModel : ViewModel() {
+    private val _uiState = MutableStateFlow(TallerUIState())
+    val uiState = _uiState.asStateFlow()
+    private var nextId = 1
+
+    fun setMatricula(v: String) = _uiState.update { it.copy(matricula = v) }
+    fun setTipo(t: TipoVehiculo) = _uiState.update { it.copy(tipoElegido = t) }
+    fun setCombustible(c: Combustible) = _uiState.update { it.copy(combustible = c) }
+    fun setItv(b: Boolean) = _uiState.update { it.copy(itvCaducada = b) }
+    fun setCilindrada(c: String) = _uiState.update { it.copy(cilindrada = c) }
+    fun setCarenada(b: Boolean) = _uiState.update { it.copy(carenada = b) }
+    fun setUrgente(b: Boolean) = _uiState.update { it.copy(esUrgente = b) }
+    fun setFiltro(f: FiltroTaller) = _uiState.update { it.copy(filtro = f) }
+
+    fun guardarReparacion() {
+        _uiState.update { actual -&gt;
+            if (actual.matricula.isBlank()) return@update actual
+            val mat = actual.matricula.uppercase().trim()
+            val vehiculo: Vehiculo = if (actual.tipoElegido == TipoVehiculo.COCHE) {
+                Coche(mat, actual.combustible, actual.itvCaducada)
+            } else {
+                Moto(mat, actual.cilindrada, actual.carenada)
+            }
+            val nueva = Reparacion(nextId++, vehiculo, actual.esUrgente)
+            actual.copy(
+                listaUrgentes = if (nueva.esUrgente) actual.listaUrgentes + nueva else actual.listaUrgentes,
+                listaNormales = if (!nueva.esUrgente) actual.listaNormales + nueva else actual.listaNormales,
+                matricula = "", itvCaducada = false, carenada = false, esUrgente = false
+            )
+        }
+    }
+
+    fun moverPrioridad(rep: Reparacion) {
+        _uiState.update { actual -&gt;
+            if (rep.esUrgente) {
+                actual.copy(listaUrgentes = actual.listaUrgentes - rep, listaNormales = actual.listaNormales + rep.copy(esUrgente = false))
+            } else {
+                actual.copy(listaNormales = actual.listaNormales - rep, listaUrgentes = actual.listaUrgentes + rep.copy(esUrgente = true))
+            }
+        }
+    }
+}
+
+@Composable
+fun PantallaTaller(modifier: Modifier = Modifier, vm: TallerViewModel = viewModel()) {
+    val state by vm.uiState.collectAsState()
+    val listaMostrada = when (state.filtro) {
+        FiltroTaller.TODOS    -&gt; state.listaUrgentes + state.listaNormales
+        FiltroTaller.URGENTES -&gt; state.listaUrgentes
+        FiltroTaller.NORMALES -&gt; state.listaNormales
+    }
+
+    Column(modifier = modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("TALLER MECÁNICO", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+
+        OutlinedTextField(value = state.matricula, onValueChange = { vm.setMatricula(it) }, label = { Text("Matrícula") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TipoVehiculo.entries.forEach { t -&gt;
+                RadioButton(selected = state.tipoElegido == t, onClick = { vm.setTipo(t) })
+                Text(t.name, modifier = Modifier.padding(end = 10.dp))
+            }
+        } // Aquí termina la Row
+
+        when (state.tipoElegido) {
+            TipoVehiculo.COCHE -&gt; Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Combustible.entries.forEach { c -&gt;
+                        RadioButton(selected = state.combustible == c, onClick = { vm.setCombustible(c) })
+                        Text(c.name, style = MaterialTheme.typography.labelSmall)
+                    }
+                } // Aquí termina la Row
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = state.itvCaducada, onCheckedChange = { vm.setItv(it) })
+                    Text("ITV caducada")
+                } // Aquí termina la Row
+            } // Aquí termina la Column
+            TipoVehiculo.MOTO -&gt; Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    listOf("125cc", "500cc").forEach { cil -&gt;
+                        RadioButton(selected = state.cilindrada == cil, onClick = { vm.setCilindrada(cil) })
+                        Text(cil, modifier = Modifier.padding(end = 8.dp))
+                    }
+                } // Aquí termina la Row
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = state.carenada, onCheckedChange = { vm.setCarenada(it) })
+                    Text("Moto carenada")
+                } // Aquí termina la Row
+            } // Aquí termina la Column
+        }
+
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Switch(checked = state.esUrgente, onCheckedChange = { vm.setUrgente(it) })
+                Text(" ¿Avería Urgente?", fontWeight = FontWeight.Bold)
+            } // Aquí termina la Row
+            Button(onClick = { vm.guardarReparacion() }) { Text("Guardar") }
+        } // Aquí termina la Row
+
+        HorizontalDivider()
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FiltroTaller.entries.forEach { f -&gt;
+                Button(onClick = { vm.setFiltro(f) }, modifier = Modifier.weight(1f)) { Text(f.name, maxLines = 1, style = MaterialTheme.typography.labelSmall) }
+            }
+        } // Aquí termina la Row
+
+        LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(listaMostrada) { rep -&gt;
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable { vm.moverPrioridad(rep) },
+                    colors = CardDefaults.cardColors(containerColor = if (rep.esUrgente) Color(0xFFFFCDD2) else Color(0xFFC8E6C9))
+                ) {
+                    Column(modifier = Modifier.padding(10.dp)) {
+                        Text("#${rep.id} • ${rep.vehiculo.matricula} (${if (rep.esUrgente) "URGENTE" else "NORMAL"})", fontWeight = FontWeight.Bold, color = Color.Black)
+                        when (val v = rep.vehiculo) {
+                            is Coche -&gt; Text("Coche ${v.combustible.name} | ITV caducada: ${if (v.itvCaducada) "Sí" else "No"}", color = Color.DarkGray)
+                            is Moto  -&gt; Text("Moto ${v.cilindrada} | Carenada: ${if (v.carenada) "Sí" else "No"}", color = Color.DarkGray)
+                        }
+                        Text("👆 Toca la tarjeta para mover de lista", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                    } // Aquí termina la Column
+                }
+            }
+        }
+    } // Aquí termina la Column
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="sub-box" style="border-left:4px solid #f87171;">
+                <h3 style="color:#fca5a5;">7. Errores frecuentes y comprobaciones</h3>
+                <ul class="clean">
+                    <li>¿Se instancian `Coche(...)`, `Moto(...)` y `Reparacion(...)` dentro del `ViewModel` y NUNCA en `PantallaTaller`?</li>
+                    <li>¿Al tocar una tarjeta verde pasa inmediatamente a roja y cambia de lista al filtrar?</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             PRÁCTICA 4: RETO MULTI-PANTALLA + SET + LAZYROW + GRID
+             ========================================================================= -->
+        <section class="sim-card" id="sim4">
+            <h2><span class="badge b-red">Práctica 4 · Reto Completo</span> 🛴 Alquiler de Patinetes (2 Pantallas + <code>Set</code> + <code>LazyRow</code> + <code>Grid</code>)</h2>
+
+            <div class="enunciado-box">
+                <strong>1. ENUNCIADO:</strong><br>
+                App de alquiler de patinetes dividida en <strong>2 pantallas</strong> compartiendo un mismo ViewModel:<br>
+                • <strong>Pantalla 1 (Alquilar):</strong> Tira horizontal deslizable (<code>LazyRow</code>) para elegir modelo (<em>Urbano 5€/h, TodoTerreno 8€/h, Deportivo 10€/h</em>), campo numérico de horas, varios <code>Checkbox</code> para elegir a la vez accesorios extra (<em>Casco +2€, Candado +1€, Luz +1€</em>), botón <em>"Confirmar Alquiler"</em> y botón <em>"Ver Historial (N)"</em> para ir a Pantalla 2.<br>
+                • <strong>Pantalla 2 (Resumen):</strong> Muestra los alquileres guardados en una cuadrícula de <strong>2 columnas</strong> (<code>LazyVerticalGrid</code>) con el precio total calculado de cada uno y un botón para volver a Pantalla 1.
+            </div>
+
+            <div class="sub-box">
+                <h3>2. Análisis y 3. Pistas clave</h3>
+                <button type="button" class="toggle-btn" onclick="togglePanel(this)">💡 Ver Análisis y Pistas</button>
+                <div class="hidden-panel">
+                    <ul class="clean">
+                        <li><strong>Múltiples Checkbox a la vez:</strong> ➔ Usa <code>val accesoriosElegidos: Set&lt;Accesorio&gt; = emptySet()</code> en el <code>UIState</code>.</li>
+                        <li><strong>2 Pantallas compartiendo el mismo ViewModel:</strong> Instancia <code>val vm: AlquilerViewModel = viewModel()</code> en el `@Composable` padre y alterna con <code>enum class Pantalla { ALQUILAR, RESUMEN }</code> (o `NavHost`).</li>
+                        <li><strong>Cálculo de precio dentro del ViewModel:</strong> `val total = (modelo.precioHora * horas) + actual.accesorios.sumOf { it.precioExtra }`.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="sub-box">
+                <h3>6. Solución explicada (Mírala solo tras intentarlo)</h3>
+                <button type="button" class="toggle-btn sol" onclick="togglePanel(this)">👁️ Ya lo intenté: Ver Solución Completa</button>
+                <div class="hidden-panel">
+<pre><code>enum class ModeloPatinete(val nombre: String, val precioHora: Int) {
+    URBANO("Urbano", 5), TODOTERRENO("TodoTerreno", 8), DEPORTIVO("Deportivo", 10)
+}
+enum class Accesorio(val titulo: String, val extraEuros: Int) {
+    CASCO("Casco", 2), CANDADO("Candado", 1), LUZ("Luz LED", 1)
+}
+enum class PantallaApp { ALQUILAR, RESUMEN }
+
+data class Alquiler(
+    val id: Int,
+    val modelo: ModeloPatinete,
+    val horas: Int,
+    val accesorios: Set&lt;Accesorio&gt;,
+    val precioTotal: Int
+)
+
+data class AlquilerUIState(
+    val pantallaActual: PantallaApp = PantallaApp.ALQUILAR,
+    val modeloElegido: ModeloPatinete = ModeloPatinete.URBANO,
+    val horasTexto: String = "1",
+    val accesoriosElegidos: Set&lt;Accesorio&gt; = emptySet(),
+    val historial: List&lt;Alquiler&gt; = emptyList()
+)
+
+class AlquilerViewModel : ViewModel() {
+    private val _uiState = MutableStateFlow(AlquilerUIState())
+    val uiState = _uiState.asStateFlow()
+    private var nextId = 1
+
+    fun irA(p: PantallaApp) = _uiState.update { it.copy(pantallaActual = p) }
+    fun elegirModelo(m: ModeloPatinete) = _uiState.update { it.copy(modeloElegido = m) }
+    fun cambiarHoras(h: String) = _uiState.update { it.copy(horasTexto = h) }
+
+    fun alternarAccesorio(acc: Accesorio) {
+        _uiState.update { actual -&gt;
+            val nuevoSet = if (acc in actual.accesoriosElegidos) actual.accesoriosElegidos - acc
+                           else actual.accesoriosElegidos + acc
+            actual.copy(accesoriosElegidos = nuevoSet)
+        }
+    }
+
+    fun confirmarAlquiler() {
+        _uiState.update { actual -&gt;
+            val horas = actual.horasTexto.toIntOrNull()?.coerceAtLeast(1) ?: 1
+            val total = (actual.modeloElegido.precioHora * horas) + actual.accesoriosElegidos.sumOf { it.extraEuros }
+            val nuevo = Alquiler(nextId++, actual.modeloElegido, horas, actual.accesoriosElegidos, total)
+            actual.copy(historial = actual.historial + nuevo, horasTexto = "1", accesoriosElegidos = emptySet())
+        }
+    }
+}
+
+@Composable
+fun AppPatinetes(modifier: Modifier = Modifier, vm: AlquilerViewModel = viewModel()) {
+    val state by vm.uiState.collectAsState()
+
+    when (state.pantallaActual) {
+        PantallaApp.ALQUILAR -&gt; {
+            Column(modifier = modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("ALQUILER DE PATINETES", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+
+                // Tira horizontal LazyRow para modelos
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(ModeloPatinete.entries) { m -&gt;
+                        val activo = state.modeloElegido == m
+                        Button(
+                            onClick = { vm.elegirModelo(m) },
+                            colors = ButtonDefaults.buttonColors(containerColor = if (activo) MaterialTheme.colorScheme.primary else Color.DarkGray)
+                        ) { Text("${m.nombre} (${m.precioHora}€/h)") }
+                    }
+                }
+
+                OutlinedTextField(value = state.horasTexto, onValueChange = { vm.cambiarHoras(it) }, label = { Text("Horas") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
+
+                Text("Accesorios extra (elige varios):", fontWeight = FontWeight.Bold)
+                Accesorio.entries.forEach { acc -&gt;
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { vm.alternarAccesorio(acc) }) {
+                        Checkbox(checked = acc in state.accesoriosElegidos, onCheckedChange = { vm.alternarAccesorio(acc) })
+                        Text("${acc.titulo} (+${acc.extraEuros}€)")
+                    } // Aquí termina la Row
+                }
+
+                Button(onClick = { vm.confirmarAlquiler() }, modifier = Modifier.fillMaxWidth()) { Text("Confirmar Alquiler") }
+                OutlinedButton(onClick = { vm.irA(PantallaApp.RESUMEN) }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Ver Historial (${state.historial.size}) ➔")
+                }
+            } // Aquí termina la Column
+        }
+        PantallaApp.RESUMEN -&gt; {
+            Column(modifier = modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("HISTORIAL DE ALQUILERES", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(state.historial) { alq -&gt;
+                        Card(modifier = Modifier.fillMaxWidth()) {
+                            Column(modifier = Modifier.padding(10.dp)) {
+                                Text("#${alq.id} ${alq.modelo.nombre}", fontWeight = FontWeight.Bold)
+                                Text("${alq.horas}h • Extras: ${alq.accesorios.size}")
+                                Text("Total: ${alq.precioTotal} €", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            } // Aquí termina la Column
+                        }
+                    }
+                }
+                Button(onClick = { vm.irA(PantallaApp.ALQUILAR) }, modifier = Modifier.fillMaxWidth()) { Text("⬅️ Volver a Alquilar") }
+            } // Aquí termina la Column
+        }
+    }
+}</code></pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function togglePanel(btn) {
+            const panel = btn.nextElementSibling;
+            const visible = panel.style.display === 'block';
+            panel.style.display = visible ? 'none' : 'block';
+            if (btn.classList.contains('sol')) {
+                btn.textContent = visible ? '👁️ Ya lo intenté: Ver Solución Completa' : '🙈 Ocultar Solución';
+            }
+        }
+    </script>
+</body>
+</html>

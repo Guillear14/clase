@@ -1,0 +1,188 @@
+﻿<Window x:Class="di.examen._1ev.nov._2026.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:di.examen._1ev.nov._2026"
+        mc:Ignorable="d"
+        xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+        xmlns:mat="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="MainWindow" Height="700" Width="1400">
+    <Border CornerRadius="10,10,10,10" BorderThickness="1" Background="WhiteSmoke">
+
+        <DockPanel>
+            <Border Width="81" CornerRadius="10,10,10,10" Height="663" Margin="10,0,0,0">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.7">
+                        <GradientStop Color="#017dca" Offset="1" />
+                        <GradientStop Color="#017dca" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <!-- Parte Izquierda -->
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="20,20,0,0" Height="29" Width="126">
+                        <Image Source="/Recursos/Iconos/home.png" Height="30" Width="30" VerticalAlignment="Center" />
+
+                    </StackPanel>
+                    <Button Background="Transparent" BorderBrush="Transparent" Margin="20,30,0,0" Width="100" Focusable="False" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal" Width="99">
+                            <Image Source="/Recursos/Iconos/editar.png" Width="20" Height="20" HorizontalAlignment="Left"/>
+
+                        </StackPanel>
+                    </Button>
+                    <Button Background="Transparent" BorderBrush="Transparent" Margin="20,30,0,0" Width="100" Focusable="False" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal" Width="99">
+                            <Image Source="/Recursos/Iconos/reloj.png" Width="20" Height="20" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Background="Transparent" BorderBrush="Transparent" Margin="20,30,0,0" Width="100" Focusable="False" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal" Width="95">
+                            <Image Source="/Recursos/Iconos/settings.png" Width="20" Height="20" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Background="Transparent" BorderBrush="Transparent" Width="100" Focusable="False">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Source="/Recursos/Iconos/chart.png" Width="20" Height="20" HorizontalAlignment="Left" RenderTransformOrigin="-0.95,1.127"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Background="Transparent" BorderBrush="Transparent" Width="50" Focusable="False" Margin="0,350,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Source="/Recursos/Iconos/salir.png" Width="20" Height="20" HorizontalAlignment="Left" RenderTransformOrigin="-0.95,1.127"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <Border CornerRadius="10,0,0,10">
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="5" />
+                        <RowDefinition Height="55" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,422,0" FlowDirection="RightToLeft" Background="Transparent">
+
+                    </StackPanel>
+                    <!-- Parte Superior -->
+                    <Grid Grid.Row="1">
+
+                        <TextBlock Text="Dashboard" Foreground="Gray" Margin="60,10,96,0" FontWeight="Bold" FontSize="15"/>
+                        <TextBox HorizontalAlignment="Left" Width="273"
+                            Margin="423,0,0,1"
+                            Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                            mat:TextFieldAssist.HasClearButton="True"
+                            mat:TextFieldAssist.TextFieldCornerRadius="25" >
+                            <mat:HintAssist.Hint>
+                                <StackPanel Orientation="Horizontal" Margin="-2 0 0 0">
+                                    <mat:PackIcon Kind="user" />
+                                    <TextBlock>
+ Username
+                                    </TextBlock>
+                                </StackPanel>
+                            </mat:HintAssist.Hint>
+                        </TextBox>
+                        <Image Source="/Recursos/Iconos/perfil.png" Margin="828,0,405,0" />
+                        <Image Source="/Recursos/Iconos/grupo.png" Margin="757,10,52,10" />
+                        <TextBlock Text="Amigos" Foreground="Black" Margin="1022,19,0,9" FontWeight="Bold"/>
+                        <TextBlock Text="Ver todo" Margin="1168,19,10,0" Foreground="Black" />
+                    </Grid>
+                    <!-- Parte Central -->
+                    <ContentControl Grid.Row="2" Margin="20,20,0,20" Background="#29105F">
+                        <Grid Width="1278">
+
+
+                            <Border Width="250" Height="64" HorizontalAlignment="Left" VerticalAlignment="Top" CornerRadius="10" Margin="627,0,0,0"  >
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1" >
+                                        <GradientStop Color="#017dca" Offset="0" />
+                                        <GradientStop Color="#017dca" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Grid>
+                                    <Image Source="/Recursos/Iconos/zapatillas.png" Margin="0,0,139,0" />
+                                    <TextBlock Text="Media Diaria" Foreground="White" Margin="132,16,40,16" TextAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <Border Width="584" Height="350" Background="Gray" CornerRadius="10" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="10,0,0,0" >
+                                <Image Source="/Recursos/Imagenes/grafico.jpg" Margin="23,-2,23,2" />
+                            </Border>
+
+                            <Border Width="882" Height="189" Background="Transparent" CornerRadius="10" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="0,0,0,0" >
+                                <Grid>
+
+                                    <Border HorizontalAlignment="Left" Margin="10,10,0,0" Width="258" Background="LightGray" CornerRadius="15">
+                                        <Grid>
+                                            <TextBlock Text="CICLISMO" Foreground="Black" FontWeight="Bold" FontSize="20" TextAlignment="Center" Margin="0,47,0,0" />
+                                            <TextBlock Text="Distancia recorrida: 1.200 km" TextAlignment="Center" Margin="0,78,0,0" />
+                                            <Button Content="Dos Dias quedan" Width="178" mat:ButtonAssist.CornerRadius="10" Background="#fbdde7" Margin="40,108,40,39" ></Button>
+                                        </Grid>
+                                    </Border>
+                                    <Border Background="#017dca" CornerRadius="30" Height="67" Width="60" Margin="94,-12,728,134">
+                                        <Image Source="/Recursos/Iconos/ciclismo.png" Margin="0,0,0,-3"/>
+                                    </Border>
+                                    <Border HorizontalAlignment="Left" Margin="294,10,0,0" Width="258" Background="LightGray" CornerRadius="15">
+                                        <Grid>
+
+                                            <TextBlock Text="CORRER" Foreground="Black" FontWeight="Bold" FontSize="20" TextAlignment="Center" Margin="0,50,0,0" />
+                                            <TextBlock Text="Distancia recorrida: 654 km" TextAlignment="Center" Margin="0,90,0,0" />
+                                            <Button Content="Dos Dias quedan" Width="178" mat:ButtonAssist.CornerRadius="10" Background="#fbdde7" Margin="40,110,40,37"></Button>
+                                        </Grid>
+                                    </Border>
+                                    <Border Background="#017dca" CornerRadius="30" Height="67" Width="60" Margin="411,-12,411,134">
+                                        <Image Source="/Recursos/Iconos/correr.png" Margin="0,0,0,-3"/>
+                                    </Border>
+                                    <Border HorizontalAlignment="Left" Margin="587,10,0,0" Width="258" Background="LightGray" CornerRadius="15">
+                                        <Grid>
+                                            <TextBlock Text="SALUD" Foreground="Black" FontWeight="Bold" FontSize="20" TextAlignment="Center" Margin="0,50,0,0" />
+                                            <TextBlock Text="Calorias consumidas: 3000" TextAlignment="Center" Margin="0,90,0,0" />
+                                            <Button Content="Cuatro Dias quedan" Width="178" mat:ButtonAssist.CornerRadius="10" Background="#fbdde7" Margin="40,115,40,32"></Button>
+                                        </Grid>
+                                    </Border>
+                                    <Border Background="#017dca" CornerRadius="30" Height="67" Width="60" Margin="701,-12,121,134">
+                                        <Image Source="/Recursos/Iconos/zapatillas.png" Margin="0,0,0,-3"/>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <Border Width="260" Height="255" HorizontalAlignment="Left" VerticalAlignment="Top" CornerRadius="10" Margin="617,95,0,0" Background="IndianRed" >
+                                <Grid>
+                                    <TextBlock Text="Total Recorrido" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Left" TextAlignment="Center" Margin="102,10,0,139" Width="182"  />
+                                    <Image Source="/Recursos/Iconos/correr.png" Margin="0,0,156,162"/>
+                                    <TextBlock Text="Tiempo total" Margin="33,98,130,110" Foreground="White" FontSize="15" />
+                                    <TextBlock Text="745 HRS" Foreground="White" FontSize="20" Margin="33,129,130,79" FontWeight="Bold" />
+                                    <TextBlock Text="julio" Margin="33,163,130,45" Foreground="White" FontSize="15" />
+                                    <Image Source="/Recursos/Iconos/continuar.png" Margin="150,109,67,95" />
+                                </Grid>
+                            </Border>
+                            <Border HorizontalAlignment="Left" VerticalAlignment="Top" CornerRadius="10" Margin="962,0,0,0" Background="LightGray" Height="77" Width="273">
+                                <Grid>
+                                    <Button Content="Conettados" mat:ButtonAssist.CornerRadius="15" Margin="10,22,137,23" />
+                                    <TextBlock Text="Desconectados" Margin="183,22,14,16" />
+                                </Grid>
+                            </Border>
+                            <Border HorizontalAlignment="Left" VerticalAlignment="Top" CornerRadius="10" Margin="962,91,0,0" Background="LightGray" Height="117" Width="273">
+                                <Grid>
+                                    <Image Source="/Recursos/Iconos/perfil2.png" Margin="10,19,194,10" />
+                                    <TextBlock Text="Emeterio Vargas" Margin="105,15,32,80" FontSize="15" FontWeight="Bold" />
+                                    <TextBlock Text="Paper Manager" Margin="133,41,64,52" />
+                                    <TextBlock Text="e.vargas@company.com" Margin="74,70,45,28" RenderTransformOrigin="0.461,-0.181" />
+                                    <Image Source="/Recursos/Iconos/mensaje.png" Margin="166,42,-49,36" />
+                                </Grid>
+                            </Border>
+                            <Border HorizontalAlignment="Left" VerticalAlignment="Top" CornerRadius="10" Margin="962,222,0,0" Background="LightGray" Height="118" Width="273">
+                                <Grid>
+                                    <Image Source="/Recursos/Iconos/perfil1.png" Margin="10,19,194,0" />
+                                    <TextBlock Text="Emeterio Vargas" Margin="105,15,32,80" FontSize="15" FontWeight="Bold" />
+                                    <TextBlock Text="Paper Manager" Margin="133,41,64,52" />
+                                    <TextBlock Text="e.vargas@company.com" Margin="74,70,45,28" RenderTransformOrigin="0.461,-0.181" />
+                                    <Image Source="/Recursos/Iconos/mensaje.png" Margin="166,42,-49,36" />
+                                </Grid>
+                            </Border>
+                            <Image Source="/Recursos/Imagenes/mapa.jpg" Margin="898,393,14,10" />
+                        </Grid>
+                    </ContentControl>
+                </Grid>
+            </Border>
+        </DockPanel>
+    </Border>
+</Window>

@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>12. Guía Definitiva Paso a Paso: De Leer el Enunciado a Terminar la App</title>
+    <style>
+        :root {
+            --bg-main: #050507;
+            --bg-card: #0e1015;
+            --bg-code: #000000;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-green: #10b981;
+            --accent-amber: #fbbf24;
+            --accent-purple: #a78bfa;
+            --border-subtle: rgba(255, 255, 255, 0.07);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: rgba(5, 5, 7, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 10px 18px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
+        }
+
+        .top-nav-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .nav-pill {
+            text-decoration: none;
+            color: var(--text-main);
+            background-color: #14171f;
+            border: 1px solid var(--border-subtle);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            transition: all 0.15s ease;
+        }
+
+        .nav-pill:hover, .nav-pill.active {
+            background-color: var(--accent);
+            color: #050507;
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: 22px auto;
+            padding: 0 18px;
+        }
+
+        .page-title {
+            font-size: clamp(1.65rem, 3vw, 2.4rem);
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .page-subtitle {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            margin-bottom: 18px;
+        }
+
+        /* Barra de progreso interactiva */
+        .progress-bar-card {
+            background-color: var(--bg-card);
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.88);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .progress-track {
+            flex: 1;
+            min-width: 240px;
+            height: 12px;
+            background-color: #000000;
+            border-radius: 999px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8 0%, #10b981 100%);
+            transition: width 0.25s ease;
+        }
+
+        .quick-roadmap {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .roadmap-step {
+            text-decoration: none;
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border-radius: 12px;
+            padding: 12px 14px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.8);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .roadmap-step:hover {
+            transform: translateY(-2px);
+            background-color: #161b26;
+        }
+
+        .roadmap-num {
+            font-size: 0.72rem;
+            font-weight: 900;
+            color: var(--accent);
+            text-transform: uppercase;
+        }
+
+        .roadmap-title {
+            font-size: 0.92rem;
+            font-weight: 800;
+        }
+
+        .roadmap-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .phase-card {
+            background-color: var(--bg-card);
+            border-radius: 16px;
+            padding: 22px 24px;
+            margin-bottom: 26px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.88);
+        }
+
+        .phase-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .phase-badge {
+            display: inline-block;
+            background-color: #0284c7;
+            color: #ffffff;
+            font-size: 0.75rem;
+            font-weight: 900;
+            padding: 4px 11px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            margin-right: 8px;
+        }
+
+        .phase-badge.green { background-color: #059669; }
+        .phase-badge.purple { background-color: #7c3aed; }
+        .phase-badge.amber { background-color: #d97706; }
+        .phase-badge.red { background-color: #dc2626; }
+
+        .phase-card h2 {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .done-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background-color: #090b10;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #cbd5e1;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
+        }
+
+        .done-check input {
+            width: 16px;
+            height: 16px;
+            accent-color: #10b981;
+        }
+
+        .phase-card.completed-phase {
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.45), 0 14px 36px rgba(0, 0, 0, 0.9) !important;
+        }
+
+        .rule-box {
+            background-color: #090b10;
+            border-left: 5px solid var(--accent);
+            border-radius: 10px;
+            padding: 13px 16px;
+            margin: 12px 0;
+            box-shadow: inset 0 1px 6px rgba(0, 0, 0, 0.85);
+        }
+
+        .rule-box.green { border-left-color: var(--accent-green); }
+        .rule-box.amber { border-left-color: var(--accent-amber); }
+        .rule-box.purple { border-left-color: var(--accent-purple); }
+
+        .enunciado-highlight {
+            background-color: #020305;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 12px 0;
+            font-size: 0.95rem;
+            line-height: 1.85;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.95);
+        }
+
+        .hl-fijo { background: rgba(251, 191, 36, 0.22); color: #fde68a; padding: 2px 6px; border-radius: 5px; font-weight: 700; }
+        .hl-input { background: rgba(56, 189, 248, 0.22); color: #bae6fd; padding: 2px 6px; border-radius: 5px; font-weight: 700; }
+        .hl-lista { background: rgba(16, 185, 129, 0.24); color: #a7f3d0; padding: 2px 6px; border-radius: 5px; font-weight: 700; }
+        .hl-ui { background: rgba(167, 139, 250, 0.24); color: #ddd6fe; padding: 2px 6px; border-radius: 5px; font-weight: 700; }
+
+        ul.steps-list, ol.steps-list {
+            margin: 10px 0 12px 20px;
+            color: #e2e8f0;
+        }
+
+        ul.steps-list li, ol.steps-list li {
+            margin-bottom: 7px;
+            font-size: 0.94rem;
+        }
+
+        p code, li code, td code {
+            background-color: #000000;
+            color: #7dd3fc;
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-size: 0.88em;
+        }
+
+        table.guide-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            background-color: #090b10;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.78);
+        }
+
+        table.guide-table th, table.guide-table td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 0.86rem;
+        }
+
+        table.guide-table th {
+            background-color: #141925;
+            color: #38bdf8;
+            font-weight: 900;
+        }
+
+        .sketch-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 14px;
+            margin-top: 12px;
+        }
+
+        .sketch-box {
+            background-color: #090b10;
+            border-radius: 12px;
+            padding: 14px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.8);
+        }
+
+        .sketch-wire {
+            background-color: #020305;
+            border: 1px dashed rgba(56, 189, 248, 0.35);
+            border-radius: 8px;
+            padding: 10px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.78rem;
+            color: #cbd5e1;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            background-color: #131722;
+            padding: 8px 14px;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            margin-top: 12px;
+        }
+
+        .code-header span {
+            font-family: 'Consolas', monospace;
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: #93c5fd;
+        }
+
+        .copy-btn {
+            background-color: #10b981;
+            color: #052e16;
+            border: none;
+            border-radius: 6px;
+            padding: 5px 11px;
+            font-weight: 900;
+            font-size: 0.76rem;
+            cursor: pointer;
+        }
+
+        .code-header + pre {
+            margin-top: 0 !important;
+            border-top-left-radius: 0 !important;
+            border-top-right-radius: 0 !important;
+        }
+
+        pre {
+            padding: 15px;
+            overflow-x: auto;
+            font-size: 0.84rem;
+            line-height: 1.5;
+            margin: 10px 0;
+        }
+    </style>
+    <script src="recursos_kotlin/buscador_total.js"></script>
+    <script src="recursos_kotlin/android_studio_theme.js"></script>
+</head>
+<body>
+
+    <header class="top-nav">
+        <div class="top-nav-inner">
+            <a href="index.html" class="nav-pill">🏠 Índice Principal</a>
+            <div class="nav-links">
+                <a href="pagina1_estructura_mvvm.html" class="nav-pill">1. MVVM</a>
+                <a href="pagina5_restaurante_practica.html" class="nav-pill">5. Restaurante</a>
+                <a href="pagina8_ejercicios_clase.html" class="nav-pill">8. Ejercicios Hechos</a>
+                <a href="pagina9_analizador_enunciados.html" class="nav-pill">9. Analizador</a>
+                <a href="pagina10_constructor_ui.html" class="nav-pill">🧲 10. Constructor</a>
+                <a href="pagina11_combinaciones_pantallas_y_plantillas.html" class="nav-pill">🧬 11. Plantillas + Combos</a>
+                <a href="pagina12_guia_definitiva_paso_a_paso.html" class="nav-pill active">🧭 12. Guía Definitiva Paso a Paso</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1 class="page-title">🧭 12. GUÍA DEFINITIVA PASO A PASO (DE CERO A APP COMPLETA)</h1>
+        <p class="page-subtitle">
+            Qué tienes que mirar al leer el enunciado, en qué orden hacer los bocetos, las variables fijas, los <code>enum</code>, las clases de datos, el <code>UIState</code>, el <code>ViewModel</code> y qué pantalla hacer primero para no quedarte en blanco ni perder tiempo.
+        </p>
+
+        <!-- BUSCADOR TOTAL -->
+        <div style="width:100%; margin:0 0 16px 0; background:#0e1015; border-radius:12px; padding:12px 16px; box-shadow:0 8px 24px rgba(0,0,0,0.85);">
+            <input type="text" id="inpBuscadorP12" oninput="ejecutarBusquedaTotal(this.value, 'resBuscadorP12')" placeholder="🔍 Buscar cualquier duda rápida mientras haces los pasos..." style="width:100%; background:#000000; color:#f8fafc; border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:9px 12px; font-size:0.88rem;">
+            <div id="resBuscadorP12" style="display:none; margin-top:10px;"></div>
+        </div>
+
+        <!-- PROGRESO INTERACTIVO -->
+        <div class="progress-bar-card">
+            <div>
+                <div style="font-weight:900; color:#34d399; font-size:0.98rem;">✅ Checklist en Vivo durante el Desarrollo</div>
+                <div style="font-size:0.78rem; color:#94a3b8;">Ve marcando cada fase completada para llevar el control exacto.</div>
+            </div>
+            <div class="progress-track"><div id="examProgressFill" class="progress-fill"></div></div>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span id="examProgressLabel" style="font-weight:900; color:#38bdf8; font-size:0.9rem;">0 / 8 Fases</span>
+                <button type="button" onclick="resetearProgreso()" style="background:#161922; color:#fca5a5; border:1px solid rgba(255,255,255,0.1); border-radius:7px; padding:5px 10px; font-size:0.76rem; font-weight:800; cursor:pointer;">🧹 Resetear</button>
+            </div>
+        </div>
+
+        <!-- HOJA DE RUTA EN 8 FASES -->
+        <div class="quick-roadmap">
+            <a href="#lineas-fijas" class="roadmap-step" style="border:2px solid rgba(16,185,129,0.45);">
+                <span class="roadmap-num" style="color:#34d399;">🔒 BLOQUE COPIA DIRECTA</span>
+                <span class="roadmap-title">Líneas FIJAS (Tal Cual en Todos)</span>
+                <span class="roadmap-time">Imports + StateFlow + @Composable + MainActivity</span>
+            </a>
+            <a href="#fase0" class="roadmap-step">
+                <span class="roadmap-num">Fase 0 (Min 0–5)</span>
+                <span class="roadmap-title">🔍 Leer y Subrayar en 4 Colores</span>
+                <span class="roadmap-time">Detectar Fijos, Inputs, Listas y Zonas</span>
+            </a>
+            <a href="#fase1" class="roadmap-step">
+                <span class="roadmap-num">Fase 1 (Min 5–10)</span>
+                <span class="roadmap-title">✏️ Esquema de Pantalla(s)</span>
+                <span class="roadmap-time">Dibujar los 4 Pisos o qué pantalla va primero</span>
+            </a>
+            <a href="#fase2" class="roadmap-step">
+                <span class="roadmap-num">Fase 2 (Min 10–14)</span>
+                <span class="roadmap-title">📁 Carpetas, Fotos y Strings</span>
+                <span class="roadmap-time">datos / ui / res/drawable / strings.xml</span>
+            </a>
+            <a href="#fase3" class="roadmap-step">
+                <span class="roadmap-num">Fase 3 (Min 14–20)</span>
+                <span class="roadmap-title">🔒 Variables Fijas + Enums + Clases</span>
+                <span class="roadmap-time">Enum, Producto, Hamburguesa, Pedido</span>
+            </a>
+            <a href="#fase4" class="roadmap-step">
+                <span class="roadmap-num">Fase 4 (Min 20–25)</span>
+                <span class="roadmap-title">📸 Crear el UIState</span>
+                <span class="roadmap-time">Campos del formulario + 1 o 2 Listas</span>
+            </a>
+            <a href="#fase5" class="roadmap-step">
+                <span class="roadmap-num">Fase 5 (Min 25–35)</span>
+                <span class="roadmap-title">🧠 Programar el ViewModel</span>
+                <span class="roadmap-time">StateFlow + actualizarX() + guardar()</span>
+            </a>
+            <a href="#fase6" class="roadmap-step">
+                <span class="roadmap-num">Fase 6 (Min 35–52)</span>
+                <span class="roadmap-title">📱 Montar la Pantalla Compose</span>
+                <span class="roadmap-time">Column ➔ Cabecera ➔ Form ➔ Botón ➔ Lista</span>
+            </a>
+            <a href="#fase7" class="roadmap-step">
+                <span class="roadmap-num">Fase 7 (Min 52–60)</span>
+                <span class="roadmap-title">🚀 MainActivity + Pruebas</span>
+                <span class="roadmap-time">Conectar Scaffold y revisar 7 fallos típicos</span>
+            </a>
+        </div>
+
+        <!-- =========================================================================
+             BLOQUE MAESTRO: LÍNEAS QUE SON SIEMPRE IGUALES (TAL CUAL) EN TODOS
+             ========================================================================= -->
+        <section class="phase-card" id="lineas-fijas" style="box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35), 0 14px 36px rgba(0,0,0,0.9) !important;">
+            <div class="phase-header">
+                <h2><span class="phase-badge green">🔒 Copiar Tal Cual</span> Líneas FIJAS que se Repiten Igual en TODOS los Exámenes</h2>
+            </div>
+            <p style="color:#cbd5e1;">
+                Estas líneas <strong>no cambian de un examen a otro</strong> (como mucho cambias el nombre de tu clase <code>MiUIState</code> / <code>MiViewModel</code>). Escríbelas o cópialas tal cual nada más crear cada archivo para no pensar ni perder segundos:
+            </p>
+
+            <div class="code-header"><span>1️⃣ LÍNEAS FIJAS EN EL VIEWMODEL (ui/MiViewModel.kt)</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar Fijas VM</button></div>
+<pre><code>import androidx.lifecycle.ViewModel                        // 🔒 FIJO TAL CUAL
+import kotlinx.coroutines.flow.MutableStateFlow          // 🔒 FIJO TAL CUAL
+import kotlinx.coroutines.flow.StateFlow                 // 🔒 FIJO TAL CUAL
+import kotlinx.coroutines.flow.asStateFlow               // 🔒 FIJO TAL CUAL
+import kotlinx.coroutines.flow.update                    // 🔒 FIJO TAL CUAL
+
+class MiViewModel : ViewModel() {                        // 🔒 : ViewModel() SIEMPRE IGUAL
+
+    // 🔒 ESTAS 2 LÍNEAS SON IDÉNTICAS EN TODOS LOS EJERCICIOS (solo cambia el nombre MiUIState):
+    private val _uiState = MutableStateFlow(MiUIState())
+    val uiState: StateFlow&lt;MiUIState&gt; = _uiState.asStateFlow()
+
+    // 🔒 PATRÓN FIJO PARA CUALQUIER CAMBIO DE DATO (copia, pega y cambia el campo):
+    fun actualizarCampo(nuevoValor: String) {
+        _uiState.update { estadoActual ->
+            estadoActual.copy(
+                campo = nuevoValor
+            )
+        }
+    }
+
+    // 🔒 PATRÓN FIJO PARA AÑADIR A UNA LISTA (nunca uses .add(), siempre '+ nuevo'):
+    // lista = estadoActual.lista + nuevoObjeto
+    // 🔒 PATRÓN FIJO PARA BORRAR DE UNA LISTA (siempre '- objeto'):
+    // lista = estadoActual.lista - objetoABorrar
+}</code></pre>
+
+            <div class="code-header"><span>2️⃣ LÍNEAS FIJAS EN LA PANTALLA (ui/MiPantalla.kt)</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar Fijas UI</button></div>
+<pre><code>import androidx.compose.foundation.layout.*               // 🔒 FIJO TAL CUAL (Column, Row, Spacer, padding, fillMaxSize...)
+import androidx.compose.foundation.lazy.LazyColumn        // 🔒 FIJO TAL CUAL
+import androidx.compose.foundation.lazy.items             // 🔒 FIJO TAL CUAL (¡Cuidado con importar el de 'items' plural!)
+import androidx.compose.material3.*                       // 🔒 FIJO TAL CUAL (Text, Card, Button, Checkbox, Switch, RadioButton...)
+import androidx.compose.runtime.*                         // 🔒 FIJO TAL CUAL (remember, mutableStateOf, collectAsState, getValue, setValue)
+import androidx.compose.ui.Alignment                      // 🔒 FIJO TAL CUAL
+import androidx.compose.ui.Modifier                       // 🔒 FIJO TAL CUAL
+import androidx.compose.ui.unit.dp                        // 🔒 FIJO TAL CUAL
+import androidx.lifecycle.viewmodel.compose.viewModel     // 🔒 FIJO TAL CUAL
+
+@Composable
+fun MiPantalla(
+    modifier: Modifier = Modifier,                        // 🔒 SIEMPRE IGUAL para recibir el padding del Scaffold
+    vm: MiViewModel = viewModel()                         // 🔒 SIEMPRE IGUAL para enganchar el ViewModel
+) {
+    // 🔒 LÍNEA OBLIGATORIA ARRIBA DEL TODO PARA LEER EL ESTADO:
+    val state by vm.uiState.collectAsState()
+
+    // 🔒 SI HAY DESPLEGABLE INLINE (▲ / ▼) O DROPDOWNMENU, SIEMPRE IGUAL:
+    var abierto by remember { mutableStateOf(false) }
+
+    // 🔒 CONTENEDOR PRINCIPAL DE TODA LA PANTALLA (siempre empieza igual):
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        // 🔒 TÍTULO DE CABECERA CENTRADO Y CON COLOR (cambia solo el texto):
+        Text(
+            text = "MI TÍTULO",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.fillMaxWidth()            // 🔒 SIN ESTO NO SE CENTRA
+        )
+
+        // 🔒 CAJA NUMÉRICA SEGURA (nunca falla al borrar números):
+        OutlinedTextField(
+            value = if (state.cantidad == 0) "" else state.cantidad.toString(),
+            onValueChange = { vm.actualizarCantidad(it.toIntOrNull() ?: 0) }, // 🔒 TAL CUAL
+            label = { Text("Cantidad") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), // 🔒 TAL CUAL
+            singleLine = true
+        )
+
+        // 🔒 LÍNEA SEPARADORA ANTES DE LA LISTA:
+        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+        // 🔒 LISTA QUE OCUPA EL RESTO DE LA PANTALLA (weight(1f) SIEMPRE):
+        LazyColumn(
+            modifier = Modifier.weight(1f),               // 🔒 TAL CUAL
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(state.listaPedidos) { item ->           // 🔒 TAL CUAL
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    // ...
+                }
+            }
+        }
+    } // Aquí termina la Column principal
+}</code></pre>
+
+            <div class="code-header"><span>3️⃣ LÍNEAS FIJAS EN MainActivity.kt + UIState + build.gradle.kts</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar Fijas Main/State</button></div>
+<pre><code>// ==================== EN datos/MiUIState.kt ====================
+// 🔒 Toda lista en UIState empieza SIEMPRE con '= emptyList()'
+val listaPedidos: List&lt;Pedido&gt; = emptyList()
+
+// ==================== EN MainActivity.kt ====================
+// 🔒 Dentro de setContent { MiTemaTheme { ... } } SIEMPRE ES IGUAL:
+Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+    MiPantalla(
+        modifier = Modifier.padding(innerPadding)         // 🔒 TAL CUAL
+    )
+}
+
+// ==================== EN build.gradle.kts (Module :app) ====================
+// 🔒 Por si te falta la librería de viewModel() al crear proyecto nuevo:
+implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")</code></pre>
+        </section>
+
+        <!-- =========================================================================
+             FASE 0: LEER Y SUBRAYAR EN 4 COLORES
+             ========================================================================= -->
+        <section class="phase-card" id="fase0" data-phase="0">
+            <div class="phase-header">
+                <h2><span class="phase-badge">Fase 0 (Min 0–5)</span> Leer el Enunciado y Subrayar en 4 Colores</h2>
+                <label class="done-check"><input type="checkbox" onchange="toggleFase(0, this.checked)"> Fase 0 hecha</label>
+            </div>
+            <p style="color:#cbd5e1;">
+                <strong>¡PROHIBIDO empezar a escribir código nada más leer la primera línea!</strong> Lee todo el enunciado una vez entero y clasifica lo que te piden en estas <strong>4 categorías</strong>:
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;">
+                <span class="hl-fijo">🟡 1. COSAS FIJAS (Títulos, Fotos, Opciones cerradas ➔ Enums / strings.xml / Clases)</span>
+                <span class="hl-input">🔵 2. DATOS QUE INTRODUCE EL USUARIO (Escritos / Elegidos ➔ UIState + ViewModel)</span>
+                <span class="hl-lista">🟢 3. LISTAS Y REGLAS AL GUARDAR (1 lista o 2 listas, filtros, reset ➔ Pedido + VM)</span>
+                <span class="hl-ui">🟣 4. CÓMO SE DISTRIBUYE LA PANTALLA (1 col, 2 cols, desplegables ➔ Compose UI)</span>
+            </div>
+
+            <div class="enunciado-highlight">
+                <strong>📖 Ejemplo simulado de enunciado real (como tu <code>practicaExamen</code>):</strong><br>
+                "Crea una app llamada <span class="hl-fijo">RESTAURANTE DAM</span> con subtítulo <span class="hl-fijo">Realiza tu pedido</span>.
+                Tendrá una tarjeta dividida en <span class="hl-ui">2 columnas (Hamburguesa a la izquierda y Pizza a la derecha)</span> donde cada una tendrá un <span class="hl-ui">título desplegable (▲/▼) que muestre su foto y bandera</span>.
+                Para Hamburguesa el usuario indicará <span class="hl-input">cantidad</span>, elegirá la carne (<span class="hl-fijo">Pollo o Ternera</span>) y marcará si <span class="hl-input">lleva queso</span>.
+                Para Pizza indicará <span class="hl-input">cantidad</span>, tamaño (<span class="hl-fijo">Peq, Med, Gra</span>) y tipo (<span class="hl-fijo">Romana, Margarita</span>).
+                Además elegirá si el pedido es <span class="hl-fijo">URGENTE o NORMAL</span>.
+                Al pulsar Guardar, <span class="hl-lista">se guardará en la lista de Urgentes o Normales y se limpiará el formulario</span>. Abajo se <span class="hl-ui">mostrarán los pedidos con botones para filtrar</span>."
+            </div>
+
+            <div class="rule-box">
+                <strong style="color:#38bdf8;">🎯 Fíjate qué fácil se traduce automáticamente cada color a código:</strong>
+                <ul class="steps-list" style="margin-bottom:0;">
+                    <li>Todo lo 🟡 <strong>FIJO con varias opciones cerradas</strong> = <code>enum class</code> (`TipoCarne`, `TamanoPizza`, `TipoPizza`, `FiltroPrioridad`).</li>
+                    <li>Todo lo 🟡 <strong>FIJO visual</strong> (Título, nombres de producto, imágenes) = `Text` / `strings.xml` / `res/drawable` / `open class Producto`.</li>
+                    <li>Todo lo 🔵 <strong>QUE CAMBIA el usuario</strong> = una variable dentro de `RestauranteUIState` + una función `actualizar...()` en `ViewModel`.</li>
+                    <li>Todo lo 🟢 <strong>QUE SE GUARDA</strong> = `Pedido` + `listaPedidoUrgente` / `listaPedidoNormal` + `guardarPedido()` en `ViewModel`.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             FASE 1: ESQUEMA DE PANTALLA(S) Y CUÁL HACER PRIMERO
+             ========================================================================= -->
+        <section class="phase-card" id="fase1" data-phase="1">
+            <div class="phase-header">
+                <h2><span class="phase-badge">Fase 1 (Min 5–10)</span> Hacer el Esquema de Pantalla(s) — ¿Qué pantalla hago primero?</h2>
+                <label class="done-check"><input type="checkbox" onchange="toggleFase(1, this.checked)"> Fase 1 hecha</label>
+            </div>
+            <p style="color:#cbd5e1;">
+                Antes de tocar Android Studio, haz un rectángulo rápido en papel (30 segundos) para decidir **cuántas pantallas hay** y **qué va en cada piso**.
+            </p>
+
+            <div class="sketch-grid">
+                <div class="sketch-box">
+                    <strong style="color:#34d399;">🅰️ Si el examen tiene 1 SOLA PANTALLA (90% de los casos):</strong>
+                    <p style="font-size:0.84rem; color:#94a3b8; margin-top:4px;">Siempre es una <code>Column</code> principal dividida en <strong>4 pisos de arriba a abajo</strong>:</p>
+                    <div class="sketch-wire">
+                        ┌─────────────────────────────┐<br>
+                        │ <b>PISO 1:</b> Cabecera + Subtítulo│<br>
+                        ├─────────────────────────────┤<br>
+                        │ <b>PISO 2:</b> Formulario         │<br>
+                        │ (1 Columna / 2 Cols / when) │<br>
+                        ├─────────────────────────────┤<br>
+                        │ <b>PISO 3:</b> Urgente + Guardar  │<br>
+                        │ ── HorizontalDivider ──     │<br>
+                        │ [Todos] [Urgentes] [Norm.]  │<br>
+                        ├─────────────────────────────┤<br>
+                        │ <b>PISO 4:</b> LazyColumn(weight1f)│<br>
+                        │ (Tarjetas de Pedidos)       │<br>
+                        └─────────────────────────────┘
+                    </div>
+                </div>
+
+                <div class="sketch-box">
+                    <strong style="color:#a78bfa;">🅱️ Si el examen pide 2 PANTALLAS (Ej: Formulario ➔ Lista o Catálogo ➔ Carrito):</strong>
+                    <p style="font-size:0.84rem; color:#94a3b8; margin-top:4px;"><strong>¿Cuál se hace primero?</strong> Sigue siempre este orden:</p>
+                    <ol class="steps-list" style="font-size:0.84rem; margin-top:6px;">
+                        <li><strong>Primero 1 único <code>ViewModel</code> compartido</strong> para ambas pantallas (si no, no comparten la lista).</li>
+                        <li><strong>Segundo la Pantalla de Entrada (donde creas/guardas datos)</strong>, para poder meter datos de prueba reales.</li>
+                        <li><strong>Tercero la Pantalla de Listado/Resumen</strong>, que lee las listas del mismo `ViewModel`.</li>
+                        <li>*(Nota: En muchos exámenes no usan `NavHost`, simplemente cambian de pantalla con un `if (state.pantallaActual == ...)` o `when` dentro de la principal — ¡mucho más rápido!)*</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             FASE 2: CARPETAS, FOTOS Y STRINGS.XML
+             ========================================================================= -->
+        <section class="phase-card" id="fase2" data-phase="2">
+            <div class="phase-header">
+                <h2><span class="phase-badge green">Fase 2 (Min 10–14)</span> Preparar Carpetas, Imágenes y <code>strings.xml</code></h2>
+                <label class="done-check"><input type="checkbox" onchange="toggleFase(2, this.checked)"> Fase 2 hecha</label>
+            </div>
+            <p style="color:#cbd5e1;">
+                Haz esto nada más abrir el proyecto para que luego **ningún `R.drawable` ni `R.string` te dé errores en rojo**:
+            </p>
+            <ol class="steps-list">
+                <li><strong>Crear las carpetas (Packages):</strong> Clic derecho en <code>com.example.tuapp</code> ➔ <strong>New ➔ Package</strong>:
+                    <br>➔ <code>datos</code> (o <code>modelo</code> si así lo llama tu profe: aquí van Enums, Modelos y UIState)
+                    <br>➔ <code>ui</code> (aquí van el <code>ViewModel.kt</code> y la pantalla Composable).
+                </li>
+                <li><strong>Meter las fotos ANTES de programar:</strong> Arrastra o importa las imágenes (<code>burguer.png</code>, <code>pizza.png</code>, <code>eeuu.png</code>, <code>italia.png</code>...) en <code>res/drawable-nodpi</code> (siempre nombres en <strong>minúsculas, sin espacios ni tildes</strong>).</li>
+                <li><strong>Escribir TODAS las cadenas fijas en <code>res/values/strings.xml</code> (Multi-idioma 🌍):</strong>
+                    <br>¡Muy buena idea! Si en vez de poner <code>"RESTAURANTE DAM"</code> o <code>"Cantidad"</code> a fuego en Kotlin los pones todos en <code>strings.xml</code> (título, subtítulo, botones, etiquetas, filtros, opciones de Enum y textos con <code>%1$d</code>), luego solo creas <code>res/values-en/strings.xml</code> y ¡toda la app cambia de idioma sola!
+                </li>
+            </ol>
+            <div class="code-header"><span>res/values/strings.xml (Español — COMPLETO para cambiar de idioma fácil)</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar ES</button></div>
+<pre><code>&lt;resources&gt;
+    &lt;string name="app_name"&gt;practicaExamen&lt;/string&gt;
+
+    &lt;!-- Cabecera --&gt;
+    &lt;string name="titulo_restaurante"&gt;RESTAURANTE DAM&lt;/string&gt;
+    &lt;string name="subtitulo_pedido"&gt;Realiza tu pedido&lt;/string&gt;
+
+    &lt;!-- Productos y origen --&gt;
+    &lt;string name="hamburguesa"&gt;Hamburguesa&lt;/string&gt;
+    &lt;string name="pizza"&gt;Pizza&lt;/string&gt;
+    &lt;string name="tipica_eeuu"&gt;Típica de Estados Unidos&lt;/string&gt;
+    &lt;string name="tipica_italia"&gt;Típica de Italia&lt;/string&gt;
+
+    &lt;!-- Campos del formulario y acciones --&gt;
+    &lt;string name="label_cantidad"&gt;Cantidad&lt;/string&gt;
+    &lt;string name="check_con_queso"&gt;Con queso&lt;/string&gt;
+    &lt;string name="check_sin_queso"&gt;Sin queso&lt;/string&gt;
+    &lt;string name="check_urgente"&gt;¿Pedido URGENTE?&lt;/string&gt;
+    &lt;string name="btn_guardar"&gt;Guardar Pedido&lt;/string&gt;
+
+    &lt;!-- Opciones de Enums (@StringRes) --&gt;
+    &lt;string name="carne_pollo"&gt;Pollo&lt;/string&gt;
+    &lt;string name="carne_ternera"&gt;Ternera&lt;/string&gt;
+    &lt;string name="tam_peq"&gt;Peq&lt;/string&gt;
+    &lt;string name="tam_med"&gt;Med&lt;/string&gt;
+    &lt;string name="tam_gra"&gt;Gra&lt;/string&gt;
+    &lt;string name="pizza_romana"&gt;Romana&lt;/string&gt;
+    &lt;string name="pizza_margarita"&gt;Margarita&lt;/string&gt;
+
+    &lt;!-- Filtros y lista de pedidos (con %1$d para meter números) --&gt;
+    &lt;string name="filtro_todos"&gt;Todos&lt;/string&gt;
+    &lt;string name="filtro_urgentes"&gt;Urgentes&lt;/string&gt;
+    &lt;string name="filtro_normales"&gt;Normales&lt;/string&gt;
+    &lt;string name="prioridad_urgente"&gt;URGENTE&lt;/string&gt;
+    &lt;string name="prioridad_normal"&gt;NORMAL&lt;/string&gt;
+    &lt;string name="pedido_titulo"&gt;Pedido #%1$d — %2$s&lt;/string&gt;
+&lt;/resources&gt;</code></pre>
+
+            <div class="code-header"><span>res/values-en/strings.xml (Inglés — Cómo traducir la app entera en 1 minuto)</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar EN</button></div>
+<pre><code>&lt;!-- En Android Studio: Clic derecho en res/values ➔ New ➔ Values Resource File ➔ File name: strings ➔ Qualifier: Locale (en) --&gt;
+&lt;resources&gt;
+    &lt;string name="app_name"&gt;examPractice&lt;/string&gt;
+    &lt;string name="titulo_restaurante"&gt;DAM RESTAURANT&lt;/string&gt;
+    &lt;string name="subtitulo_pedido"&gt;Place your order&lt;/string&gt;
+    &lt;string name="hamburguesa"&gt;Burger&lt;/string&gt;
+    &lt;string name="pizza"&gt;Pizza&lt;/string&gt;
+    &lt;string name="tipica_eeuu"&gt;Typical from USA&lt;/string&gt;
+    &lt;string name="tipica_italia"&gt;Typical from Italy&lt;/string&gt;
+    &lt;string name="label_cantidad"&gt;Quantity&lt;/string&gt;
+    &lt;string name="check_con_queso"&gt;With cheese&lt;/string&gt;
+    &lt;string name="check_sin_queso"&gt;No cheese&lt;/string&gt;
+    &lt;string name="check_urgente"&gt;URGENT order?&lt;/string&gt;
+    &lt;string name="btn_guardar"&gt;Save Order&lt;/string&gt;
+    &lt;string name="carne_pollo"&gt;Chicken&lt;/string&gt;
+    &lt;string name="carne_ternera"&gt;Beef&lt;/string&gt;
+    &lt;string name="tam_peq"&gt;Small&lt;/string&gt;
+    &lt;string name="tam_med"&gt;Medium&lt;/string&gt;
+    &lt;string name="tam_gra"&gt;Large&lt;/string&gt;
+    &lt;string name="pizza_romana"&gt;Romana&lt;/string&gt;
+    &lt;string name="pizza_margarita"&gt;Margherita&lt;/string&gt;
+    &lt;string name="filtro_todos"&gt;All&lt;/string&gt;
+    &lt;string name="filtro_urgentes"&gt;Urgent&lt;/string&gt;
+    &lt;string name="filtro_normales"&gt;Normal&lt;/string&gt;
+    &lt;string name="prioridad_urgente"&gt;URGENT&lt;/string&gt;
+    &lt;string name="prioridad_normal"&gt;NORMAL&lt;/string&gt;
+    &lt;string name="pedido_titulo"&gt;Order #%1$d — %2$s&lt;/string&gt;
+&lt;/resources&gt;</code></pre>
+
+            <div class="rule-box green">
+                <strong>🌍 Cómo usar <code>strings.xml</code> también en Enums y textos con variables (<code>%1$d</code>):</strong>
+<pre style="margin-top:8px;"><code>// 1. En el Enum: le guardas el @StringRes para que también se traduzca solo
+enum class TipoCarne(@StringRes val textoRes: Int) {
+    Pollo(R.string.carne_pollo),
+    Ternera(R.string.carne_ternera)
+}
+
+// 2. En la Pantalla (@Composable):
+Text(text = stringResource(id = R.string.titulo_restaurante))
+Text(text = stringResource(id = carne.textoRes)) // Pollo en ES / Chicken en EN
+Text(text = stringResource(R.string.pedido_titulo, pedido.numeroPedido, stringResource(pedido.prioridad.textoRes)))</code></pre>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             FASE 3: VARIABLES FIJAS, ENUMS Y CLASES MODELO
+             ========================================================================= -->
+        <section class="phase-card" id="fase3" data-phase="3">
+            <div class="phase-header">
+                <h2><span class="phase-badge amber">Fase 3 (Min 14–20)</span> Empezar a Programar: Variables Fijas, <code>Enum</code>s y Clases Modelo (<code>datos/</code>)</h2>
+                <label class="done-check"><input type="checkbox" onchange="toggleFase(3, this.checked)"> Fase 3 hecha</label>
+            </div>
+            <p style="color:#cbd5e1;">
+                <strong>¡Aquí empieza el código Kotlin!</strong> Siempre se empieza por lo más "tonto" y fijo (los <code>enum</code> y los moldes de datos), porque todo lo demás depende de ellos:
+            </p>
+
+            <table class="guide-table">
+                <thead>
+                    <tr>
+                        <th>Orden dentro de <code>datos/</code></th>
+                        <th>Qué pones aquí</th>
+                        <th>Ejemplo real de <code>practicaExamen</code></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>3.1 Enums (Opciones cerradas fijas)</strong></td>
+                        <td>Todas las listas de opciones predefinidas que viste en amarillo en la Fase 0.</td>
+                        <td><code>FiltroPrioridad { URGENTE, NORMAL }</code>, <code>TipoCarne { Pollo, Ternera }</code>, <code>TamanoPizza { Peq, Med, Gra }</code>, <code>TipoPizza { Romana, Margarita }</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>3.2 Clase Padre (si hay varios tipos de producto)</strong></td>
+                        <td><code>open class</code> con los atributos comunes fijos (imagen, nombre, bandera...).</td>
+                        <td><code>open class Producto(@DrawableRes val imagen: Int, @StringRes val nombre: Int, @DrawableRes val bandera: Int)</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>3.3 Clases Hijas (<code>data class</code>)</strong></td>
+                        <td>Cada producto específico hereda de <code>Producto(...)</code> pasándole sus <code>R.drawable</code> / <code>R.string</code> fijos, y recibe por parámetro lo que varía (cantidad, carne, queso...).</td>
+                        <td><code>data class Pizza(val cantidad: Int, val tamanoPizza: TamanoPizza, val tipoPizza: TipoPizza) : Producto(R.drawable.pizza, R.string.pizza, R.drawable.italia)</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>3.4 Objeto Contenedor (lo que se guarda en la lista)</strong></td>
+                        <td><code>data class Pedido</code> / <code>Tarea</code> con su número/ID, su contenido y su prioridad.</td>
+                        <td><code>data class Pedido(val numeroPedido: Int, val productos: List&lt;Producto&gt;, val prioridad: FiltroPrioridad)</code></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="rule-box amber">
+                <strong>💡 ¿Y si el ejercicio es más sencillo y solo hay UN tipo de elemento (ej: solo Tareas o Reservas)?</strong><br>
+                Entonces NO necesitas <code>open class Producto</code> ni herencia: saltas directo del punto <strong>3.1 (Enums)</strong> al <strong>3.4 (`data class Reserva(...)`)</strong>.
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             FASE 4: CREAR EL UISTATE
+             ========================================================================= -->
+        <section class="phase-card" id="fase4" data-phase="4">
+            <div class="phase-header">
+                <h2><span class="phase-badge purple">Fase 4 (Min 20–25)</span> Crear el <code>UIState</code> (Qué va en UIState vs qué va en <code>remember</code>)</h2>
+                <label class="done-check"><input type="checkbox" onchange="toggleFase(4, this.checked)"> Fase 4 hecha</label>
+            </div>
+            <p style="color:#cbd5e1;">
+                Abre tu boceto de la Fase 1 y convierte cada hueco donde el usuario escribe, marca o guarda en una propiedad con valor inicial por defecto dentro de tu <code>data class MiUIState(...)</code>:
+            </p>
+
+            <table class="guide-table">
+                <thead>
+                    <tr>
+                        <th>Si en tu boceto hay...</th>
+                        <th>Qué escribes en <code>UIState</code> (carpeta <code>datos/</code>)</th>
+                        <th>¿O va en <code>remember</code> de la UI?</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Campo de texto / número (<code>OutlinedTextField</code>)</td>
+                        <td><code>val nombre: String = ""</code> / <code>val cantidad: Int = 0</code></td>
+                        <td>✅ Siempre en <strong>UIState</strong></td>
+                    </tr>
+                    <tr>
+                        <td><code>Checkbox</code> / <code>Switch</code> de datos (<code>llevaQueso</code>, <code>urgente</code>)</td>
+                        <td><code>val llevaQueso: Boolean = false</code></td>
+                        <td>✅ Siempre en <strong>UIState</strong></td>
+                    </tr>
+                    <tr>
+                        <td><code>RadioButton</code> / <code>DropdownMenu</code> (opción elegida)</td>
+                        <td><code>val carne: TipoCarne = TipoCarne.Pollo</code></td>
+                        <td>✅ Siempre en <strong>UIState</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Las listas donde se guardan pedidos/tareas</td>
+                        <td><code>val listaUrgente: List&lt;Pedido&gt; = emptyList()</code><br><code>val listaNormal: List&lt;Pedido&gt; = emptyList()</code></td>
+                        <td>✅ Siempre en <strong>UIState</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Qué botón de filtro está pulsado (<code>Todos/Urgentes/Normales</code>)</td>
+                        <td><code>val filtroVista: FiltroVista = FiltroVista.TODOS</code></td>
+                        <td>✅ En <strong>UIState</strong></td>
+                    </tr>
+                    <tr>
+                        <td>¿Está abierto el desplegable visual? (<code>hamburguesaAbierta</code> / <code>menuAbierto</code>)</td>
+                        <td><em>No hace falta ensuciar el UIState</em></td>
+                        <td>🎨 Mejor en la <strong>UI</strong> con <code>var abierto by remember { mutableStateOf(false) }</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- =========================================================================
+             FASE 5: CREAR EL VIEWMODEL
+             ========================================================================= -->
+        <section class="phase-card" id="fase5" data-phase="5">
+            <div class="phase-header">
+                <h2><span class="phase-badge green">Fase 5 (Min 25–35)</span> Programar el <code>ViewModel</code> en <code>ui/</code> (Siguiendo siempre estos 4 bloques)</h2>
+                <label class="done-check"><input type="checkbox" onchange="toggleFase(5, this.checked)"> Fase 5 hecha</label>
+            </div>
+            <p style="color:#cbd5e1;">
+                No inventes nada nuevo aquí: todo <code>ViewModel</code> se escribe siempre siguiendo <strong>los mismos 4 mini-bloques de arriba abajo</strong>:
+            </p>
+            <div class="code-header"><span>Esqueleto Mental de Cualquier ViewModel</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar</button></div>
+<pre><code>class MiAppViewModel : ViewModel() {
+
+    // 1️⃣ CONEXIÓN CON UISTATE (Siempre estas 2 líneas exactas)
+    private val _uiState = MutableStateFlow(MiUIState())
+    val uiState = _uiState.asStateFlow()
+
+    // 2️⃣ CONTADOR DE ID SI HACE FALTA
+    private var numPedido: Int = 1
+
+    // 3️⃣ UN MÉTODO actualizar...() POR CADA CAMPO DEL FORMULARIO (copiar/pegar y cambiar nombre)
+    fun actualizarCantidad(nueva: Int) = _uiState.update { it.copy(cantidad = nueva) }
+    fun actualizarQueso(marca: Boolean) = _uiState.update { it.copy(llevaQueso = marca) }
+    fun actualizarCarne(c: TipoCarne) = _uiState.update { it.copy(carne = c) }
+    fun cambiarFiltro(f: FiltroVista) = _uiState.update { it.copy(filtroVista = f) }
+
+    // 4️⃣ FUNCIÓN PRINCIPAL AL PULSAR GUARDAR (Crear objeto ➔ Meter en lista(s) ➔ Resetear campos)
+    fun guardarPedido() {
+        _uiState.update { actual ->
+            // A) Creo el objeto / lista de productos aquí dentro (NUNCA en la UI)
+            val nuevo = Pedido(numeroPedido = numPedido++, /* ... */)
+
+            // B) Lo meto en la lista correspondiente con '+' y C) reseteo formulario
+            if (nuevo.prioridad == FiltroPrioridad.URGENTE) {
+                actual.copy(
+                    listaUrgente = actual.listaUrgente + nuevo,
+                    cantidad = 0, llevaQueso = false // <-- RESETEO
+                )
+            } else {
+                actual.copy(
+                    listaNormal = actual.listaNormal + nuevo,
+                    cantidad = 0, llevaQueso = false // <-- RESETEO
+                )
+            }
+        }
+    }
+}</code></pre>
+        </section>
+
+        <!-- =========================================================================
+             FASE 6: MONTAR LA PANTALLA COMPOSE DE ARRIBA A ABAJO
+             ========================================================================= -->
+        <section class="phase-card" id="fase6" data-phase="6">
+            <div class="phase-header">
+                <h2><span class="phase-badge">Fase 6 (Min 35–52)</span> Montar la Pantalla <code>@Composable</code> (Siempre en este orden exacto)</h2>
+                <label class="done-check"><input type="checkbox" onchange="toggleFase(6, this.checked)"> Fase 6 hecha</label>
+            </div>
+            <p style="color:#cbd5e1;">
+                Con todo el <code>UIState</code> y el <code>ViewModel</code> compilando en verde, montar la pantalla es simplemente ir <strong>piso por piso de arriba a abajo</strong>:
+            </p>
+            <ol class="steps-list">
+                <li><strong>Cabecera de la función:</strong> Recibe <code>modifier: Modifier = Modifier</code> y <code>vm: MiViewModel = viewModel()</code>. Dentro recoge el estado: <code>val state by vm.uiState.collectAsState()</code>.</li>
+                <li><strong>Variables locales visuales (solo si hay desplegables):</strong> <code>var seccionAbierta by remember { mutableStateOf(false) }</code>.</li>
+                <li><strong>Lista a mostrar (si hay filtro):</strong> <code>val listaMostrada = when (state.filtroVista) { ... }</code>.</li>
+                <li><strong>Contenedor raíz:</strong> <code>Column(modifier = modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { ... }</code>.</li>
+                <li><strong>Piso 1 (Cabecera):</strong> <code>Text("TÍTULO", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = MaterialTheme.typography.headlineMedium)</code>.</li>
+                <li><strong>Piso 2 (Entrada de Datos):</strong> Monta tu layout elegido (1 columna, 2 columnas con <code>Row</code> + <code>VerticalDivider</code>, o <code>when</code>). Cada input lee de <code>state.xxx</code> y escribe con <code>vm.actualizarXxx(it)</code>.</li>
+                <li><strong>Piso 3 (Prioridad + Guardar + Filtros):</strong> <code>Checkbox</code>/<code>Switch</code> + <code>Button(onClick = { vm.guardarPedido() })</code> + <code>HorizontalDivider()</code> + Fila de botones de filtro.</li>
+                <li><strong>Piso 4 (Mostrar Pedidos):</strong> <code>LazyColumn(modifier = Modifier.weight(1f)) { items(listaMostrada) { item -> Card { ... } } }</code>.</li>
+            </ol>
+
+            <div class="rule-box green">
+                <strong>🚀 Consejo de oro si vas justo de tiempo:</strong> Puedes ir al <a href="pagina10_constructor_ui.html" style="color:#34d399; font-weight:900;">🧲 10. Constructor Drag &amp; Drop</a> o a la <a href="pagina11_combinaciones_pantallas_y_plantillas.html" style="color:#c4b5fd; font-weight:900;">🧬 11. PracticaExamen + Plantillas</a>, copiar el esqueleto completo y solo cambiar los nombres de variables!
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             FASE 7: MAINACTIVITY + REVISIÓN ANTI-CERO
+             ========================================================================= -->
+        <section class="phase-card" id="fase7" data-phase="7">
+            <div class="phase-header">
+                <h2><span class="phase-badge red">Fase 7</span> Conectar <code>MainActivity.kt</code> y Checklist de Verificación Final</h2>
+                <label class="done-check"><input type="checkbox" onchange="toggleFase(7, this.checked)"> Fase 7 hecha</label>
+            </div>
+            <div class="code-header"><span>MainActivity.kt — Conexión obligatoria dentro de Scaffold</span><button class="copy-btn" onclick="copiarBloque(this)">📋 Copiar</button></div>
+<pre><code>Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+    MiPantallaPrincipal(
+        modifier = Modifier.padding(innerPadding) // <-- Si quitas esto, la barra superior del móvil tapa tu título
+    )
+}</code></pre>
+
+            <h3 style="color:#fbbf24; margin-top:14px;">🔍 Los 7 checks antes de levantar la mano y entregar:</h3>
+            <ul class="steps-list" style="margin-bottom:0;">
+                <li><strong>1. ¿Los títulos centrados llevan <code>Modifier.fillMaxWidth()</code>?</strong> (Sin él, <code>TextAlign.Center</code> no centra textos cortos).</li>
+                <li><strong>2. ¿Ningún objeto (<code>Pedido</code>, <code>Hamburguesa</code>...) se crea dentro de un <code>onClick</code> de la UI?</strong> (Todos se crean en el <code>ViewModel</code>).</li>
+                <li><strong>3. ¿Al pulsar Guardar se limpia el formulario?</strong> (Comprueba que tu <code>estado.copy(...)</code> vuelve a poner cantidad a 0, textos a `""`, queso a `false`).</li>
+                <li><strong>4. ¿La <code>LazyColumn</code> tiene <code>modifier = Modifier.weight(1f)</code>?</strong> (Si no, empuja elementos fuera de la pantalla o no hace scroll).</li>
+                <li><strong>5. ¿Los números usan <code>it.toIntOrNull() ?: 0</code> y teclado numérico?</strong> (Así no crashea si el usuario borra el último dígito o escribe un punto).</li>
+                <li><strong>6. ¿Las tarjetas Urgentes y Normales se diferencian claramente por color/icono?</strong></li>
+                <li><strong>7. ¿Has probado en el emulador meter 1 Urgente, 1 Normal y pulsar los filtros?</strong></li>
+            </ul>
+        </section>
+    </main>
+
+    <script>
+        const STORAGE_KEY = 'agy_exam_roadmap_checks_v1';
+        let checks = [false, false, false, false, false, false, false, false];
+
+        function cargarProgreso() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) checks = JSON.parse(raw);
+            } catch (e) {}
+            actualizarUIProgreso();
+        }
+
+        function toggleFase(idx, valor) {
+            checks[idx] = valor;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(checks)); } catch (e) {}
+            actualizarUIProgreso();
+        }
+
+        function resetearProgreso() {
+            checks = [false, false, false, false, false, false, false, false];
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(checks)); } catch (e) {}
+            actualizarUIProgreso();
+        }
+
+        function actualizarUIProgreso() {
+            let hechos = 0;
+            for (let i = 0; i < 8; i++) {
+                const card = document.querySelector(`[data-phase="${i}"]`);
+                if (!card) continue;
+                const cb = card.querySelector('input[type="checkbox"]');
+                if (cb) cb.checked = !!checks[i];
+                if (checks[i]) {
+                    hechos++;
+                    card.classList.add('completed-phase');
+                } else {
+                    card.classList.remove('completed-phase');
+                }
+            }
+            const pct = Math.round((hechos / 8) * 100);
+            document.getElementById('examProgressFill').style.width = pct + '%';
+            document.getElementById('examProgressLabel').textContent = `${hechos} / 8 Fases (${pct}%)`;
+        }
+
+        function copiarBloque(btn) {
+            const header = btn.closest('.code-header');
+            const pre = header.nextElementSibling;
+            navigator.clipboard.writeText(pre ? pre.textContent : '');
+            const old = btn.textContent;
+            btn.textContent = '✅ ¡Copiado!';
+            setTimeout(() => btn.textContent = old, 1200);
+        }
+
+        cargarProgreso();
+    </script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+﻿<mah:MetroWindow x:Class="di.unidad3.ejercicio2.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+ xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:Fluent="urn:fluent-ribbon"
+ xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"                    
+ xmlns:man="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"   
+ xmlns:mat="http://materialdesigninxaml.net/winfx/xaml/themes"                
+ mc:Ignorable="d"
+             Icon="/recursos/Iconos/matisse.png"        
+ Title="INVENTARIO MATISSE" Height="450" Width="800">
+    <mah:MetroWindow.RightWindowCommands>
+        <mah:WindowCommands>
+            <!-- Botón de usuario -->
+            <Button >
+                <mat:PackIcon Kind="Account"/>
+            </Button>
+        </mah:WindowCommands>
+    </mah:MetroWindow.RightWindowCommands>
+    <Grid>
+        <Fluent:Ribbon>
+            <Fluent:Ribbon.Menu>
+                <Fluent:Backstage>
+                    <Fluent:BackstageTabControl>
+                        <!-- Aquí defines las pestañas y botones de tu menú Archivo -->
+                        <Fluent:BackstageTabItem Header="Opciones" />
+                        <Fluent:Button Header="Cerrar" LargeIcon="Iconos/quit.png" />
+                    </Fluent:BackstageTabControl>
+                </Fluent:Backstage>
+            </Fluent:Ribbon.Menu>
+            <Fluent:RibbonTabItem Header="Prestamos">
+                <Fluent:RibbonGroupBox Header="Operacopmes" Margin="20,0,0,0">
+                <Fluent:Button Header="Salida" Icon="recursos/Iconos/addarticulo.png" />
+                    <Fluent:Button  Header="Devoluvión" Icon="recursos/Iconos/gesarticulo.png" Margin="20,0,0,0" />
+                </Fluent:RibbonGroupBox>
+                <Fluent:RibbonGroupBox Header="Búsquedas">
+                    <StackPanel>
+                        <TextBlock Text="Por número de serie" FontWeight="Bold" HorizontalAlignment="Center" Margin="20,0,20,0" />
+                        <TextBox Margin="0,10,0,0" Width="150" BorderThickness="0,0,0,1" />
+                    </StackPanel>
+                </Fluent:RibbonGroupBox>
+                <Fluent:RibbonGroupBox Header="Listados">
+                    <Fluent:Button Header="Pendientes" Icon="recursos/Iconos/iconmodelo.png" Margin="20,0,0,0"/>
+                </Fluent:RibbonGroupBox>
+            </Fluent:RibbonTabItem>
+            <Fluent:RibbonTabItem Header="ARTÍCULOS">
+                <Fluent:RibbonGroupBox x:Name="ClipboardGroup" Header="Articulos" Margin="20,0,0,0">
+                            <Fluent:Button Header="Nuevo" Icon="recursos/Iconos/addarticulo.png" />
+                            <Fluent:Button  Header="Editar" Icon="recursos/Iconos/gesarticulo.png" Margin="20,0,0,0" />
+                    <Fluent:Button  Header="Listado" Icon="recursos/Iconos/informe.png" Margin="20,0,0,0" />
+                        </Fluent:RibbonGroupBox>
+                        <Fluent:RibbonGroupBox Header="Modelo Artículos">
+                    <Fluent:Button Header="Nuevo" Icon="recursos/Iconos/iconmodelo.png" Margin="20,0,0,0"/>
+                    <Fluent:Button Header="Editar" Icon="recursos/Iconos/iconmodelo.png" Margin="20,0,0,0"/>
+                    <Fluent:Button Header="Listado" Icon="recursos/Iconos/listamodelos.png" Margin="20,0,0,0"/>
+                </Fluent:RibbonGroupBox>
+            </Fluent:RibbonTabItem>
+            <Fluent:RibbonTabItem Header="ADMINISTRACION">
+                <Fluent:RibbonGroupBox Header="Gestionar Usuarios">
+                    <Fluent:Button Header="Nuevo" Icon="recursos/Iconos/iconmodelo.png" Margin="20,0,0,0"/>
+                    <Fluent:Button Header="Editar" Icon="recursos/Iconos/iconmodelo.png" Margin="20,0,0,0"/>
+                    <Fluent:Button Header="Contraseñas" Icon="recursos/Iconos/listamodelos.png" Margin="20,0,0,0"/>
+                    <Fluent:Button Header="Listados" Icon="recursos/Iconos/iconmodelo.png" Margin="20,0,0,0"/>
+                </Fluent:RibbonGroupBox>
+                <Fluent:RibbonGroupBox Header="Mantenimiento">
+                    <Fluent:Button Header="Articulo" Icon="recursos/Iconos/iconmodelo.png" Margin="20,0,0,0"/>
+                    <Fluent:Button Header="Modelo" Icon="recursos/Iconos/iconmodelo.png" Margin="20,0,0,0"/>
+                    <Fluent:Button Header="Usuarios" Icon="recursos/Iconos/listamodelos.png" Margin="20,0,0,0"/>
+                </Fluent:RibbonGroupBox>
+                <Fluent:RibbonGroupBox Header="STOCK">
+                    <Fluent:Button Icon="recursos/Iconos/listamodelos.png" Margin="20,0,20,0"/>
+                </Fluent:RibbonGroupBox>
+            </Fluent:RibbonTabItem>
+            <Fluent:RibbonTabItem Header="INVENTARIO">
+                <Fluent:RibbonGroupBox Header="Espacios">
+                    <Fluent:Button Header="Espacios" Icon="recursos/Iconos/iconmodelo.png" Margin="20,0,0,0"/>
+                    <Fluent:Button Header="Chequeo" Icon="recursos/Iconos/iconmodelo.png" Margin="20,0,0,0"/>
+                    <Fluent:Button Header="Inventario" Icon="recursos/Iconos/listamodelos.png" Margin="20,0,0,0"/>
+                </Fluent:RibbonGroupBox>
+            </Fluent:RibbonTabItem>
+            <Fluent:RibbonTabItem Header="INFORMACIÓN">
+                <Fluent:RibbonGroupBox Header="Informes">
+                    <Fluent:Button Header="Informe" Icon="recursos/Iconos/iconmodelo.png" Margin="20,0,0,0"/>
+                </Fluent:RibbonGroupBox>
+                <Fluent:RibbonGroupBox Header="Gráficos">
+                    <Fluent:Button Header="Charts" Icon="recursos/Iconos/iconmodelo.png" Margin="20,0,20,0"/>
+                </Fluent:RibbonGroupBox>
+            </Fluent:RibbonTabItem>
+        </Fluent:Ribbon>
+    </Grid>
+</mah:MetroWindow>

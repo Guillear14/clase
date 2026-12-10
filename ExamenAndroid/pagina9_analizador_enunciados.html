@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>9. Analizador de Enunciados Kotlin + 10 Prácticas Guiadas</title>
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-code: #090d16;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --visual-bg: #064e3b;
+            --visual-border: #10b981;
+            --visual-text: #d1fae5;
+            --alt-bg: #1e1b4b;
+            --alt-border: #818cf8;
+            --alt-text: #e0e7ff;
+            --warn-bg: #451a03;
+            --warn-border: #f59e0b;
+            --warn-text: #fef3c7;
+            --border-subtle: #334155;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+        .top-nav {
+            background-color: #090d16;
+            border-bottom: 2px solid var(--border-subtle);
+            padding: 14px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .top-nav-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-links { display: flex; flex-wrap: wrap; gap: 6px; }
+        .nav-pill {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 8px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+        }
+        .nav-pill:hover, .nav-pill.active {
+            background-color: var(--accent);
+            color: #090d16;
+            border-color: var(--accent);
+        }
+        .container { max-width: 1180px; margin: 0 auto; padding: 30px 20px; }
+        .page-title {
+            font-size: 2.1rem;
+            font-weight: 900;
+            color: var(--accent);
+            margin-bottom: 10px;
+            border-bottom: 3px solid var(--accent);
+            padding-bottom: 10px;
+        }
+        .page-subtitle { color: var(--text-muted); margin-bottom: 24px; font-size: 1.05rem; }
+        .quick-index {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin-bottom: 28px;
+        }
+        .quick-index h4 { color: var(--accent); margin-bottom: 12px; font-size: 1rem; }
+        .quick-index-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 8px;
+        }
+        .quick-index-grid a {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 0.88rem;
+            padding: 8px 12px;
+            background-color: #090d16;
+            border-radius: 8px;
+            border: 1px solid var(--border-subtle);
+            font-weight: 600;
+        }
+        .quick-index-grid a:hover { border-color: var(--accent); color: var(--accent); }
+        .step-card {
+            background-color: var(--bg-card);
+            border: 2px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        .step-badge {
+            display: inline-block;
+            background-color: var(--accent);
+            color: #0f172a;
+            font-weight: 900;
+            font-size: 0.82rem;
+            padding: 5px 12px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        h2 { font-size: 1.4rem; margin-bottom: 10px; color: #ffffff; }
+        h3 { font-size: 1.12rem; margin: 16px 0 8px 0; color: #38bdf8; }
+        ul, ol { list-style-position: inside; margin-bottom: 12px; }
+        li { margin-bottom: 6px; }
+        li strong { color: var(--accent); }
+        .alt-box {
+            background-color: var(--alt-bg);
+            border-left: 6px solid var(--alt-border);
+            color: var(--alt-text);
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin: 14px 0;
+        }
+        .alt-box strong.title {
+            display: block;
+            color: #a5b4fc;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        .visual-box {
+            background-color: var(--visual-bg);
+            border-left: 6px solid var(--visual-border);
+            color: var(--visual-text);
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-top: 14px;
+        }
+        .visual-box strong {
+            display: block;
+            color: #34d399;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .note-box {
+            background-color: var(--warn-bg);
+            border-left: 6px solid var(--warn-border);
+            color: var(--warn-text);
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin: 14px 0;
+        }
+        pre {
+            background-color: var(--bg-code);
+            border: 1px solid #1e293b;
+            border-left: 4px solid var(--accent);
+            border-radius: 8px;
+            padding: 16px;
+            overflow-x: auto;
+            margin: 12px 0;
+        }
+        code {
+            font-family: 'Consolas', 'Fira Code', monospace;
+            font-size: 0.9rem;
+            color: #e2e8f0;
+        }
+        p code, li code, td code {
+            background-color: var(--bg-code);
+            color: #38bdf8;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+            background-color: #090d16;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        th, td {
+            border: 1px solid var(--border-subtle);
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+        th {
+            background-color: #162032;
+            color: var(--accent);
+            font-weight: 800;
+        }
+        .bottom-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            gap: 12px;
+        }
+        .motivation-banner {
+            margin-top: 50px;
+            background: linear-gradient(135deg, #0284c7 0%, #1e3a8a 100%);
+            border: 2px solid var(--accent);
+            border-radius: 16px;
+            padding: 32px 20px;
+            text-align: center;
+        }
+        .motivation-banner h2 {
+            font-size: 1.8rem;
+            color: #ffffff;
+            font-weight: 900;
+        }
+        /* Estilos del Analizador de Enunciados */
+        .ai-panel {
+            background: linear-gradient(145deg, #1e1b4b 0%, #0f172a 100%);
+            border: 2px solid #818cf8;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 32px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+        .ai-textarea {
+            width: 100%;
+            min-height: 110px;
+            background-color: #090d16;
+            color: #f8fafc;
+            border: 2px solid #4f46e5;
+            border-radius: 10px;
+            padding: 14px;
+            font-family: inherit;
+            font-size: 0.98rem;
+            resize: vertical;
+            margin: 10px 0;
+        }
+        .ai-textarea:focus {
+            outline: none;
+            border-color: #38bdf8;
+        }
+        .ai-inputs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+            margin: 12px 0;
+        }
+        .ai-input-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: #a5b4fc;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .ai-input-group input {
+            width: 100%;
+            background-color: #090d16;
+            color: #38bdf8;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-weight: 700;
+        }
+        .ai-toggles {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 14px 0;
+        }
+        .ai-toggle-chip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #090d16;
+            border: 1px solid #334155;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            user-select: none;
+        }
+        .ai-btn {
+            background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+            color: #090d16;
+            font-weight: 900;
+            font-size: 1rem;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 22px;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        .ai-btn:hover { transform: translateY(-2px); }
+        .ai-preset-btn {
+            background-color: #1e293b;
+            color: #cbd5e1;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+        .ai-preset-btn:hover { border-color: #38bdf8; color: #38bdf8; }
+        .ai-output {
+            display: none;
+            margin-top: 20px;
+            border-top: 2px solid #334155;
+            padding-top: 20px;
+        }
+        .copy-btn {
+            background-color: #10b981;
+            color: #052e16;
+            border: none;
+            border-radius: 6px;
+            padding: 5px 12px;
+            font-weight: 800;
+            font-size: 0.8rem;
+            cursor: pointer;
+            float: right;
+        }
+    </style>
+    <!-- CARPETAS DE INFORMACIÓN DE ESTRUCTURA KOTLIN (100% Sin Internet) -->
+    <script src="recursos_kotlin/1_modelos/base_modelos.js"></script>
+    <script src="recursos_kotlin/2_viewmodels/base_viewmodels.js"></script>
+    <script src="recursos_kotlin/3_componentes_ui/base_ui.js"></script>
+    <script src="recursos_kotlin/4_esquemas_practica/generador_estructura.js"></script>
+    <script src="recursos_kotlin/buscador_total.js"></script>
+    <script src="recursos_kotlin/android_studio_theme.js"></script>
+</head>
+<body>
+
+    <header class="top-nav">
+        <div class="top-nav-inner">
+            <a href="index.html" class="nav-pill">🏠 Índice Principal</a>
+            <div class="nav-links">
+                <a href="pagina1_estructura_mvvm.html" class="nav-pill">1. MVVM</a>
+                <a href="pagina2_columns_lazycolumns.html" class="nav-pill">2. Columns/Lazy</a>
+                <a href="pagina3_items_complejos.html" class="nav-pill">3. Items 3+</a>
+                <a href="pagina4_grids.html" class="nav-pill">4. Grids</a>
+                <a href="pagina5_restaurante_practica.html" class="nav-pill">5. Restaurante</a>
+                <a href="pagina6_colecciones_set.html" class="nav-pill">6. Sets</a>
+                <a href="pagina7_componentes_iconos_dropdown.html" class="nav-pill">7. Componentes</a>
+                <a href="pagina8_ejercicios_clase.html" class="nav-pill">8. Ejercicios Hechos</a>
+                <a href="pagina9_analizador_enunciados.html" class="nav-pill active">9. Analizador + 10 Prácticas</a>
+                <a href="pagina10_constructor_ui.html" class="nav-pill">10. Constructor Visual UI</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 class="page-title">9. ANALIZADOR DE ENUNCIADOS + 10 MODELOS DE PRÁCTICAS</h1>
+        <p class="page-subtitle">Escribe o pega cualquier enunciado en el asistente para que te monte el plan y el código a medida, o usa el Buscador General para encontrar cualquier pieza al instante.</p>
+
+        <!-- BUSCADOR GENERAL -->
+        <div style="width:100%; margin:0 0 20px 0; background:#1e293b; border:2px solid #38bdf8; border-radius:14px; padding:16px 20px;">
+            <div style="font-size:1.05rem; font-weight:900; color:#38bdf8; margin-bottom:8px;">🔍 BUSCADOR GENERAL DE KOTLIN: Busca cualquier duda ("cabecera", "centrar", "misma altura", "diferentes listas", "when"...)</div>
+            <input type="text" id="inpBuscadorP9" oninput="ejecutarBusquedaTotal(this.value, 'resBuscadorP9')" placeholder="Escribe qué necesitas resolver (ej: 'cabecera centrado color', 'imagen texto misma altura', 'diferentes listas', 'mover de lista', 'foco', 'borrar')..." style="width:100%; background:#090d16; color:#f8fafc; border:2px solid #475569; border-radius:10px; padding:12px 14px; font-size:0.96rem;">
+            <div id="resBuscadorP9" style="display:none; margin-top:14px;"></div>
+        </div>
+
+        <!-- BANNER GIGANTE AL CONSTRUCTOR PASO A PASO SOBRE UNA COLUMN -->
+        <a href="pagina10_constructor_ui.html" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; width:100%; margin:0 0 24px 0; padding:18px 22px; background:linear-gradient(135deg, #064e3b 0%, #0f766e 100%); border:3px solid #34d399; border-radius:14px; color:#ffffff; text-decoration:none; box-shadow:0 10px 25px rgba(16, 185, 129, 0.35);">
+            <div>
+                <div style="font-size:1.2rem; font-weight:900; color:#6ee7b7;">🧱 ¿QUIERES CONSTRUIR LA PANTALLA PISO POR PISO SOBRE UNA `Column`?</div>
+                <div style="font-size:0.93rem; color:#ecfdf5; margin-top:4px;">Te va preguntando: <b>"¿Ahora qué quieres poner debajo?"</b> (Un título, un subtítulo, imagen y texto a la misma altura, 2 imágenes en columna dentro de una fila, cajas para escribir, 3 botones a la misma altura, o listas) con <b>Simulación del Móvil al lado y Código para copiar</b>.</div>
+            </div>
+            <span style="background:#34d399; color:#052e16; font-weight:900; padding:10px 16px; border-radius:10px; white-space:nowrap; font-size:0.95rem;">Abrir Constructor de Pantalla ➡️</span>
+        </a>
+
+        <!-- =================================================================================
+             ASISTENTE DE ESTRUCTURA KOTLIN INTERACTIVO (CONECTADO A recursos_kotlin/)
+             ================================================================================= -->
+        <div class="ai-panel" id="analizador-enunciado">
+            <span class="step-badge" style="background-color:#a5b4fc;">🧩 Analizador de Enunciados Kotlin (Basado en `recursos_kotlin/`)</span>
+            <h2>Describe tu ejercicio aquí y te digo cómo hacerlo paso a paso + código a medida</h2>
+            <p style="color:#cbd5e1; font-size:0.94rem; margin-bottom:8px;">
+                Escribe con tus palabras qué te piden en el ejercicio (o pulsa uno de los ejemplos rápidos) y el analizador determinará qué carpetas crear, qué elegir en cada archivo (`Class` vs `Data class`) y te generará los 3 archivos (`Modelos`, `ViewModel` y `MainActivity`) con los nombres exactos de tu app:
+            </p>
+
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+                <span style="font-size:0.8rem; color:#94a3b8; align-self:center;">Ejemplos rápidos de ejercicios de clase:</span>
+                <button type="button" class="ai-preset-btn" onclick="cargarPreset('Hibrido con datos escritos de cliente y cantidad, datos elegidos de taller con coches y motos usando when, switch de urgente y guardarlo en diferentes listas de urgentes y normales')">⭐ Híbrido: Escritos + Elegidos + Guardar en Diferentes Listas</button>
+                <button type="button" class="ai-preset-btn" onclick="cargarPreset('Restaurante con datos elegidos hamburguesa y pizza en un menu desplegable dropdown, cantidad escrita, switch de pedido urgente, guardado en diferentes listas y mostrado en grid de 2 columnas')">🍔 Elegidos (Restaurante) + Diferentes Listas + Grid</button>
+                <button type="button" class="ai-preset-btn" onclick="cargarPreset('Gestor de tareas o incidencias sin herencia, con datos escritos titulo y descripcion, modulo elegido, switch de urgente y guardado en diferentes listas de urgentes y normales')">📝 Escritos (Tareas) + Guardar en Diferentes Listas</button>
+                <button type="button" class="ai-preset-btn" onclick="cargarPreset('Clinica veterinaria hibrida con nombre de mascota escrito, elegir perro o gato, tarjeta desplegable al pulsar para ver mas detalles y diferentes listas')">🐾 Veterinario Híbrido + Tarjeta Desplegable</button>
+            </div>
+
+            <textarea id="txtEnunciado" class="ai-textarea" placeholder="Ejemplo: Me piden un híbrido donde escribo el nombre del cliente y la cantidad en cajas de texto, elijo entre Coche o Moto con RadioButtons (cambiando las opciones con when), marco si es urgente con un Switch y lo guardo en diferentes listas (una lista de urgentes y otra lista de normales)..."></textarea>
+
+            <p style="font-size:0.85rem; color:#a5b4fc; font-weight:700; margin-top:6px;">
+                ✏️ (Opcional) Cambia aquí los nombres de las clases si quieres que el código salga ya con los nombres exactos de tu PDF:
+            </p>
+            <div class="ai-inputs-grid">
+                <div class="ai-input-group">
+                    <label>Clase Padre (`open class`):</label>
+                    <input type="text" id="inpPadre" placeholder="Ej: Producto / Vehiculo" oninput="ejecutarAnalizador()">
+                </div>
+                <div class="ai-input-group">
+                    <label>Subtipo 1 (`data class`):</label>
+                    <input type="text" id="inpHija1" placeholder="Ej: Hamburguesa / Coche" oninput="ejecutarAnalizador()">
+                </div>
+                <div class="ai-input-group">
+                    <label>Subtipo 2 (`data class`):</label>
+                    <input type="text" id="inpHija2" placeholder="Ej: Pizza / Moto" oninput="ejecutarAnalizador()">
+                </div>
+                <div class="ai-input-group">
+                    <label>Clase de la Lista (`data class`):</label>
+                    <input type="text" id="inpContenedor" placeholder="Ej: Pedido / Reparacion" oninput="ejecutarAnalizador()">
+                </div>
+            </div>
+
+            <p style="font-size:0.85rem; color:#a5b4fc; font-weight:700; margin-top:8px;">
+                ⚙️ Interruptores rápidos ("¿Y si en lugar de una lista me piden otra cosa?"):
+            </p>
+            <div class="ai-toggles">
+                <label class="ai-toggle-chip"><input type="checkbox" id="chkMultiplesListas" checked onchange="ejecutarAnalizador(true)"> 📂 Guardar en Diferentes Listas (`listaUrgentes` + `listaNormales`)</label>
+                <label class="ai-toggle-chip"><input type="checkbox" id="chkHerencia" checked onchange="ejecutarAnalizador(true)"> Con Herencia (2 subtipos + `when`)</label>
+                <label class="ai-toggle-chip"><input type="checkbox" id="chkFiltro" checked onchange="ejecutarAnalizador(true)"> Con 3 Botones para Alternar Listas (Todos/Urgentes/Normales)</label>
+                <label class="ai-toggle-chip"><input type="checkbox" id="chkGrid" onchange="ejecutarAnalizador(true)"> Usar Grid (2 columnas) en vez de Lista</label>
+                <label class="ai-toggle-chip"><input type="checkbox" id="chkDropdown" onchange="ejecutarAnalizador(true)"> Usar `DropdownMenu` en vez de `RadioButton`</label>
+                <label class="ai-toggle-chip"><input type="checkbox" id="chkDesplegable" onchange="ejecutarAnalizador(true)"> Tarjeta Desplegable (Ver más al tocar)</label>
+                <label class="ai-toggle-chip"><input type="checkbox" id="chkFecha" onchange="ejecutarAnalizador(true)"> Incluir Fecha (`LocalDate.now()`)</label>
+                <label class="ai-toggle-chip"><input type="checkbox" id="chkBorrar" onchange="ejecutarAnalizador(true)"> Incluir Borrar de las Listas</label>
+            </div>
+
+            <button type="button" class="ai-btn" onclick="ejecutarAnalizador(false)">⚡ Analizar Enunciado y Generar Solución Paso a Paso</button>
+
+            <!-- RESULTADO GENERADO POR EL ANALIZADOR -->
+            <div id="aiResultado" class="ai-output">
+                <div id="aiDiagnostico" style="margin-bottom:18px;"></div>
+
+                <h3>📁 Paso 1.1: Código de tu carpeta `modelo` (+ `1.2 datos` si aplica) <button class="copy-btn" onclick="copiarBloque('codeModelos')">📋 Copiar Paso 1.1</button></h3>
+                <pre><code id="codeModelos"></code></pre>
+
+                <h3>📁 Paso 1.3: Código de tu carpeta `ui` (`ViewModel`) <button class="copy-btn" onclick="copiarBloque('codeViewModel')">📋 Copiar Paso 1.3</button></h3>
+                <pre><code id="codeViewModel"></code></pre>
+
+                <h3>📱 Paso 1.4: Código de tu Pantalla (`MainActivity.kt`) <button class="copy-btn" onclick="copiarBloque('codeUI')">📋 Copiar Paso 1.4</button></h3>
+                <pre><code id="codeUI"></code></pre>
+            </div>
+        </div>
+
+        <script>
+            function cargarPreset(texto) {
+                document.getElementById('txtEnunciado').value = texto;
+                document.getElementById('inpPadre').value = '';
+                document.getElementById('inpHija1').value = '';
+                document.getElementById('inpHija2').value = '';
+                document.getElementById('inpContenedor').value = '';
+                ejecutarAnalizador(false);
+            }
+
+            function ejecutarAnalizador(usarCheckboxesManuales) {
+                const texto = document.getElementById('txtEnunciado').value;
+                const overrides = {
+                    entidadPadre: document.getElementById('inpPadre').value.trim() || undefined,
+                    subtipo1: document.getElementById('inpHija1').value.trim() || undefined,
+                    subtipo2: document.getElementById('inpHija2').value.trim() || undefined,
+                    entidadLista: document.getElementById('inpContenedor').value.trim() || undefined
+                };
+
+                if (usarCheckboxesManuales) {
+                    overrides.usaMultiplesListas = document.getElementById('chkMultiplesListas').checked;
+                    overrides.usaHerencia = document.getElementById('chkHerencia').checked;
+                    overrides.usaFiltro = document.getElementById('chkFiltro').checked;
+                    overrides.usaGrid = document.getElementById('chkGrid').checked;
+                    overrides.usaDropdown = document.getElementById('chkDropdown').checked;
+                    overrides.usaDesplegableCard = document.getElementById('chkDesplegable').checked;
+                    overrides.usaFecha = document.getElementById('chkFecha').checked;
+                    overrides.usaBorrar = document.getElementById('chkBorrar').checked;
+                }
+
+                const res = window.ASISTENTE_ESTRUCTURA.analizarEnunciado(texto, overrides);
+                const c = res.config;
+
+                // Sincronizar checkboxes con lo detectado
+                if (!usarCheckboxesManuales) {
+                    document.getElementById('chkMultiplesListas').checked = c.usaMultiplesListas !== false;
+                    document.getElementById('chkHerencia').checked = !!c.usaHerencia;
+                    document.getElementById('chkFiltro').checked = !!c.usaFiltro;
+                    document.getElementById('chkGrid').checked = !!c.usaGrid;
+                    document.getElementById('chkDropdown').checked = !!c.usaDropdown;
+                    document.getElementById('chkDesplegable').checked = !!c.usaDesplegableCard;
+                    document.getElementById('chkFecha').checked = !!c.usaFecha;
+                    document.getElementById('chkBorrar').checked = !!c.usaBorrar;
+                }
+
+                document.getElementById('aiDiagnostico').innerHTML = res.guiaPensamientoHTML;
+                document.getElementById('codeModelos').textContent = res.codigoModelos;
+                document.getElementById('codeViewModel').textContent = res.codigoViewModel;
+                document.getElementById('codeUI').textContent = res.codigoUI;
+                document.getElementById('aiResultado').style.display = 'block';
+            }
+
+            function copiarBloque(idElemento) {
+                const texto = document.getElementById(idElemento).textContent;
+                navigator.clipboard.writeText(texto);
+            }
+        </script>
+
+        <!-- ÍNDICE RÁPIDO -->
+        <div class="quick-index">
+            <h4>⚡ Saltar directamente al bloque o al Modelo de Práctica que se parezca al tuyo:</h4>
+            <div class="quick-index-grid">
+                <a href="#carpetas">0. Carpetas, Clases y Mapa de Decisión según Enunciado</a>
+                <a href="#tipo1">Tipo 1. Herencia + Formulario Cambiante + Filtro Triple (Restaurante/Taller)</a>
+                <a href="#tipo2">Tipo 2. Tareas/Incidencias con Enum, Foco y Colores/ListItem</a>
+                <a href="#tipo3">Tipo 3. Catálogo Desplegable (Ver más/menos) en Lista o Grid</a>
+                <a href="#tipo4">Tipo 4. Carrito/Comanda con Contadores (+/-), Borrar y Total €</a>
+                <a href="#tipo5">⭐ Tipo 5. Híbrido (Escritos + Elegidos) Guardando en DIFERENTES LISTAS</a>
+                <a href="#tipo6">Tipo 6. Buscador de Texto + Filtro por Categoría (Dropdown) + Ordenar</a>
+                <a href="#tipo7">Tipo 7. Maestro-Detalle: Pulsar en la Lista para Ver o Editar Arriba</a>
+                <a href="#tipo8">Tipo 8. Presupuestador/Calculadora con Extras (Set) e Historial</a>
+                <a href="#tipo9">Tipo 9. Reservas con Cupo Máximo, Check en Lista y Contadores</a>
+                <a href="#tipo10">Tipo 10. Pantalla Solo-Lista con Generador Aleatorio y 2 Columnas</a>
+            </div>
+        </div>
+
+        <!-- =================================================================================
+             BLOQUE 0: CÓMO PENSAR Y ESTRUCTURAR CUALQUIER EJERCICIO (1.1, 1.2, 1.3, 1.4) + CLASE
+             ================================================================================= -->
+        <div class="step-card" id="carpetas">
+            <span class="step-badge">Método Mental Paso 1 · Cada subnúmero (1.1, 1.2, 1.3, 1.4) es una Carpeta + Relación con tus Ejercicios de Clase</span>
+            <h2>Cómo pensar en cada ejercicio: Divide cualquier enunciado en 4 Cajas (`1.1`, `1.2`, `1.3`, `1.4`) y cópialo de lo que ya hicimos en clase</h2>
+            <p>Cuando te den el enunciado, <strong>no intentes programar todo de golpe</strong>. Coge un boli y rellena mentalmente estos 4 sub-números del Paso 1 (donde <strong>cada número es una carpeta distinta</strong> en tu proyecto):</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sub-paso = Carpeta (`Botón derecho ➔ New ➔ Package`)</th>
+                        <th>🧠 ¿Qué me tengo que preguntar al leer el enunciado?</th>
+                        <th>🖱️ Qué elijo en `New ➔ Kotlin Class/File`</th>
+                        <th>🔗 ¿En qué ejercicio de clase ya lo tienes hecho?</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>📁 PASO 1.1<br>Carpeta <code>modelo</code></strong><br><em>(Tus moldes y el estado)</em></td>
+                        <td>
+                            1. <strong>¿Hay 2 tipos de cosas con campos distintos?</strong> (ej. Hamburguesa/Pizza, Coche/Moto) ➔ Necesito clase Padre abierta + 2 Hijas.<br>
+                            2. <strong>¿Qué se mete en la lista de abajo?</strong> ➔ Necesito la ficha de la lista (`Pedido`, `Tarea`).<br>
+                            3. <strong>¿Qué controles toca el usuario en pantalla?</strong> ➔ Cada control es un `val` con `=` en mi `UIState`.
+                        </td>
+                        <td>
+                            • Padre (`Producto`): <strong><code>Class</code></strong> + escribir <code>open</code> delante.<br>
+                            • Hijas y ficha (`Hamburguesa`, `Pedido`, `Tarea`): <strong><code>Data class</code></strong>.<br>
+                            • Estado (`RestauranteUIState`): <strong><code>Data class</code></strong>.<br>
+                            • Opciones fijas (`Filtro`, `Asignaturas`): <strong><code>Enum class</code></strong>.
+                        </td>
+                        <td>
+                            • Con herencia: <strong><code>Ud4_Ejercicio</code> (Restaurante DAM)</strong> (`Producto.kt`, `Hamburguesa.kt`, `Pizza.kt`, `Pedido.kt`).<br>
+                            • Sin herencia + Enum: <strong><code>TareaDeCasa</code></strong> y <strong><code>Ud4_EjercicioTarea</code></strong> (`Tarea.kt`, `Asignaturas.kt`, `TareasUIState.kt`).
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>📁 PASO 1.2<br>Carpeta <code>datos</code></strong><br><em>(Datos fijos iniciales)</em></td>
+                        <td>
+                            <strong>¿El ejercicio arranca ya con una lista de fotos/textos o un banco de palabras sin repetir?</strong><br>
+                            • Si <strong>SÍ</strong>: creo la carpeta `datos` y meto ahí la lista o el `Set`.<br>
+                            • Si <strong>NO</strong> (todo se añade desde el formulario): me salto la 1.2 o meto solo opciones sueltas.
+                        </td>
+                        <td>
+                            • `Datos.kt`: elijo <strong><code>File</code></strong> (para poner `val palabras: Set&lt;String&gt; = setOf(...)`) o <strong><code>Class</code></strong> (`class Datos { fun cargar() }`).
+                        </td>
+                        <td>
+                            • Catálogo con fotos: <strong><code>Ud3_Ejemplo1 / 2 / 3</code></strong> (`Datos().cargarBanderas()`).<br>
+                            • Conjunto `Set` sin duplicados: <strong><code>Ud4_Ejemplo3</code></strong> (`Datos.kt` con `setOf(...)`).
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>📁 PASO 1.3<br>Carpeta <code>ui</code></strong><br><em>(El Cerebro: `ViewModel`)</em></td>
+                        <td>
+                            1. Copio siempre las 2 líneas del `MutableStateFlow` y `StateFlow`.<br>
+                            2. Hago una minifunción `fun cambiarX(...) = _uiState.update { it.copy(...) }` por cada control.<br>
+                            3. En `guardar()` / `agregar()`, <strong>creo el objeto `Pedido(...)` o `Tarea(...)` aquí dentro</strong> (¡nunca en la UI!).
+                        </td>
+                        <td>
+                            • `RestauranteViewModel.kt` / `TareasViewModel.kt`: elijo <strong><code>Class</code></strong> y le añado <code>: ViewModel()</code>.
+                        </td>
+                        <td>
+                            • <strong><code>TareaDeCasa</code></strong> (`guardarTarea()` crea `Tarea(...)` dentro del ViewModel).<br>
+                            • <strong><code>Ud4_Ejercicio</code></strong> (`agregarPedido()` decide con `if/else` si instancia `Hamburguesa` o `Pizza`).<br>
+                            • <strong><code>Ud4_Ejemplo3</code></strong> (`MutableSet` `palabrasUsadas` + función recursiva).
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>📱 PASO 1.4<br>Archivo <code>MainActivity.kt</code></strong><br><em>(La Pantalla en 3 Pisos)</em></td>
+                        <td>
+                            Divido mentalmente mi `Column` principal en <strong>3 pisos</strong>:<br>
+                            • <strong>Piso 1 (Arriba):</strong> Selector (`RadioButton`/`DropdownMenu`) + `when` si cambia el formulario.<br>
+                            • <strong>Piso 2 (Medio):</strong> `Switch` urgente + Botón Añadir + Fila de 3 botones de filtro.<br>
+                            • <strong>Piso 3 (Abajo):</strong> `LazyColumn` o `LazyVerticalGrid` con `Modifier.weight(1f)`.<br>
+                            👉 <strong><a href="pagina10_constructor_ui.html" style="color:#34d399;">Abrir Constructor Visual con Desplegables y Simulador ➡️</a></strong>
+                        </td>
+                        <td>
+                            • Ya viene creado, o si el profesor pide separar la vista en `ui/RestauranteUI.kt`, elijo <strong><code>File</code></strong>.
+                        </td>
+                        <td>
+                            • Formulario `when` + Fecha: <strong><code>Ud4_Ejercicio</code></strong>.<br>
+                            • `FocusRequester` + `ListItem` con imagen: <strong><code>Ud4_EjercicioTarea</code></strong>.<br>
+                            • Tarjeta roja/verde según urgente: <strong><code>TareaDeCasa</code></strong>.<br>
+                            • Tarjeta desplegable al pulsar: <strong><code>Ud3_Ejemplo3</code></strong>.<br>
+                            • Borrar el `"0"` al tocar caja (`onFocusChanged`): <strong><code>Ud4_Ejemplo2</code></strong>.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>B) Tabla traductora rápida: "Frase del profesor en el PDF ➔ De qué ejercicio de clase lo saco"</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Si el enunciado del examen dice...</th>
+                        <th>Ejercicio de clase exacto del que sale</th>
+                        <th>Qué hacer en 10 segundos y qué Plantilla copiar abajo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><em>"El sistema debe estar preparado para añadir más tipos de productos/vehículos en el futuro y cada uno pide datos distintos..."</em></td>
+                        <td><strong><code>Ud4_Ejercicio</code> (Restaurante DAM)</strong></td>
+                        <td>`1.1`: `open class Padre` + `data class Hija1/Hija2`. `1.4`: `when (tipoSeleccionado)`. ➔ <strong><a href="#tipo1" style="color:#38bdf8;">Ir al Tipo 1</a></strong></td>
+                    </tr>
+                    <tr>
+                        <td><em>"La UI no puede instanciar objetos. Al insertar se limpia y el foco vuelve a la primera caja. Mostrar icono o color si es urgente..."</em></td>
+                        <td><strong><code>Ud4_EjercicioTarea</code> + <code>TareaDeCasa</code></strong></td>
+                        <td>`1.3`: Crear el objeto dentro del `ViewModel`. `1.4`: `FocusRequester` + `ListItem` o `Card` roja/verde. ➔ <strong><a href="#tipo2" style="color:#38bdf8;">Ir al Tipo 2</a></strong></td>
+                    </tr>
+                    <tr>
+                        <td><em>"Muestra una lista o cuadrícula de elementos con foto y título, y al pulsar una flecha se despliega más información..."</em></td>
+                        <td><strong><code>Ud3_Ejemplo3</code> (Banderas desplegables)</strong></td>
+                        <td>`1.2`: `Datos.kt`. `1.4`: `var abierto by remember { mutableStateOf(false) }` + `Spacer(Modifier.weight(1f))` + `if (abierto)`. ➔ <strong><a href="#tipo3" style="color:#38bdf8;">Ir al Tipo 3</a></strong></td>
+                    </tr>
+                    <tr>
+                        <td><em>"Permite subir/bajar unidades de cada línea, borrar elementos y formatear el precio total con IVA en moneda..."</em></td>
+                        <td><strong><code>Ud2_Ejercicio1</code> + <code>Ud4_Ejemplo2</code></strong></td>
+                        <td>`1.3`: `.map { }` para cambiar cantidad y `- item` para borrar. `1.4`: `sumOf { }` + `NumberFormat.getCurrencyInstance()`. ➔ <strong><a href="#tipo4" style="color:#38bdf8;">Ir al Tipo 4</a></strong></td>
+                    </tr>
+                    <tr>
+                        <td><em>"Recoge datos escritos y/o elegidos y guárdalos clasificados en DIFERENTES LISTAS según su tipo o urgencia..."</em></td>
+                        <td><strong><code>Ud4_Ejercicio</code> + <code>TareaDeCasa</code></strong></td>
+                        <td>`1.1`: Varias listas en `UIState` (`listaUrgentes`, `listaNormales`). `1.3`: `if/else` al insertar. `1.4`: Unir con `+` para ver Todos. ➔ <strong><a href="#tipo5" style="color:#38bdf8;">Ir al Tipo 5 (Estrella)</a></strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- =================================================================================
+             TIPO 1: HERENCIA + FORMULARIO CAMBIANTE (WHEN) + FILTRO TRIPLE
+             ================================================================================= -->
+        <div class="step-card" id="tipo1">
+            <span class="step-badge">Modelo de Práctica 1 · El Clásico Híbrido (Restaurante / Taller / Tienda)</span>
+            <h2>1. Varios subtipos con herencia (`open class`), formulario que cambia con `when` y 3 botones de filtro</h2>
+            <p>Úsalo cuando tengas 2 o más tipos de cosas para elegir arriba (ej. Hamburguesa/Pizza, Coche/Moto, Portátil/Móvil), cada una pida datos distintos, y abajo haya que listarlas y filtrarlas (Todos / Urgentes / Normales).</p>
+            <div class="note-box">
+                <strong>🧠 CÓMO PENSARLO POR CARPETAS (1.1 a 1.4) Y DE QUÉ EJERCICIO DE CLASE SALE:</strong><br>
+                • <strong>📁 1.1 Carpeta <code>modelo</code>:</strong> Igual que en <strong><code>Ud4_Ejercicio</code> (Restaurante DAM)</strong>: creas `Producto` (`Class` con `open`), `Hamburguesa` y `Pizza` (`Data class` que heredan de `Producto`), `Pedido` (`Data class` con el flag `urgente` de <strong><code>TareaDeCasa</code></strong>), `Filtro` (`Enum class`) y `RestauranteUIState` (`Data class`).<br>
+                • <strong>📁 1.2 Carpeta <code>datos</code>:</strong> No hace falta crearla porque los pedidos los mete el usuario desde el formulario.<br>
+                • <strong>📁 1.3 Carpeta <code>ui</code> (`ViewModel`):</strong> En `agregarPedido()` haces un `if/else` para crear `Hamburguesa(...)` o `Pizza(...)` y meterlo en `Pedido(...)` (cumpliendo la regla de <strong><code>Ud4_EjercicioTarea</code></strong> de que la UI no cree objetos).<br>
+                • <strong>📱 1.4 Pantalla (`MainActivity.kt`):</strong> Piso 1 con `RadioButton` + `when (state.tipoSeleccionado)` (de <strong><code>Ud4_Ejercicio</code></strong>) + Piso 2 con 3 botones de filtro + Piso 3 con `LazyColumn` de tarjetas rojas/verdes (de <strong><code>TareaDeCasa</code></strong>).
+            </div>
+
+            <pre><code>// ================= 1. CARPETA "modelo": Modelos.kt =================
+// Clase padre abierta (si hay más de un tipo de producto)
+open class Producto(open val nombre: String)
+
+// Subtipo 1: hereda de Producto
+data class Hamburguesa(val carne: String, val conQueso: Boolean) : Producto("Hamburguesa") {
+    override fun toString() = "Carne: $carne | ${if (conQueso) "Con queso" else "Sin queso"}"
+}
+
+// Subtipo 2: hereda de Producto
+data class Pizza(val tamano: String, val esRomana: Boolean) : Producto("Pizza") {
+    override fun toString() = "Tamaño: $tamano | ${if (esRomana) "Romana" else "Margarita"}"
+}
+
+// Elemento que se guarda en la lista
+data class Pedido(
+    val producto: Producto,
+    val cantidad: Int,
+    val urgente: Boolean
+)
+
+enum class Filtro { TODOS, URGENTES, NORMALES }
+
+// Estado de la pantalla (todos los campos tienen valor inicial por defecto)
+data class RestauranteUIState(
+    val tipoSeleccionado: String = "Hamburguesa",
+    val carne: String = "Ternera",
+    val conQueso: Boolean = false,
+    val tamano: String = "Mediana",
+    val esRomana: Boolean = false,
+    val cantidad: String = "1",
+    val esUrgente: Boolean = false,
+    val listaPedidos: List&lt;Pedido&gt; = emptyList(), // Lista única
+    val filtroActual: Filtro = Filtro.TODOS
+)
+
+// ================= 2. CARPETA "ui": RestauranteViewModel.kt =================
+class RestauranteViewModel : ViewModel() {
+    private val _uiState = MutableStateFlow(RestauranteUIState())
+    val uiState: StateFlow&lt;RestauranteUIState&gt; = _uiState.asStateFlow()
+
+    // Funciones para actualizar cada control del formulario
+    fun setTipo(tipo: String) = _uiState.update { it.copy(tipoSeleccionado = tipo) }
+    fun setCarne(carne: String) = _uiState.update { it.copy(carne = carne) }
+    fun setQueso(queso: Boolean) = _uiState.update { it.copy(conQueso = queso) }
+    fun setTamano(tam: String) = _uiState.update { it.copy(tamano = tam) }
+    fun setRomana(romana: Boolean) = _uiState.update { it.copy(esRomana = romana) }
+    fun setCantidad(cant: String) = _uiState.update { it.copy(cantidad = cant) }
+    fun setUrgente(urg: Boolean) = _uiState.update { it.copy(esUrgente = urg) }
+    fun setFiltro(filtro: Filtro) = _uiState.update { it.copy(filtroActual = filtro) }
+
+    // Crea el objeto dentro del ViewModel (cumple la regla de que la UI no instancie objetos)
+    fun agregarPedido() {
+        _uiState.update { actual ->
+            val nuevoProd: Producto = if (actual.tipoSeleccionado == "Hamburguesa") {
+                Hamburguesa(actual.carne, actual.conQueso)
+            } else {
+                Pizza(actual.tamano, actual.esRomana)
+            }
+            val nuevoPedido = Pedido(
+                producto = nuevoProd,
+                cantidad = actual.cantidad.toIntOrNull() ?: 1, // Evita fallo si está vacío
+                urgente = actual.esUrgente
+            )
+            actual.copy(
+                listaPedidos = actual.listaPedidos + nuevoPedido,
+                cantidad = "1",
+                esUrgente = false
+            )
+        }
+    }
+}
+
+// ================= 3. PANTALLA: MainActivity.kt =================
+@Composable
+fun PantallaRestaurante(modifier: Modifier = Modifier, vm: RestauranteViewModel = viewModel()) {
+    val state by vm.uiState.collectAsState()
+
+    // Filtramos la lista según el botón pulsado
+    val listaMostrada = when (state.filtroActual) {
+        Filtro.TODOS -> state.listaPedidos
+        Filtro.URGENTES -> state.listaPedidos.filter { it.urgente }
+        Filtro.NORMALES -> state.listaPedidos.filter { !it.urgente }
+    }
+
+    Column(modifier = modifier.fillMaxSize().padding(12.dp)) {
+        // 1. Elegir tipo de producto (RadioButtons)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            listOf("Hamburguesa", "Pizza").forEach { tipo ->
+                RadioButton(selected = state.tipoSeleccionado == tipo, onClick = { vm.setTipo(tipo) })
+                Text(tipo, modifier = Modifier.padding(end = 12.dp))
+            }
+        }
+
+        // 2. Formulario dinámico según el tipo elegido
+        when (state.tipoSeleccionado) {
+            "Hamburguesa" -> {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    listOf("Ternera", "Pollo").forEach { c ->
+                        RadioButton(selected = state.carne == c, onClick = { vm.setCarne(c) })
+                        Text(c, modifier = Modifier.padding(end = 8.dp))
+                    }
+                    Checkbox(checked = state.conQueso, onCheckedChange = { vm.setQueso(it) })
+                    Text("Queso")
+                }
+            }
+            "Pizza" -> {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    listOf("Pequeña", "Mediana", "Grande").forEach { t ->
+                        RadioButton(selected = state.tamano == t, onClick = { vm.setTamano(t) })
+                        Text(t, modifier = Modifier.padding(end = 8.dp))
+                    }
+                    Switch(checked = state.esRomana, onCheckedChange = { vm.setRomana(it) })
+                    Text(if (state.esRomana) "Romana" else "Margarita")
+                }
+            }
+        }
+
+        // 3. Cantidad, Urgente y Botón Añadir
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = state.cantidad,
+                onValueChange = { vm.setCantidad(it) },
+                label = { Text("Cant.") },
+                modifier = Modifier.weight(1f)
+            )
+            Text("Urgente")
+            Switch(checked = state.esUrgente, onCheckedChange = { vm.setUrgente(it) })
+            Button(onClick = { vm.agregarPedido() }) { Text("Añadir") }
+        }
+
+        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+        // 4. Botones de filtro
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Button(onClick = { vm.setFiltro(Filtro.TODOS) }, modifier = Modifier.weight(1f)) { Text("Todos") }
+            Button(onClick = { vm.setFiltro(Filtro.URGENTES) }, modifier = Modifier.weight(1f)) { Text("Urgentes") }
+            Button(onClick = { vm.setFiltro(Filtro.NORMALES) }, modifier = Modifier.weight(1f)) { Text("Normales") }
+        }
+
+        // 5. Lista de pedidos
+        LazyColumn(modifier = Modifier.weight(1f).padding(top = 8.dp)) {
+            items(listaMostrada) { ped ->
+                Card(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (ped.urgente) Color(0xFFFFCDD2) else Color(0xFFC8E6C9)
+                    )
+                ) {
+                    Column(modifier = Modifier.padding(10.dp)) {
+                        Text("${ped.producto.nombre} (x${ped.cantidad})", fontWeight = FontWeight.Bold)
+                        Text("${ped.producto}") // Llama al toString() de Hamburguesa o Pizza
+                    }
+                }
+            }
+        }
+    }
+}</code></pre>
+            <div class="alt-box">
+                <strong class="title">🔄 ¿Y SI EN EL EXAMEN TE PIDEN OTRA COSA? (ADAPTACIONES RÁPIDAS)</strong>
+                <ul>
+                    <li><strong>¿Y si el profesor pide guardar 2 listas separadas (`listaUrgentes` y `listaNormales`) en el `UIState` en vez de filtrar una sola?</strong><br>
+                    En `RestauranteUIState` pones `val urgentes: List&lt;Pedido&gt; = emptyList()` y `val normales: List&lt;Pedido&gt; = emptyList()`. En `agregarPedido()` haces:
+                    <code>if (nuevoPedido.urgente) actual.copy(urgentes = actual.urgentes + nuevoPedido) else actual.copy(normales = actual.normales + nuevoPedido)</code>. Y para mostrar "Todos" unes las dos con el signo más: <code>state.urgentes + state.normales</code>.</li>
+                    <li><strong>¿Y si en lugar de `LazyColumn` te piden mostrar los pedidos en una cuadrícula de 2 columnas (`Grid`)?</strong><br>
+                    Sustituye `LazyColumn(...)` por <code>LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = Modifier.weight(1f))</code> (el `items(listaMostrada)` de dentro es exactamente igual).</li>
+                </ul>
+            </div>
+            <div class="visual-box">
+                <strong>📱 QUÉ HACE VISUALMENTE</strong>
+                Un formulario superior que cambia sus controles al alternar entre Hamburguesa y Pizza, seguido de 3 botones de filtro que muestran en tiempo real las tarjetas rojas (urgentes), verdes (normales) o todas.
+            </div>
+        </div>
+
+        <!-- =================================================================================
+             TIPO 2: TAREAS / INCIDENCIAS CON ENUM, FOCO Y LISTITEM
+             ================================================================================= -->
+        <div class="step-card" id="tipo2">
+            <span class="step-badge">Modelo de Práctica 2 · Gestor de Tareas / Incidencias (Con `FocusRequester` y `ListItem`)</span>
+            <h2>2. Formulario de un solo tipo de objeto con `Enum`, retorno de foco al insertar y `ListItem`</h2>
+            <p>Úsalo cuando todos los elementos que se guardan tienen los mismos campos (ej. Título, Descripción, Asignatura/Departamento y Urgente) y el profesor pide cuidar los detalles de interfaz (`FocusRequester` y `ListItem` oficial).</p>
+            <div class="note-box">
+                <strong>🧠 CÓMO PENSARLO POR CARPETAS (1.1 a 1.4) Y DE QUÉ EJERCICIO DE CLASE SALE:</strong><br>
+                • <strong>📁 1.1 Carpeta <code>modelo</code>:</strong> Calco exacto de <strong><code>Ud4_EjercicioTarea</code></strong> y <strong><code>TareaDeCasa</code></strong>: creas `Modulo` (`Enum class`), `Tarea` (`Data class`) y `TareaUIState` (`Data class`).<br>
+                • <strong>📁 1.2 Carpeta <code>datos</code>:</strong> No hace falta porque las opciones están en el `Enum` (`Modulo.entries`).<br>
+                • <strong>📁 1.3 Carpeta <code>ui</code> (`ViewModel`):</strong> `TareaViewModel` (`Class`) crea el objeto `Tarea(...)` dentro de `insertarTarea()` y vacía `titulo = ""` y `descripcion = ""`.<br>
+                • <strong>📱 1.4 Pantalla (`MainActivity.kt`):</strong> Usa `FocusRequester()` (de <strong><code>Ud4_EjercicioTarea</code></strong>) para devolver el cursor al título tras insertar y `ListItem` oficial de Material 3 abajo.
+            </div>
+
+            <pre><code>// ================= 1. CARPETA "modelo": TareaModelos.kt =================
+enum class Modulo { AD, DI, PMDM, PSP }
+
+data class Tarea(
+    val titulo: String,
+    val descripcion: String,
+    val modulo: Modulo,
+    val urgente: Boolean
+)
+
+data class TareaUIState(
+    val titulo: String = "",
+    val descripcion: String = "",
+    val modulo: Modulo = Modulo.AD,
+    val urgente: Boolean = false,
+    val tareas: List&lt;Tarea&gt; = emptyList()
+)
+
+// ================= 2. CARPETA "ui": TareaViewModel.kt =================
+class TareaViewModel : ViewModel() {
+    private val _uiState = MutableStateFlow(TareaUIState())
+    val uiState: StateFlow&lt;TareaUIState&gt; = _uiState.asStateFlow()
+
+    fun onTituloChange(v: String) = _uiState.update { it.copy(titulo = v) }
+    fun onDescChange(v: String) = _uiState.update { it.copy(descripcion = v) }
+    fun onModuloChange(m: Modulo) = _uiState.update { it.copy(modulo = m) }
+    fun onUrgenteChange(u: Boolean) = _uiState.update { it.copy(urgente = u) }
+
+    fun insertarTarea() {
+        _uiState.update { actual ->
+            if (actual.titulo.isBlank()) return@update actual // No inserta si el título está vacío
+            val nueva = Tarea(actual.titulo, actual.descripcion, actual.modulo, actual.urgente)
+            actual.copy(
+                tareas = actual.tareas + nueva,
+                titulo = "",      // Limpiamos el formulario al insertar
+                descripcion = "",
+                urgente = false
+            )
+        }
+    }
+}
+
+// ================= 3. PANTALLA: MainActivity.kt =================
+@Composable
+fun PantallaTareas(modifier: Modifier = Modifier, vm: TareaViewModel = viewModel()) {
+    val state by vm.uiState.collectAsState()
+    // Objeto para devolver el cursor a la primera caja de texto tras insertar
+    val focusRequester = remember { FocusRequester() }
+
+    Column(modifier = modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        OutlinedTextField(
+            value = state.titulo,
+            onValueChange = { vm.onTituloChange(it) },
+            label = { Text("Título") },
+            singleLine = true,
+            // Enganchamos el focusRequester a esta primera caja
+            modifier = Modifier.fillMaxWidth().focusRequester(focusRequester)
+        )
+        OutlinedTextField(
+            value = state.descripcion,
+            onValueChange = { vm.onDescChange(it) },
+            label = { Text("Descripción") },
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+        )
+
+        // Recorremos todos los valores del Enum automáticamente con Modulo.entries
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Modulo.entries.forEach { mod ->
+                RadioButton(selected = state.modulo == mod, onClick = { vm.onModuloChange(mod) })
+                Text(mod.name, modifier = Modifier.padding(end = 6.dp))
+            }
+        }
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("¿Es Urgente?")
+            Switch(checked = state.urgente, onCheckedChange = { vm.onUrgenteChange(it) })
+            Spacer(Modifier.weight(1f))
+            Button(onClick = {
+                vm.insertarTarea()
+                focusRequester.requestFocus() // Devolvemos el foco al título
+            }) { Text("Insertar") }
+        }
+
+        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+        // Lista usando el componente ListItem oficial de Material 3 (como en Ud4_EjercicioTarea)
+        LazyColumn(modifier = Modifier.weight(1f)) {
+            items(state.tareas) { t ->
+                ListItem(
+                    modifier = Modifier.padding(vertical = 4.dp).border(1.dp, Color.Gray),
+                    leadingContent = { Text(t.modulo.name, fontWeight = FontWeight.Bold) }, // Izquierda
+                    headlineContent = { Text(t.titulo) },                                   // Título central
+                    supportingContent = { Text(t.descripcion) },                            // Subtítulo
+                    trailingContent = {                                                     // Derecha
+                        if (t.urgente) Text("⚠️ URGENTE", color = Color.Red, fontWeight = FontWeight.Bold)
+                    }
+                )
+            }
+        }
+    }
+}</code></pre>
+            <div class="alt-box">
+                <strong class="title">🔄 ¿Y SI EN EL EXAMEN TE PIDEN OTRA COSA? (ADAPTACIONES RÁPIDAS)</strong>
+                <ul>
+                    <li><strong>¿Y si en lugar de `ListItem` te piden una `Card` personalizada con un icono de imagen a la derecha?</strong><br>
+                    Dentro de `trailingContent = { ... }` (o al final de una `Row` dentro de un `Card`) pon: <code>if (t.urgente) Image(painter = painterResource(R.drawable.urgente), contentDescription = null)</code>.</li>
+                    <li><strong>¿Y si en lugar de un `Enum` las opciones vienen en un `Datos.kt` como `val listaModulos = listOf("AD", "DI")`?</strong><br>
+                    Cambia `val modulo: Modulo` por `val modulo: String = listaModulos[0]` y recorre `listaModulos.forEach { mod -> ... }`.</li>
+                </ul>
+            </div>
+            <div class="visual-box">
+                <strong>📱 QUÉ HACE VISUALMENTE</strong>
+                Muestra dos cajas de texto, 4 RadioButtons generados desde el `Enum`, un `Switch` y el botón Insertar. Al pulsar Insertar, el cursor salta solo a la caja "Título" y abajo se añade una fila `ListItem` con borde y aviso rojo si es urgente.
+            </div>
+        </div>
+
+        <!-- =================================================================================
+             TIPO 3: CATÁLOGO DESPLEGABLE (VER MÁS / VER MENOS) EN LISTA O GRID
+             ================================================================================= -->
+        <div class="step-card" id="tipo3">
+            <span class="step-badge">Modelo de Práctica 3 · Catálogo Estático Desplegable + Cambio Lista/Grid</span>
+            <h2>3. Lista o Cuadrícula de tarjetas con botón de expandir detalles y botón para alternar Lista/Grid</h2>
+            <p>Úsalo cuando el examen te dé una serie de elementos en `Datos.kt` (países, platos del menú, películas, profesores) con 3 o más datos, pero pida que al principio solo se vea la foto y el nombre, y al pulsar la flecha se despliegue el resto.</p>
+            <div class="note-box">
+                <strong>🧠 CÓMO PENSARLO POR CARPETAS (1.1 a 1.4) Y DE QUÉ EJERCICIO DE CLASE SALE:</strong><br>
+                • <strong>📁 1.1 Carpeta <code>modelo</code>:</strong> Igual que `Bandera.kt` en <strong><code>Ud3_Ejemplo3</code></strong>: creas `Plato` (`Data class`) con `@DrawableRes val foto: Int`.<br>
+                • <strong>📁 1.2 Carpeta <code>datos</code>:</strong> Igual que `Datos.kt` en <strong><code>Ud3_Ejemplo1/2/3</code></strong>: creas `Datos` (`Class` o `File`) con la lista fija de platos/banderas.<br>
+                • <strong>📁 1.3 Carpeta <code>ui</code> (`ViewModel`):</strong> Opcional si el catálogo es solo de lectura (como en la Unidad 3).<br>
+                • <strong>📱 1.4 Pantalla (`MainActivity.kt`):</strong> Dentro de cada tarjeta usas `var abierto by remember { mutableStateOf(false) }`, `Spacer(Modifier.weight(1f))` para empujar la flecha a la derecha e `if (abierto)` (exactamente igual que en <strong><code>Ud3_Ejemplo3</code></strong>).
+            </div>
+
+            <pre><code>// ================= 1. CARPETA "modelo": Plato.kt =================
+data class Plato(
+    val nombre: String,
+    @DrawableRes val foto: Int,
+    val ingredientes: String,
+    val precio: Double
+)
+
+// ================= 2. PANTALLA: MainActivity.kt =================
+@Composable
+fun CatalogoScreen(listaPlatos: List&lt;Plato&gt;, modifier: Modifier = Modifier) {
+    // Variable para alternar entre ver como Lista (false) o ver como Cuadrícula Grid (true)
+    var verEnGrid by remember { mutableStateOf(false) }
+
+    Column(modifier = modifier.fillMaxSize().padding(12.dp)) {
+        // Botón superior para cambiar el modo de vista
+        Button(
+            onClick = { verEnGrid = !verEnGrid },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(if (verEnGrid) "Cambiar a Vista Lista (LazyColumn)" else "Cambiar a Vista Cuadrícula (Grid)")
+        }
+
+        // Si verEnGrid es true pintamos un Grid de 2 columnas; si es false, un LazyColumn
+        if (verEnGrid) {
+            LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = Modifier.weight(1f)) {
+                items(listaPlatos) { plato -> TarjetaPlatoDesplegable(plato) }
+            }
+        } else {
+            LazyColumn(modifier = Modifier.weight(1f)) {
+                items(listaPlatos) { plato -> TarjetaPlatoDesplegable(plato) }
+            }
+        }
+    }
+}
+
+@Composable
+fun TarjetaPlatoDesplegable(plato: Plato) {
+    // Estado individual de CADA tarjeta para saber si está desplegada o cerrada
+    var abierto by remember { mutableStateOf(false) }
+
+    Card(modifier = Modifier.fillMaxWidth().padding(6.dp)) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Image(
+                    painter = painterResource(plato.foto),
+                    contentDescription = plato.nombre,
+                    modifier = Modifier.size(56.dp)
+                )
+                Text(
+                    text = plato.nombre,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(start = 12.dp)
+                )
+                // El Spacer con weight(1f) empuja el botón al extremo derecho de la tarjeta
+                Spacer(modifier = Modifier.weight(1f))
+                IconButton(onClick = { abierto = !abierto }) {
+                    Text(if (abierto) "🔼" else "🔽") // O usar Icon(painterResource(...))
+                }
+            }
+
+            // Bloque oculto que solo aparece cuando abierto == true
+            if (abierto) {
+                HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp))
+                Text(text = "Ingredientes: ${plato.ingredientes}")
+                Text(text = "Precio: ${plato.precio} €", fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}</code></pre>
+            <div class="alt-box">
+                <strong class="title">🔄 ¿Y SI EN EL EXAMEN TE PIDEN OTRA COSA? (ADAPTACIONES RÁPIDAS)</strong>
+                <ul>
+                    <li><strong>¿Y si en lugar de pulsar en una flechita piden que se abra al tocar cualquier parte de la tarjeta?</strong><br>
+                    Quita el `IconButton` y ponle <code>Modifier.clickable { abierto = !abierto }</code> directamente al `Card(...)`.</li>
+                    <li><strong>¿Y si piden un Grid que calcule solo cuántas columnas caben según el tamaño de la pantalla?</strong><br>
+                    Cambia `GridCells.Fixed(2)` por <code>GridCells.Adaptive(minSize = 150.dp)</code>.</li>
+                </ul>
+            </div>
+            <div class="visual-box">
+                <strong>📱 QUÉ HACE VISUALMENTE</strong>
+                Arriba tiene un botón que transforma la pantalla entre una lista de filas anchas y una cuadrícula de 2 columnas. Al tocar la flecha de cualquier plato, esa tarjeta se estira mostrando los ingredientes y el precio.
+            </div>
+        </div>
+
+        <!-- =================================================================================
+             TIPO 4: CARRITO / COMANDA CON CONTADORES (+/-), BORRAR Y TOTAL EN EUROS
+             ================================================================================= -->
+        <div class="step-card" id="tipo4">
+            <span class="step-badge">Modelo de Práctica 4 · Carrito / Comanda con Contadores (`-` / `+`), Eliminar y Total €</span>
+            <h2>4. Modificar cantidades dentro de la lista, borrar ítems y calcular el precio total con IVA</h2>
+            <p>Úsalo cuando cada tarjeta de la lista tenga botones para subir/bajar unidades o una papelera para borrarlo, y haya que mostrar el importe total acumulado de toda la lista.</p>
+            <div class="note-box">
+                <strong>🧠 CÓMO PENSARLO POR CARPETAS (1.1 a 1.4) Y DE QUÉ EJERCICIO DE CLASE SALE:</strong><br>
+                • <strong>📁 1.1 Carpeta <code>modelo</code>:</strong> Creas `LineaCarrito` (`Data class`) y `CarritoUIState` (`Data class`).<br>
+                • <strong>📁 1.2 Carpeta <code>datos</code>:</strong> Puedes poner las líneas iniciales por defecto en el `UIState` o en `Datos.kt`.<br>
+                • <strong>📁 1.3 Carpeta <code>ui</code> (`ViewModel`):</strong> En `cambiarCantidad()` recorres la lista con `.map { ... }` y en `eliminarLinea()` restas el objeto (`actual.lineas - linea`).<br>
+                • <strong>📱 1.4 Pantalla (`MainActivity.kt`):</strong> Para el cálculo del IVA y formateo en euros usa `NumberFormat.getCurrencyInstance().format(...)`, igual que hiciste en <strong><code>Ud2_Ejercicio1</code></strong> y <strong><code>Ud4_Ejemplo2</code></strong>.
+            </div>
+
+            <pre><code>// ================= 1. CARPETA "modelo": CarritoModelos.kt =================
+data class LineaCarrito(
+    val id: Int,
+    val nombre: String,
+    val precioUnitario: Double,
+    val cantidad: Int = 1
+)
+
+data class CarritoUIState(
+    val lineas: List&lt;LineaCarrito&gt; = listOf(
+        LineaCarrito(1, "Menú Burger", 8.50, 1),
+        LineaCarrito(2, "Pizza Familiar", 14.00, 1),
+        LineaCarrito(3, "Refresco Grande", 2.50, 2)
+    ),
+    val conIvaReducido: Boolean = false // false = 21% IVA, true = 10% IVA
+)
+
+// ================= 2. CARPETA "ui": CarritoViewModel.kt =================
+class CarritoViewModel : ViewModel() {
+    private val _uiState = MutableStateFlow(CarritoUIState())
+    val uiState: StateFlow&lt;CarritoUIState&gt; = _uiState.asStateFlow()
+
+    // Subir o bajar cantidad de un elemento concreto usando .map { }
+    fun cambiarCantidad(idProducto: Int, delta: Int) {
+        _uiState.update { actual ->
+            val nuevaLista = actual.lineas.map { item ->
+                // Si es el producto que he pulsado, le sumo delta (+1 o -1) sin bajar de 1
+                if (item.id == idProducto) item.copy(cantidad = (item.cantidad + delta).coerceAtLeast(1))
+                else item
+            }
+            actual.copy(lineas = nuevaLista)
+        }
+    }
+
+    // Borrar un elemento de la lista usando .filter { } (o el signo menos "-")
+    fun eliminarLinea(linea: LineaCarrito) {
+        _uiState.update { actual ->
+            actual.copy(lineas = actual.lineas - linea)
+        }
+    }
+
+    fun cambiarTipoIva(reducido: Boolean) = _uiState.update { it.copy(conIvaReducido = reducido) }
+}
+
+// ================= 3. PANTALLA: MainActivity.kt =================
+@Composable
+fun PantallaCarrito(modifier: Modifier = Modifier, vm: CarritoViewModel = viewModel()) {
+    val state by vm.uiState.collectAsState()
+
+    // Calculamos el subtotal sumando (precio * cantidad) de todas las líneas
+    val subtotal = state.lineas.sumOf { it.precioUnitario * it.cantidad }
+    val porcentajeIva = if (state.conIvaReducido) 10.0 else 21.0
+    val totalConIva = subtotal + (subtotal * (porcentajeIva / 100.0))
+    val totalFormateado = NumberFormat.getCurrencyInstance().format(totalConIva)
+
+    Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
+        Text("Tu Comanda", style = MaterialTheme.typography.headlineMedium)
+
+        LazyColumn(modifier = Modifier.weight(1f).padding(vertical = 8.dp)) {
+            items(state.lineas) { item ->
+                Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(item.nombre, fontWeight = FontWeight.Bold)
+                            Text("${item.precioUnitario} € / ud.")
+                        }
+                        // Botones - y + para cambiar la cantidad de esta fila
+                        Button(onClick = { vm.cambiarCantidad(item.id, -1) }) { Text("-") }
+                        Text("${item.cantidad}", modifier = Modifier.padding(horizontal = 10.dp), fontWeight = FontWeight.Bold)
+                        Button(onClick = { vm.cambiarCantidad(item.id, +1) }) { Text("+") }
+
+                        // Botón para borrar la fila entera
+                        IconButton(onClick = { vm.eliminarLinea(item) }) { Text("🗑️") }
+                    }
+                }
+            }
+        }
+
+        HorizontalDivider()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(checked = state.conIvaReducido, onCheckedChange = { vm.cambiarTipoIva(it) })
+            Text("Aplicar IVA reducido (10% en vez de 21%)")
+        }
+        Text("TOTAL: $totalFormateado", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
+    }
+}</code></pre>
+            <div class="alt-box">
+                <strong class="title">🔄 ¿Y SI EN EL EXAMEN TE PIDEN OTRA COSA? (ADAPTACIONES RÁPIDAS)</strong>
+                <ul>
+                    <li><strong>¿Y si al darle al botón `-` cuando la cantidad es 1 te piden que el producto se borre automáticamente del carrito?</strong><br>
+                    En `cambiarCantidad`, después del `.map { ... }`, encadena un <code>.filter { it.cantidad &gt; 0 }</code> (y quita el `.coerceAtLeast(1)`). Así al llegar a 0 desaparece solo.</li>
+                </ul>
+            </div>
+            <div class="visual-box">
+                <strong>📱 QUÉ HACE VISUALMENTE</strong>
+                Muestra cada producto con botones `-` y `+` para ajustar unidades, un botón de papelera para quitarlo de la lista y abajo del todo el precio final en euros que sube o baja al instante.
+            </div>
+        </div>
+
+        <!-- =================================================================================
+             TIPO 5: MODELO ESTRELLA — HÍBRIDO (DATOS ESCRITOS + ELEGIDOS) Y GUARDAR EN DIFERENTES LISTAS
+             ================================================================================= -->
+        <div class="step-card" id="tipo5">
+            <span class="step-badge">⭐ Modelo de Práctica 5 (Destacado) · Híbrido (Escritos + Elegidos) Guardando en DIFERENTES LISTAS</span>
+            <h2>5. Recoger datos escritos (`OutlinedTextField`) + datos elegidos (`RadioButton`/`Switch`) y clasificarlos en DIFERENTES LISTAS dentro del `UIState`</h2>
+            <p>Esta plantilla resuelve exactamente lo que os ha adelantado el profesor: <strong>manejar datos escritos + datos elegidos (o un híbrido de los dos) y guardarlos en diferentes listas</strong> (por ejemplo: <code>listaUrgentes</code> y <code>listaNormales</code>, o <code>listaHamburguesas</code> y <code>listaPizzas</code>), pudiendo ver cada lista por separado, las dos a la vez o la suma de todas (`lista1 + lista2`).</p>
+            <div class="note-box">
+                <strong>🧠 CÓMO PENSARLO POR CARPETAS (1.1 a 1.4) Y DE QUÉ EJERCICIO DE CLASE SALE:</strong><br>
+                • <strong>📁 1.1 Carpeta <code>modelo</code>:</strong> Fusión de <strong><code>Ud4_Ejercicio</code> (Restaurante DAM)</strong> + <strong><code>TareaDeCasa</code></strong>: tu clase `Pedido` tiene tanto campos escritos (`cliente`, `notas`, `cantidad`) como el objeto elegido (`producto: Producto`). En `RestauranteUIState` declaras <strong>varias listas separadas</strong> (`val listaUrgentes: List&lt;Pedido&gt; = emptyList()`, `val listaNormales: List&lt;Pedido&gt; = emptyList()`).<br>
+                • <strong>📁 1.3 Carpeta <code>ui</code> (`ViewModel`):</strong> En `guardarPedido()`, después de construir el objeto `nuevo`, usas un `if (nuevo.urgente)` para meterlo en `listaUrgentes + nuevo` o en `listaNormales + nuevo` (¡y también puedes incluir una función `cambiarDeLista(pedido)` por si piden mover un pedido de la lista de Urgentes a la de Normales al tocarlo!).<br>
+                • <strong>📱 1.4 Pantalla (`MainActivity.kt`):</strong> Para mostrar "Todos", simplemente sumas las listas con el operador `+`: <code>state.listaUrgentes + state.listaNormales</code>.
+            </div>
+
+            <pre><code>// ================= 1.1 CARPETA "modelo": HibridoMultiListaModelos.kt =================
+// Clase padre abierta para la parte de datos elegidos (Restaurante DAM)
+open class Producto(open val nombreTipo: String)
+
+data class Hamburguesa(val carne: String, val conQueso: Boolean) : Producto("Hamburguesa") {
+    override fun toString() = "Carne: $carne | ${if (conQueso) "Con queso" else "Sin queso"}"
+}
+
+data class Pizza(val tamano: String, val esRomana: Boolean) : Producto("Pizza") {
+    override fun toString() = "Tamaño: $tamano | ${if (esRomana) "Romana" else "Margarita"}"
+}
+
+// FICHA HÍBRIDA: Guarda tanto los DATOS ESCRITOS como el DATO ELEGIDO
+data class PedidoHibrido(
+    val id: Int,
+    val clienteEscrito: String, // Escrito en OutlinedTextField (como en TareaDeCasa)
+    val notaEscrita: String,    // Escrito en OutlinedTextField
+    val cantidadEscrita: Int,   // Escrito en OutlinedTextField numérico
+    val productoElegido: Producto, // Elegido con RadioButtons/Switch (como en Ud4_Ejercicio)
+    val urgente: Boolean
+)
+
+enum class QueListaVer { TODAS_JUNTAS, SOLO_LISTA_URGENTES, SOLO_LISTA_NORMALES, SOLO_HAMBURGUESAS, SOLO_PIZZAS }
+
+data class HibridoUIState(
+    // 1. Campos para los DATOS ESCRITOS:
+    val cliente: String = "",
+    val nota: String = "",
+    val cantidad: String = "1",
+    // 2. Campos para los DATOS ELEGIDOS:
+    val tipoProducto: String = "Hamburguesa",
+    val carne: String = "Ternera",
+    val conQueso: Boolean = false,
+    val tamano: String = "Mediana",
+    val esRomana: Boolean = false,
+    val esUrgente: Boolean = false,
+    // 3. DIFERENTES LISTAS DONDE GUARDAMOS LOS DATOS CLASIFICADOS:
+    val listaUrgentes: List&lt;PedidoHibrido&gt; = emptyList(),     // Lista A: Pedidos urgentes
+    val listaNormales: List&lt;PedidoHibrido&gt; = emptyList(),     // Lista B: Pedidos normales
+    val listaHamburguesas: List&lt;PedidoHibrido&gt; = emptyList(), // Lista C: Solo Hamburguesas
+    val listaPizzas: List&lt;PedidoHibrido&gt; = emptyList(),       // Lista D: Solo Pizzas
+    val vistaActual: QueListaVer = QueListaVer.TODAS_JUNTAS,
+    val errorCamposVacios: Boolean = false
+)
+
+// ================= 1.3 CARPETA "ui": HibridoViewModel.kt =================
+class HibridoViewModel : ViewModel() {
+    private val _uiState = MutableStateFlow(HibridoUIState())
+    val uiState: StateFlow&lt;HibridoUIState&gt; = _uiState.asStateFlow()
+
+    // Setters para datos escritos
+    fun onClienteChange(v: String) = _uiState.update { it.copy(cliente = v, errorCamposVacios = false) }
+    fun onNotaChange(v: String) = _uiState.update { it.copy(nota = v) }
+    fun onCantidadChange(v: String) = _uiState.update { it.copy(cantidad = v) }
+
+    // Setters para datos elegidos
+    fun onTipoChange(t: String) = _uiState.update { it.copy(tipoProducto = t) }
+    fun onCarneChange(c: String) = _uiState.update { it.copy(carne = c) }
+    fun onQuesoChange(q: Boolean) = _uiState.update { it.copy(conQueso = q) }
+    fun onTamanoChange(tam: String) = _uiState.update { it.copy(tamano = tam) }
+    fun onRomanaChange(r: Boolean) = _uiState.update { it.copy(esRomana = r) }
+    fun onUrgenteChange(u: Boolean) = _uiState.update { it.copy(esUrgente = u) }
+    fun cambiarListaVisible(v: QueListaVer) = _uiState.update { it.copy(vistaActual = v) }
+
+    // CREA EL OBJETO Y LO GUARDA EN LAS DIFERENTES LISTAS SEGÚN SUS CARACTERÍSTICAS
+    fun guardarEnListas() {
+        _uiState.update { actual ->
+            if (actual.cliente.isBlank()) {
+                return@update actual.copy(errorCamposVacios = true)
+            }
+            val prod: Producto = if (actual.tipoProducto == "Hamburguesa") {
+                Hamburguesa(actual.carne, actual.conQueso)
+            } else {
+                Pizza(actual.tamano, actual.esRomana)
+            }
+            val nuevoId = actual.listaUrgentes.size + actual.listaNormales.size + 1
+            val nuevo = PedidoHibrido(
+                id = nuevoId,
+                clienteEscrito = actual.cliente,
+                notaEscrita = actual.nota.ifBlank { "Sin notas" },
+                cantidadEscrita = actual.cantidad.toIntOrNull() ?: 1,
+                productoElegido = prod,
+                urgente = actual.esUrgente
+            )
+
+            // Clasificamos en las diferentes listas:
+            actual.copy(
+                listaUrgentes = if (nuevo.urgente) actual.listaUrgentes + nuevo else actual.listaUrgentes,
+                listaNormales = if (!nuevo.urgente) actual.listaNormales + nuevo else actual.listaNormales,
+                listaHamburguesas = if (actual.tipoProducto == "Hamburguesa") actual.listaHamburguesas + nuevo else actual.listaHamburguesas,
+                listaPizzas = if (actual.tipoProducto == "Pizza") actual.listaPizzas + nuevo else actual.listaPizzas,
+                // Limpiamos los datos escritos tras guardar:
+                cliente = "",
+                nota = "",
+                cantidad = "1",
+                esUrgente = false,
+                errorCamposVacios = false
+            )
+        }
+    }
+
+    // EXTRA MUY ÚTIL: Mover un elemento de una lista a otra (ej. de Urgentes a Normales o viceversa)
+    fun moverEntreListaUrgenteYNormal(item: PedidoHibrido) {
+        _uiState.update { actual ->
+            val modificado = item.copy(urgente = !item.urgente)
+            if (item.urgente) {
+                // Estaba en listaUrgentes -> lo quitamos de Urgentes ("-") y lo metemos en Normales ("+")
+                actual.copy(
+                    listaUrgentes = actual.listaUrgentes - item,
+                    listaNormales = actual.listaNormales + modificado
+                )
+            } else {
+                // Estaba en listaNormales -> lo quitamos de Normales ("-") y lo metemos en Urgentes ("+")
+                actual.copy(
+                    listaNormales = actual.listaNormales - item,
+                    listaUrgentes = actual.listaUrgentes + modificado
+                )
+            }
+        }
+    }
+}
+
+// ================= 1.4 PANTALLA: MainActivity.kt =================
+@Composable
+fun PantallaHibridaMultiLista(modifier: Modifier = Modifier, vm: HibridoViewModel = viewModel()) {
+    val state by vm.uiState.collectAsState()
+
+    // Elegimos qué lista enseñar abajo según el botón activo:
+    // ¡Fíjate qué fácil es mostrar "TODAS": unimos listaUrgentes + listaNormales!
+    val listaAMostrar = when (state.vistaActual) {
+        QueListaVer.TODAS_JUNTAS -> state.listaUrgentes + state.listaNormales
+        QueListaVer.SOLO_LISTA_URGENTES -> state.listaUrgentes
+        QueListaVer.SOLO_LISTA_NORMALES -> state.listaNormales
+        QueListaVer.SOLO_HAMBURGUESAS -> state.listaHamburguesas
+        QueListaVer.SOLO_PIZZAS -> state.listaPizzas
+    }
+
+    Column(modifier = modifier.fillMaxSize().padding(12.dp)) {
+        // 1. DATOS ESCRITOS (Cajas de texto OutlinedTextField)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = state.cliente,
+                onValueChange = { vm.onClienteChange(it) },
+                label = { Text("Cliente (Escrito)") },
+                isError = state.errorCamposVacios,
+                singleLine = true,
+                modifier = Modifier.weight(0.65f)
+            )
+            OutlinedTextField(
+                value = state.cantidad,
+                onValueChange = { vm.onCantidadChange(it) },
+                label = { Text("Cant.") },
+                singleLine = true,
+                modifier = Modifier.weight(0.35f)
+            )
+        }
+        OutlinedTextField(
+            value = state.nota,
+            onValueChange = { vm.onNotaChange(it) },
+            label = { Text("Observaciones escritas (opcional)") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+        )
+
+        // 2. DATOS ELEGIDOS (RadioButtons + when dinámico)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            listOf("Hamburguesa", "Pizza").forEach { tipo ->
+                RadioButton(selected = state.tipoProducto == tipo, onClick = { vm.onTipoChange(tipo) })
+                Text(tipo, modifier = Modifier.padding(end = 10.dp))
+            }
+        }
+
+        when (state.tipoProducto) {
+            "Hamburguesa" -> {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    listOf("Ternera", "Pollo").forEach { c ->
+                        RadioButton(selected = state.carne == c, onClick = { vm.onCarneChange(c) })
+                        Text(c)
+                    }
+                    Checkbox(checked = state.conQueso, onCheckedChange = { vm.onQuesoChange(it) })
+                    Text("Queso")
+                }
+            }
+            "Pizza" -> {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    listOf("Pequeña", "Mediana", "Grande").forEach { t ->
+                        RadioButton(selected = state.tamano == t, onClick = { vm.onTamanoChange(t) })
+                        Text(t)
+                    }
+                    Switch(checked = state.esRomana, onCheckedChange = { vm.onRomanaChange(it) })
+                    Text(if (state.esRomana) "Romana" else "Margarita")
+                }
+            }
+        }
+
+        // 3. SWITCH URGENTE + BOTÓN GUARDAR EN SU LISTA CORRESPONDIENTE
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Text("¿Guardar en Lista Urgentes?")
+            Switch(checked = state.esUrgente, onCheckedChange = { vm.onUrgenteChange(it) })
+            Spacer(Modifier.weight(1f))
+            Button(onClick = { vm.guardarEnListas() }) { Text("Guardar Datos") }
+        }
+
+        HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp))
+
+        // 4. BOTONES PARA VER CADA UNA DE LAS DIFERENTES LISTAS (Con el tamaño .size de cada lista)
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Button(onClick = { vm.cambiarListaVisible(QueListaVer.TODAS_JUNTAS) }, modifier = Modifier.weight(1f)) {
+                Text("Todas (${state.listaUrgentes.size + state.listaNormales.size})")
+            }
+            Button(onClick = { vm.cambiarListaVisible(QueListaVer.SOLO_LISTA_URGENTES) }, modifier = Modifier.weight(1f)) {
+                Text("Urg (${state.listaUrgentes.size})")
+            }
+            Button(onClick = { vm.cambiarListaVisible(QueListaVer.SOLO_LISTA_NORMALES) }, modifier = Modifier.weight(1f)) {
+                Text("Norm (${state.listaNormales.size})")
+            }
+        }
+
+        // 5. LAZYCOLUMN QUE PINTA LA LISTA SELECCIONADA
+        LazyColumn(modifier = Modifier.weight(1f).padding(top = 6.dp)) {
+            items(listaAMostrar) { item ->
+                Card(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (item.urgente) Color(0xFFFFCDD2) else Color(0xFFC8E6C9)
+                    )
+                ) {
+                    Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Cliente: ${item.clienteEscrito} — ${item.productoElegido.nombreTipo} x${item.cantidadEscrita}", fontWeight = FontWeight.Bold)
+                            Text("Elegido: ${item.productoElegido} | Nota: ${item.notaEscrita}")
+                        }
+                        // Botón opcional para pasar el elemento de una lista a la otra en vivo
+                        TextButton(onClick = { vm.moverEntreListaUrgenteYNormal(item) }) {
+                            Text(if (item.urgente) "Pasar a Normal" else "Pasar a Urgente")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}</code></pre>
+            <div class="alt-box">
+                <strong class="title">🔄 ¿Y SI EN EL EXAMEN TE PIDEN MOSTRAR LAS 2 LISTAS SEPARADAS EN LA MISMA PANTALLA A LA VEZ (SIN BOTONES DE FILTRO)?</strong>
+                <ul>
+                    <li><strong>Opción A (Una lista al lado de la otra en 2 columnas):</strong> Pon un <code>Row(modifier = Modifier.weight(1f))</code> y dentro dos `LazyColumn`, cada uno con <code>modifier = Modifier.weight(1f)</code>: el primero recorre <code>items(state.listaUrgentes)</code> y el segundo recorre <code>items(state.listaNormales)</code>.</li>
+                    <li><strong>Opción B (Una lista arriba y otra lista abajo):</strong> En tu `Column` principal pon un <code>Text("Lista de Urgentes")</code> + <code>LazyColumn(modifier = Modifier.weight(1f)) { items(state.listaUrgentes) { ... } }</code>, y debajo un <code>Text("Lista de Normales")</code> + <code>LazyColumn(modifier = Modifier.weight(1f)) { items(state.listaNormales) { ... } }</code>.</li>
+                </ul>
+            </div>
+            <div class="visual-box">
+                <strong>📱 QUÉ HACE VISUALMENTE</strong>
+                Recoge arriba datos escritos (`Cliente`, `Cantidad`, `Observaciones`) y datos elegidos (`Hamburguesa`/`Pizza` con sus controles cambiantes y `Switch` de urgente). Al pulsar Guardar, mete el objeto en `listaUrgentes` o `listaNormales` (y en `listaHamburguesas` o `listaPizzas`), muestra cuántos elementos tiene cada lista en los botones y permite mover un elemento de una lista a otra con un toque.
+            </div>
+        </div>
+
+        <!-- =================================================================================
+             TIPO 6: BUSCADOR DE TEXTO + FILTRO POR CATEGORÍA (DROPDOWNMENU) + ORDENAR
+             ================================================================================= -->
+        <div class="step-card" id="tipo6">
+            <span class="step-badge">Modelo de Práctica 6 · Buscador por Texto + `DropdownMenu` de Categoría + Ordenación</span>
+            <h2>6. Filtrar una lista a la vez por texto escrito, por desplegable (`DropdownMenu`) y ordenar por precio</h2>
+            <p>Úsalo cuando te pidan buscar elementos por nombre, filtrar por una categoría elegida en un menú desplegable y ordenar de más barato a más caro.</p>
+            <div class="note-box">
+                <strong>🧠 CÓMO PENSARLO POR CARPETAS (1.1 a 1.4) Y DE QUÉ EJERCICIO DE CLASE SALE:</strong><br>
+                • <strong>📁 1.1 Carpeta <code>modelo</code>:</strong> `Articulo` (`Data class`) y `BuscadorUIState` (`Data class`).<br>
+                • <strong>📁 1.2 Carpeta <code>datos</code>:</strong> Lista inicial de artículos.<br>
+                • <strong>📁 1.3 Carpeta <code>ui</code> (`ViewModel`):</strong> Funciones para actualizar `textoBusqueda`, `categoriaElegida` y `ordenAscendente`.<br>
+                • <strong>📱 1.4 Pantalla (`MainActivity.kt`):</strong> Combina el `OutlinedTextField` de <strong><code>Ud4_EjercicioTarea</code></strong> con un `Box` + `DropdownMenu` y encadena `.filter { ... }.sortedBy { ... }` antes del `LazyColumn`.
+            </div>
+
+            <pre><code>// ================= 1. CARPETA "modelo" y "ui" =================
+data class Articulo(val nombre: String, val categoria: String, val precio: Double)
+
+data class BuscadorUIState(
+    val textoBusqueda: String = "",
+    val categoriaElegida: String = "Todas",
+    val ordenAscendente: Boolean = true,
+    val articulos: List&lt;Articulo&gt; = listOf(
+        Articulo("Hamburguesa Doble", "Comida", 9.50),
+        Articulo("Pizza Cuatro Quesos", "Comida", 11.00),
+        Articulo("Coca-Cola Zero", "Bebida", 2.20),
+        Articulo("Tarta de Queso", "Postre", 4.50)
+    )
+)
+
+class BuscadorViewModel : ViewModel() {
+    private val _uiState = MutableStateFlow(BuscadorUIState())
+    val uiState: StateFlow&lt;BuscadorUIState&gt; = _uiState.asStateFlow()
+
+    fun buscar(texto: String) = _uiState.update { it.copy(textoBusqueda = texto) }
+    fun elegirCategoria(cat: String) = _uiState.update { it.copy(categoriaElegida = cat) }
+    fun alternarOrden() = _uiState.update { it.copy(ordenAscendente = !it.ordenAscendente) }
+}
+
+// ================= 2. PANTALLA: MainActivity.kt =================
+@Composable
+fun PantallaBuscador(modifier: Modifier = Modifier, vm: BuscadorViewModel = viewModel()) {
+    val state by vm.uiState.collectAsState()
+    // Variable local para saber si el DropdownMenu está desplegado o cerrado
+    var menuAbierto by remember { mutableStateOf(false) }
+    val categorias = listOf("Todas", "Comida", "Bebida", "Postre")
+
+    // Filtramos por texto Y por categoría, y después ordenamos por precio
+    val resultado = state.articulos
+        .filter { it.nombre.contains(state.textoBusqueda, ignoreCase = true) }
+        .filter { state.categoriaElegida == "Todas" || it.categoria == state.categoriaElegida }
+        .let { lista ->
+            if (state.ordenAscendente) lista.sortedBy { it.precio }
+            else lista.sortedByDescending { it.precio }
+        }
+
+    Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
+        // 1. Barra de búsqueda por texto
+        OutlinedTextField(
+            value = state.textoBusqueda,
+            onValueChange = { vm.buscar(it) },
+            label = { Text("Buscar por nombre...") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        // 2. Fila con el DropdownMenu de categoría y el botón de ordenar por precio
+        Row(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // El DropdownMenu SIEMPRE se mete dentro de un Box junto al botón que lo abre
+            Box(modifier = Modifier.weight(1f)) {
+                Button(onClick = { menuAbierto = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Categoría: ${state.categoriaElegida} ▾")
+                }
+                DropdownMenu(expanded = menuAbierto, onDismissRequest = { menuAbierto = false }) {
+                    categorias.forEach { cat ->
+                        DropdownMenuItem(
+                            text = { Text(cat) },
+                            onClick = {
+                                vm.elegirCategoria(cat)
+                                menuAbierto = false // Cerramos el menú al elegir
+                            }
+                        )
+                    }
+                }
+            }
+
+            Button(onClick = { vm.alternarOrden() }, modifier = Modifier.weight(1f)) {
+                Text(if (state.ordenAscendente) "Precio: Menor a Mayor ⬆️" else "Precio: Mayor a Menor ⬇️")
+            }
+        }
+
+        // 3. Si no hay coincidencias mostramos aviso; si hay, mostramos la lista
+        if (resultado.isEmpty()) {
+            Text("No hay ningún artículo que coincida con tu búsqueda.", modifier = Modifier.padding(20.dp))
+        } else {
+            LazyColumn(modifier = Modifier.weight(1f)) {
+                items(resultado) { art ->
+                    Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        Row(modifier = Modifier.padding(12.dp)) {
+                            Text("${art.nombre} (${art.categoria})", modifier = Modifier.weight(1f))
+                            Text("${art.precio} €", fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <strong>📱 QUÉ HACE VISUALMENTE</strong>
+                Muestra una caja de búsqueda arriba, debajo un botón que abre una lista flotante (`DropdownMenu`) con las categorías y al lado un botón que invierte el orden de precios al instante.
+            </div>
+        </div>
+
+        <!-- =================================================================================
+             TIPO 7: MAESTRO-DETALLE (PULSAR EN LA LISTA PARA VER O EDITAR ARRIBA)
+             ================================================================================= -->
+        <div class="step-card" id="tipo7">
+            <span class="step-badge">Modelo de Práctica 7 · Maestro-Detalle (Seleccionar un Item de la Lista para Verlo o Editarlo)</span>
+            <h2>7. Tocar una tarjeta de la lista para mostrar su ficha completa arriba o modificarla</h2>
+            <p>Úsalo cuando el enunciado pida que al hacer clic sobre un elemento del `LazyColumn` (o `LazyRow`), se muestre seleccionado con un borde especial y sus datos aparezcan en un recuadro superior.</p>
+            <div class="note-box">
+                <strong>🧠 CÓMO PENSARLO POR CARPETAS (1.1 a 1.4) Y DE QUÉ EJERCICIO DE CLASE SALE:</strong><br>
+                • <strong>📁 1.1 Carpeta <code>modelo</code>:</strong> `Empleado` (`Data class`) y `MaestroDetalleUIState` (`Data class`) con `val seleccionado: Empleado? = null`.<br>
+                • <strong>📁 1.3 Carpeta <code>ui</code> (`ViewModel`):</strong> Función `seleccionar(emp)` que guarda el ítem tocado en el `UIState`.<br>
+                • <strong>📱 1.4 Pantalla (`MainActivity.kt`):</strong> Usa `Modifier.clickable { vm.seleccionar(item) }` (igual que en <strong><code>Ud3_Ejemplo2</code></strong> al tocar una bandera) y `.border(...)` (como en <strong><code>Ud4_EjercicioTarea</code></strong>).
+            </div>
+
+            <pre><code>// ================= 1. CARPETA "modelo" y "ui" =================
+data class Empleado(val id: Int, val nombre: String, val puesto: String, val salario: Int)
+
+data class MaestroDetalleUIState(
+    val empleados: List&lt;Empleado&gt; = listOf(
+        Empleado(1, "Ana López", "Cocinera Jefe", 2200),
+        Empleado(2, "Carlos Ruiz", "Camarero", 1500),
+        Empleado(3, "Lucía Gómez", "Repartidora Urgente", 1600)
+    ),
+    val seleccionado: Empleado? = null // Puede ser null si aún no has tocado ninguno
+)
+
+class MaestroDetalleViewModel : ViewModel() {
+    private val _uiState = MutableStateFlow(MaestroDetalleUIState())
+    val uiState: StateFlow&lt;MaestroDetalleUIState&gt; = _uiState.asStateFlow()
+
+    fun seleccionar(emp: Empleado) = _uiState.update { it.copy(seleccionado = emp) }
+
+    // Por si piden subirle el sueldo o modificar el empleado seleccionado y guardarlo en la lista
+    fun subirSueldoSeleccionado() {
+        _uiState.update { actual ->
+            val sel = actual.seleccionado ?: return@update actual
+            val actualizado = sel.copy(salario = sel.salario + 100)
+            actual.copy(
+                seleccionado = actualizado,
+                empleados = actual.empleados.map { if (it.id == actualizado.id) actualizado else it }
+            )
+        }
+    }
+}
+
+// ================= 2. PANTALLA: MainActivity.kt =================
+@Composable
+fun PantallaMaestroDetalle(modifier: Modifier = Modifier, vm: MaestroDetalleViewModel = viewModel()) {
+    val state by vm.uiState.collectAsState()
+
+    Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
+        // 1. Panel superior de Detalle (muestra el empleado pulsado)
+        Card(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                val emp = state.seleccionado
+                if (emp == null) {
+                    Text("👆 Pulsa sobre cualquier empleado de la lista inferior para ver su ficha.")
+                } else {
+                    Text("FICHA SELECCIONADA: ${emp.nombre}", style = MaterialTheme.typography.titleLarge)
+                    Text("Puesto: ${emp.puesto} | Salario: ${emp.salario} €")
+                    Button(onClick = { vm.subirSueldoSeleccionado() }, modifier = Modifier.padding(top = 8.dp)) {
+                        Text("Subir +100 € a este empleado")
+                    }
+                }
+            }
+        }
+
+        // 2. Lista inferior clicable
+        LazyColumn(modifier = Modifier.weight(1f)) {
+            items(state.empleados) { item ->
+                val esElElegido = (state.seleccionado?.id == item.id)
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp)
+                        .clickable { vm.seleccionar(item) } // Al tocar la tarjeta la seleccionamos
+                        .border(if (esElElegido) 3.dp else 0.dp, Color.Blue),
+                ) {
+                    Row(modifier = Modifier.padding(14.dp)) {
+                        Text(item.nombre, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Text("${item.salario} €")
+                    }
+                }
+            }
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <strong>📱 QUÉ HACE VISUALMENTE</strong>
+                Al tocar cualquier fila de la lista inferior, esa tarjeta se rodea con un borde azul y sus datos completos aparecen en el panel grande de arriba con un botón para subirle el sueldo en vivo.
+            </div>
+        </div>
+
+        <!-- =================================================================================
+             TIPO 8: PRESUPUESTADOR / CALCULADORA CON EXTRAS (SET) E HISTORIAL
+             ================================================================================= -->
+        <div class="step-card" id="tipo8">
+            <span class="step-badge">Modelo de Práctica 8 · Calculadora / Presupuestador con Multi-Checkbox (`Set`) e Historial</span>
+            <h2>8. Calcular precio en vivo con `onFocusChanged`, múltiples extras con `Set&lt;String&gt;` y guardar en lista</h2>
+            <p>Combina la calculadora de IVA (`Ud2_Ejercicio1` y `Ud4_Ejemplo2`), colecciones `Set` para marcar varios extras con `Checkbox` sin duplicados, y un botón para guardar cada presupuesto calculado en una lista inferior.</p>
+            <div class="note-box">
+                <strong>🧠 CÓMO PENSARLO POR CARPETAS (1.1 a 1.4) Y DE QUÉ EJERCICIO DE CLASE SALE:</strong><br>
+                • <strong>📁 1.1 Carpeta <code>modelo</code>:</strong> `PresupuestoUIState` (`Data class`) combinando el precio de <strong><code>Ud4_Ejemplo2</code></strong> con un `Set&lt;String&gt;` (de <strong><code>Ud4_Ejemplo3</code></strong>) y una `List&lt;String&gt;` de historial.<br>
+                • <strong>📁 1.3 Carpeta <code>ui</code> (`ViewModel`):</strong> Añade o quita extras del `Set` con `+ extra` / `- extra` y calcula el total con `.toDoubleOrNull() ?: 0.0` (de <strong><code>Ud2_Ejercicio1</code></strong>).<br>
+                • <strong>📱 1.4 Pantalla (`MainActivity.kt`):</strong> Usa el truco `Modifier.onFocusChanged` de <strong><code>Ud4_Ejemplo2</code></strong> para borrar el `"0"` inicial al tocar la caja.
+            </div>
+
+            <pre><code>// ================= 1. CARPETA "modelo" y "ui" =================
+data class PresupuestoUIState(
+    val precioBase: String = "0",
+    val extrasMarcados: Set&lt;String&gt; = emptySet(), // Set de extras marcados (cada extra suma 2€)
+    val envioUrgente: Boolean = false,            // Si es urgente suma 5€
+    val historial: List&lt;String&gt; = emptyList()     // Lista de presupuestos guardados
+)
+
+class PresupuestoViewModel : ViewModel() {
+    private val _uiState = MutableStateFlow(PresupuestoUIState())
+    val uiState: StateFlow&lt;PresupuestoUIState&gt; = _uiState.asStateFlow()
+
+    fun cambiarPrecioBase(v: String) = _uiState.update { it.copy(precioBase = v) }
+    fun cambiarUrgente(u: Boolean) = _uiState.update { it.copy(envioUrgente = u) }
+
+    // Si el extra ya estaba en el Set lo quitamos (- extra); si no estaba, lo añadimos (+ extra)
+    fun alternarExtra(extra: String) {
+        _uiState.update { actual ->
+            val nuevoSet = if (actual.extrasMarcados.contains(extra)) actual.extrasMarcados - extra
+                           else actual.extrasMarcados + extra
+            actual.copy(extrasMarcados = nuevoSet)
+        }
+    }
+
+    fun calcularTotal(): Double {
+        val base = _uiState.value.precioBase.toDoubleOrNull() ?: 0.0
+        val costeExtras = _uiState.value.extrasMarcados.size * 2.0
+        val costeUrgente = if (_uiState.value.envioUrgente) 5.0 else 0.0
+        return base + costeExtras + costeUrgente
+    }
+
+    fun guardarEnHistorial() {
+        val total = NumberFormat.getCurrencyInstance().format(calcularTotal())
+        val resumen = "Base: ${_uiState.value.precioBase}€ | Extras: ${_uiState.value.extrasMarcados} -> TOTAL: $total"
+        _uiState.update { it.copy(historial = it.historial + resumen) }
+    }
+}
+
+// ================= 2. PANTALLA: MainActivity.kt =================
+@Composable
+fun PantallaPresupuesto(modifier: Modifier = Modifier, vm: PresupuestoViewModel = viewModel()) {
+    val state by vm.uiState.collectAsState()
+    val extrasDisponibles = listOf("Bacon (+2€)", "Queso Extra (+2€)", "Huevo (+2€)")
+    val totalEuros = NumberFormat.getCurrencyInstance().format(vm.calcularTotal())
+
+    Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
+        OutlinedTextField(
+            value = state.precioBase,
+            onValueChange = { vm.cambiarPrecioBase(it) },
+            label = { Text("Precio Base (€)") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            // Truco de Ud4_Ejemplo2: vacía el "0" automáticamente al tocar la caja
+            modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused && state.precioBase == "0") vm.cambiarPrecioBase("") }
+        )
+
+        // Multi-Checkbox conectado al Set
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            extrasDisponibles.forEach { extra ->
+                Checkbox(
+                    checked = state.extrasMarcados.contains(extra),
+                    onCheckedChange = { vm.alternarExtra(extra) }
+                )
+                Text(extra, modifier = Modifier.padding(end = 6.dp))
+            }
+        }
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Switch(checked = state.envioUrgente, onCheckedChange = { vm.cambiarUrgente(it) })
+            Text("Envío Urgente (+5€)", modifier = Modifier.padding(start = 8.dp))
+        }
+
+        Text("Total en vivo: $totalEuros", style = MaterialTheme.typography.headlineMedium)
+
+        Button(onClick = { vm.guardarEnHistorial() }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+            Text("Guardar Presupuesto en la Lista")
+        }
+
+        LazyColumn(modifier = Modifier.weight(1f)) {
+            items(state.historial) { linea ->
+                Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    Text(linea, modifier = Modifier.padding(12.dp))
+                }
+            }
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <strong>📱 QUÉ HACE VISUALMENTE</strong>
+                Al tocar la caja del precio se borra el "0" solo, al marcar varios `Checkbox` de extras o el `Switch` de envío urgente el total en euros sube en tiempo real, y al pulsar Guardar se añade el registro a la lista inferior.
+            </div>
+        </div>
+
+        <!-- =================================================================================
+             TIPO 9: RESERVAS CON CUPO MÁXIMO, CHECK EN CADA TARJETA Y CONTADORES DE RESUMEN
+             ================================================================================= -->
+        <div class="step-card" id="tipo9">
+            <span class="step-badge">Modelo de Práctica 9 · Marcar/Desmarcar Elementos dentro de la Lista y Control de Cupo</span>
+            <h2>9. Cambiar el estado de un ítem desde dentro de su tarjeta (`Switch`/`Checkbox`) y contadores</h2>
+            <p>Úsalo cuando te pidan que cada tarjeta de la lista tenga dentro un `Checkbox` o botón para marcar ese pedido/tarea como *"Entregado / Completado / Urgente"* en vivo y arriba se muestre cuántos hay de cada tipo.</p>
+            <div class="note-box">
+                <strong>🧠 CÓMO PENSARLO POR CARPETAS (1.1 a 1.4) Y DE QUÉ EJERCICIO DE CLASE SALE:</strong><br>
+                • <strong>📁 1.1 Carpeta <code>modelo</code>:</strong> `Reserva` (`Data class`) y `ReservaUIState` (`Data class`) con `errorCupo: Boolean = false` (igual que `palabraErronea` en <strong><code>Ud4_Ejemplo3</code></strong>).<br>
+                • <strong>📁 1.3 Carpeta <code>ui</code> (`ViewModel`):</strong> En `alternarAtendida()` usas `.map { if (r.id == idReserva) r.copy(atendida = !r.atendida) else r }`.<br>
+                • <strong>📱 1.4 Pantalla (`MainActivity.kt`):</strong> Usa `isError = state.errorCupo` (de <strong><code>Ud4_Ejemplo3</code></strong>) y cambia el color del `Card` según `res.atendida` (de <strong><code>TareaDeCasa</code></strong>).
+            </div>
+
+            <pre><code>// ================= 1. CARPETA "modelo" y "ui" =================
+data class Reserva(val id: Int, val cliente: String, val comensales: Int, val atendida: Boolean = false)
+
+data class ReservaUIState(
+    val nombreCliente: String = "",
+    val numComensales: String = "2",
+    val reservas: List&lt;Reserva&gt; = emptyList(),
+    val errorCupo: Boolean = false
+)
+
+class ReservaViewModel : ViewModel() {
+    private val _uiState = MutableStateFlow(ReservaUIState())
+    val uiState: StateFlow&lt;ReservaUIState&gt; = _uiState.asStateFlow()
+
+    fun setCliente(n: String) = _uiState.update { it.copy(nombreCliente = n, errorCupo = false) }
+    fun setComensales(c: String) = _uiState.update { it.copy(numComensales = c, errorCupo = false) }
+
+    fun crearReserva() {
+        _uiState.update { actual ->
+            val personas = actual.numComensales.toIntOrNull() ?: 1
+            val ocupadas = actual.reservas.sumOf { it.comensales }
+            // Si supera el aforo máximo de 20 personas, activamos errorCupo y no insertamos
+            if (ocupadas + personas > 20 || actual.nombreCliente.isBlank()) {
+                return@update actual.copy(errorCupo = true)
+            }
+            val nueva = Reserva(id = actual.reservas.size + 1, cliente = actual.nombreCliente, comensales = personas)
+            actual.copy(reservas = actual.reservas + nueva, nombreCliente = "", errorCupo = false)
+        }
+    }
+
+    // Marcar o desmarcar una reserva directamente desde la tarjeta de la lista
+    fun alternarAtendida(idReserva: Int) {
+        _uiState.update { actual ->
+            actual.copy(
+                reservas = actual.reservas.map { r ->
+                    if (r.id == idReserva) r.copy(atendida = !r.atendida) else r
+                }
+            )
+        }
+    }
+}
+
+// ================= 2. PANTALLA: MainActivity.kt =================
+@Composable
+fun PantallaReservas(modifier: Modifier = Modifier, vm: ReservaViewModel = viewModel()) {
+    val state by vm.uiState.collectAsState()
+    val pendientes = state.reservas.count { !it.atendida }
+    val atendidas = state.reservas.count { it.atendida }
+    val totalPersonas = state.reservas.sumOf { it.comensales }
+
+    Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
+        // Marcador resumen arriba
+        Text("Aforo: $totalPersonas/20 | Pendientes: $pendientes | Atendidas: $atendidas", fontWeight = FontWeight.Bold)
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                value = state.nombreCliente,
+                onValueChange = { vm.setCliente(it) },
+                label = { Text("Cliente") },
+                isError = state.errorCupo,
+                modifier = Modifier.weight(0.6f)
+            )
+            OutlinedTextField(
+                value = state.numComensales,
+                onValueChange = { vm.setComensales(it) },
+                label = { Text("Personas") },
+                isError = state.errorCupo,
+                modifier = Modifier.weight(0.4f)
+            )
+        }
+        if (state.errorCupo) Text("⚠️ Supera el aforo máximo de 20 o falta el nombre", color = Color.Red)
+
+        Button(onClick = { vm.crearReserva() }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+            Text("Añadir Reserva")
+        }
+
+        LazyColumn(modifier = Modifier.weight(1f)) {
+            items(state.reservas) { res ->
+                Card(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    colors = CardDefaults.cardColors(containerColor = if (res.atendida) Color(0xFFE0E0E0) else Color(0xFFFFF9C4))
+                ) {
+                    Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Mesa #${res.id}: ${res.cliente}", fontWeight = FontWeight.Bold)
+                            Text("Comensales: ${res.comensales}")
+                        }
+                        // Checkbox dentro de cada tarjeta para marcarla como atendida
+                        Checkbox(checked = res.atendida, onCheckedChange = { vm.alternarAtendida(res.id) })
+                        Text(if (res.atendida) "Atendida" else "Pendiente")
+                    }
+                }
+            }
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <strong>📱 QUÉ HACE VISUALMENTE</strong>
+                Muestra un marcador superior con el aforo ocupado y cuántas mesas están pendientes o atendidas, bloquea con aviso rojo si pasas de 20 personas y permite marcar el `Checkbox` de cada tarjeta para pasarla de amarillo (pendiente) a gris (atendida).
+            </div>
+        </div>
+
+        <!-- =================================================================================
+             TIPO 10: PANTALLA SOLO-LISTA CON GENERADOR ALEATORIO Y 2 COLUMNAS PARALELAS
+             ================================================================================= -->
+        <div class="step-card" id="tipo10">
+            <span class="step-badge">Modelo de Práctica 10 · Pantalla Solo-Lista (Sin Formulario) + 1 Lista Filtrada o 2 Columnas Paralelas</span>
+            <h2>10. Cuando `RestauranteUI` NO tiene formulario: solo botones de filtro y generador de pedidos</h2>
+            <p>Úsalo si el enunciado pide expresamente que la pantalla **solo contenga la lista de pedidos y los botones para filtrarla** (o te pide dividir la pantalla en 2 columnas paralelas: Urgentes a la izquierda y Normales a la derecha).</p>
+            <div class="note-box">
+                <strong>🧠 CÓMO PENSARLO POR CARPETAS (1.1 a 1.4) Y DE QUÉ EJERCICIO DE CLASE SALE:</strong><br>
+                • <strong>📁 1.1 Carpeta <code>modelo</code>:</strong> Reutilizas `Producto`, `Hamburguesa`, `Pizza` y `Pedido` de <strong><code>Ud4_Ejercicio</code> (Restaurante DAM)</strong>.<br>
+                • <strong>📁 1.3 Carpeta <code>ui</code> (`ViewModel`):</strong> En lugar de leer cajas de texto, usa `.random()` (como en <strong><code>Ud4_Ejemplo3</code></strong>) para generar pedidos de prueba.<br>
+                • <strong>📱 1.4 Pantalla (`MainActivity.kt`):</strong> Solo tiene el Piso 2 (botones de filtro) y el Piso 3 (`LazyColumn` o `Row` con dos `LazyColumn` en paralelo usando `Modifier.weight(1f)`).
+            </div>
+
+            <pre><code>// ================= 1. CARPETA "ui": SoloListaViewModel.kt =================
+class SoloListaViewModel : ViewModel() {
+    private val _uiState = MutableStateFlow(RestauranteUIState())
+    val uiState: StateFlow&lt;RestauranteUIState&gt; = _uiState.asStateFlow()
+
+    fun cambiarFiltro(f: Filtro) = _uiState.update { it.copy(filtroActual = f) }
+
+    // Botón para meter un pedido aleatorio de prueba sin necesitar formulario
+    fun generarPedidoAleatorio() {
+        val esUrg = listOf(true, false).random()
+        val prod: Producto = if (listOf(true, false).random()) {
+            Hamburguesa(listOf("Ternera", "Pollo").random(), listOf(true, false).random())
+        } else {
+            Pizza(listOf("Pequeña", "Mediana", "Grande").random(), listOf(true, false).random())
+        }
+        val nuevo = Pedido(producto = prod, cantidad = (1..4).random(), urgente = esUrg)
+        _uiState.update { it.copy(listaPedidos = it.listaPedidos + nuevo) }
+    }
+}
+
+// ================= 2. PANTALLA: MainActivity.kt =================
+@Composable
+fun PantallaSoloLista(modifier: Modifier = Modifier, vm: SoloListaViewModel = viewModel()) {
+    val state by vm.uiState.collectAsState()
+
+    val pedidosFiltrados = when (state.filtroActual) {
+        Filtro.TODOS -> state.listaPedidos
+        Filtro.URGENTES -> state.listaPedidos.filter { it.urgente }
+        Filtro.NORMALES -> state.listaPedidos.filter { !it.urgente }
+    }
+
+    Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
+        // Botón para generar datos rápidos y probar la lista
+        Button(onClick = { vm.generarPedidoAleatorio() }, modifier = Modifier.fillMaxWidth()) {
+            Text("🎲 Generar Pedido Aleatorio")
+        }
+
+        // Botones de filtro: Urgentes, Normales y Todos
+        Row(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { vm.cambiarFiltro(Filtro.TODOS) }, modifier = Modifier.weight(1f)) { Text("Todos") }
+            Button(onClick = { vm.cambiarFiltro(Filtro.URGENTES) }, modifier = Modifier.weight(1f)) { Text("Urgentes") }
+            Button(onClick = { vm.cambiarFiltro(Filtro.NORMALES) }, modifier = Modifier.weight(1f)) { Text("Normales") }
+        }
+
+        // Única lista en pantalla
+        LazyColumn(modifier = Modifier.weight(1f)) {
+            items(pedidosFiltrados) { ped ->
+                Card(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    colors = CardDefaults.cardColors(containerColor = if (ped.urgente) Color(0xFFFFCDD2) else Color(0xFFC8E6C9))
+                ) {
+                    Text(
+                        text = "${if (ped.urgente) "🔥 [URGENTE]" else "✅ [NORMAL]"} ${ped.producto.nombre} x${ped.cantidad} -> ${ped.producto}",
+                        modifier = Modifier.padding(12.dp)
+                    )
+                }
+            }
+        }
+    }
+}</code></pre>
+            <div class="alt-box">
+                <strong class="title">🔄 ¿Y SI EN LUGAR DE 1 LISTA CON BOTONES TE PIDEN 2 LISTAS PARALELAS EN LA MISMA PANTALLA (IZQUIERDA URGENTES / DERECHA NORMALES)?</strong>
+                <pre><code>// Pon una Row con dos LazyColumn dentro, cada uno con Modifier.weight(1f):
+Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Columna Izquierda (50% del ancho): Solo Urgentes
+    LazyColumn(modifier = Modifier.weight(1f)) {
+        item { Text("🔥 URGENTES", fontWeight = FontWeight.Bold) }
+        items(state.listaPedidos.filter { it.urgente }) { ped -> /* Pintar Card */ }
+    }
+    // Columna Derecha (50% del ancho): Solo Normales
+    LazyColumn(modifier = Modifier.weight(1f)) {
+        item { Text("✅ NORMALES", fontWeight = FontWeight.Bold) }
+        items(state.listaPedidos.filter { !it.urgente }) { ped -> /* Pintar Card */ }
+    }
+}</code></pre>
+            </div>
+            <div class="visual-box">
+                <strong>📱 QUÉ HACE VISUALMENTE</strong>
+                Una pantalla limpia sin formulario donde pulsas un botón para generar pedidos al azar y los ves filtrados con 3 botones (o divididos en dos columnas paralelas de Urgentes a la izquierda y Normales a la derecha).
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <a href="pagina8_ejercicios_clase.html" class="nav-pill">⬅️ Anterior: 8. Ejercicios de Clase</a>
+            <a href="index.html" class="nav-pill">🏠 Volver al Índice Principal</a>
+            <a href="pagina10_constructor_ui.html" class="nav-pill">10. Constructor Visual ➡️</a>
+            <a href="pagina13_razonamiento_conceptos_clave.html" class="nav-pill">13. Conceptos 7 Puntos ➡️</a>
+            <a href="pagina14_practicas_guiadas.html" class="nav-pill">14. Prácticas Guiadas ➡️</a>
+        </div>
+
+        <div class="motivation-banner">
+            <h2>¡A SEGUIR TRABAJANDO Y DÁNDOLE DURO A LOS EJERCICIOS!</h2>
+        </div>
+    </div>
+
+</body>
+</html>

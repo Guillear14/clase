@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6. Colecciones Tipo Set y MutableSet (Datos Aleatorios Sin Duplicados)</title>
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-code: #090d16;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --visual-bg: #064e3b;
+            --visual-border: #10b981;
+            --visual-text: #d1fae5;
+            --badge-basic: #22c55e;
+            --badge-mid: #eab308;
+            --badge-pro: #ef4444;
+            --badge-exam: #a855f7;
+            --border-subtle: #334155;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+        .topbar {
+            background-color: #090d16;
+            border-bottom: 2px solid var(--border-subtle);
+            padding: 14px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .home-btn {
+            background-color: var(--accent);
+            color: #090d16;
+            font-weight: 900;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+        .page-links { display: flex; flex-wrap: wrap; gap: 6px; }
+        .page-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-card);
+        }
+        .page-links a.active, .page-links a:hover { color: #fff; border-color: var(--accent); background-color: #1e3a5f; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+        .page-title { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 900; color: var(--accent); margin-bottom: 8px; }
+        .page-subtitle { color: var(--text-muted); font-size: 1.1rem; margin-bottom: 24px; }
+        .quick-index {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 36px;
+        }
+        .quick-index h4 { color: var(--accent); margin-bottom: 10px; font-size: 0.95rem; text-transform: uppercase; }
+        .quick-index-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+        .quick-index-grid a {
+            color: var(--text-main);
+            text-decoration: none;
+            background-color: #090d16;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            border: 1px solid var(--border-subtle);
+        }
+        .quick-index-grid a:hover { border-color: var(--accent); color: var(--accent); }
+        .card-block {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        }
+        .card-block h3 { font-size: 1.35rem; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .badge { font-size: 0.76rem; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; font-weight: 800; color: #090d16; }
+        .badge-basic { background-color: var(--badge-basic); }
+        .badge-mid { background-color: var(--badge-mid); }
+        .badge-pro { background-color: var(--badge-pro); color: #fff; }
+        .badge-exam { background-color: var(--badge-exam); color: #fff; }
+        ul.bullets { list-style: none; margin: 12px 0 18px 0; }
+        ul.bullets li { position: relative; padding-left: 22px; margin-bottom: 8px; color: #e2e8f0; }
+        ul.bullets li::before { content: "▸"; position: absolute; left: 0; color: var(--accent); font-weight: bold; }
+        .prereq-box {
+            background-color: #1e1b4b;
+            border-left: 6px solid #818cf8;
+            color: #e0e7ff;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin: 14px 0;
+        }
+        .prereq-title {
+            color: #a5b4fc;
+            font-weight: 900;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            display: block;
+        }
+        .code-filename {
+            background-color: #162032;
+            color: #93c5fd;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 8px 16px;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            border-bottom: none;
+        }
+        pre {
+            background-color: var(--bg-code);
+            color: #e2e8f0;
+            padding: 18px;
+            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            overflow-x: auto;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+        .code-filename + pre { border-top-left-radius: 0; border-top-right-radius: 0; }
+        p code, li code { background-color: #090d16; color: #7dd3fc; padding: 2px 6px; border-radius: 5px; font-size: 0.9em; }
+        .kw { color: #f472b6; font-weight: bold; }
+        .an { color: #facc15; }
+        .tp { color: #38bdf8; }
+        .st { color: #4ade80; }
+        .cm { color: #64748b; font-style: italic; }
+        .nb { color: #fb923c; }
+        .visual-box {
+            background-color: var(--visual-bg);
+            border-left: 6px solid var(--visual-border);
+            color: var(--visual-text);
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-top: 14px;
+        }
+        .visual-box-title { font-weight: 900; font-size: 0.95rem; text-transform: uppercase; color: #34d399; margin-bottom: 6px; display: block; }
+        .pager { display: flex; justify-content: space-between; margin-top: 40px; gap: 12px; flex-wrap: wrap; }
+        .pager a { background-color: var(--bg-card); color: var(--accent); text-decoration: none; padding: 14px 22px; border-radius: 10px; border: 2px solid var(--border-subtle); font-weight: 800; }
+        .pager a:hover { border-color: var(--accent); background-color: #1e3a5f; }
+        .motivation-banner { background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%); border-radius: 18px; padding: 36px 24px; text-align: center; margin-top: 48px; }
+        .motivation-banner h2 { font-size: 2rem; font-weight: 900; color: #fff; }
+    </style>
+    <script src="recursos_kotlin/buscador_total.js"></script>
+    <script src="recursos_kotlin/android_studio_theme.js"></script>
+</head>
+<body>
+
+    <nav class="topbar">
+        <a href="index.html" class="home-btn">🏠 Índice Principal</a>
+        <div class="page-links">
+            <a href="pagina1_estructura_mvvm.html">1. MVVM</a>
+            <a href="pagina2_columns_lazycolumns.html">2. Columns/Lazy</a>
+            <a href="pagina3_items_complejos.html">3. Items Complejos</a>
+            <a href="pagina4_grids.html">4. Grids</a>
+            <a href="pagina5_restaurante_practica.html">5. Restaurante</a>
+            <a href="pagina6_colecciones_set.html" class="active">6. Sets</a>
+            <a href="pagina7_componentes_iconos_dropdown.html">7. Componentes</a>
+            <a href="pagina8_ejercicios_clase.html">8. Ejercicios Hechos</a>
+            <a href="pagina9_analizador_enunciados.html">9. Analizador</a>
+            <a href="pagina10_constructor_ui.html" style="border-color:#10b981; color:#34d399;">🧱 10. Constructor Pantalla</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h1 class="page-title">6. Colecciones Tipo Set y MutableSet (Aleatorios Sin Duplicados)</h1>
+        <p class="page-subtitle">8 ejemplos prácticos: desde cómo definir un Set en Datos.kt hasta el algoritmo exacto de clase para elegir elementos al azar sin repetir, comentados línea por línea en primera persona.</p>
+
+        <div class="quick-index">
+            <h4>⚡ Saltar directamente al ejemplo:</h4>
+            <div class="quick-index-grid">
+                <a href="#ej1">Ej 1. Definir Set y .random() (Ud4_Ej3)</a>
+                <a href="#ej2">Ej 2. Set de Objetos Producto sin Duplicados</a>
+                <a href="#ej3">Ej 3. Algoritmo Oficial sin Repetir (MutableSet)</a>
+                <a href="#ej4">Ej 4. Botón "Generar Pedido Aleatorio"</a>
+                <a href="#ej5">Ej 5. Sacar 3 Aleatorios a la Vez (shuffled)</a>
+                <a href="#ej6">Ej 6. Set para Checkboxes de Ingredientes</a>
+                <a href="#ej7">Ej 7. Convertir List a Set (.toSet())</a>
+                <a href="#ej8">Ej 8. Referencia Rápida de Set</a>
+            </div>
+        </div>
+
+        <!-- EJEMPLO 1 -->
+        <div class="card-block" id="ej1">
+            <h3><span class="badge badge-basic">Ejemplo 1</span> Declarar un <code>Set&lt;String&gt;</code> en <code>Datos.kt</code> y Coger Uno al Azar (Oficial <code>Ud4_Ejemplo3</code>)</h3>
+            <ul class="bullets">
+                <li>Un <code>Set</code> (conjunto) es una colección que <strong>no permite elementos duplicados</strong>.</li>
+                <li>Para coger un elemento aleatorio de cualquier `Set`, llama a <code>.random()</code>.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Primero me creo el paquete <code>datos</code> haciendo clic derecho en mi paquete principal (`com.example.ud4_ejemplo3`) ➔ <strong>New ➔ Package</strong> ➔ escribo <code>datos</code>.<br>
+                2. Dentro del paquete <code>datos</code> hago clic derecho ➔ <strong>New ➔ Kotlin Class/File</strong>, elijo <strong>File</strong> y lo llamo <code>Datos.kt</code>.<br>
+                3. No necesito importar nada ni tocar Gradle porque `Set`, `setOf(...)` y `.random()` vienen incluidos de serie en Kotlin.
+            </div>
+            <div class="code-filename">datos/Datos.kt (Ud4_Ejemplo3 de clase)</div>
+<pre><code><span class="cm">// Indico que este archivo pertenece a mi paquete 'datos'</span>
+<span class="kw">package</span> com.example.ud4_ejemplo3.datos
+
+<span class="cm">// Me creo una constante entera para guardar cuántas rondas dura la partida</span>
+<span class="kw">const val</span> RONDAS = <span class="nb">2</span>
+<span class="cm">// Me creo otra constante para saber cuántos puntos sumo cada vez que acierto</span>
+<span class="kw">const val</span> PUNTOS_POR_ACIERTO = <span class="nb">5</span>
+
+<span class="cm">// Aquí me declaro un conjunto inmutable Set&lt;String&gt; usando setOf(...).</span>
+<span class="cm">// Uso Set en vez de List porque un Set prohíbe automáticamente que haya dos palabras repetidas iguales.</span>
+<span class="kw">val</span> listaPalabras: <span class="tp">Set</span>&lt;<span class="tp">String</span>&gt; = setOf(
+    <span class="st">"PIKACHU"</span>,
+    <span class="st">"NARUTO"</span>,
+    <span class="st">"ICHIGO"</span>,
+    <span class="st">"SAITAMA"</span>,
+    <span class="st">"LUFFY"</span>,
+    <span class="st">"GOKU"</span>
+)
+
+<span class="cm">// Si quiero sacar una palabra cualquiera al azar de mi conjunto, solo tengo que poner .random() al final</span>
+<span class="kw">val</span> palabraAzar = listaPalabras.random()</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Si pintas <code>Text(text = palabraAzar)</code>, mostrará en pantalla una de las palabras del conjunto elegida al azar cada vez que se llame a `.random()`.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 2 -->
+        <div class="card-block" id="ej2">
+            <h3><span class="badge badge-basic">Ejemplo 2</span> <code>Set</code> de Objetos (<code>Set&lt;Producto&gt;</code>) para Evitar Platos Duplicados en la Carta</h3>
+            <ul class="bullets">
+                <li>Como las <code>data class</code> (`Hamburguesa`, `Pizza`) comparan automáticamente su contenido, si metes dos hamburguesas idénticas en un `setOf(...)`, Kotlin descarta el duplicado automáticamente.</li>
+                <li>Nota: para renderizar un `Set` dentro de un <code>LazyColumn</code>, conviértelo en la llamada a `items` usando <code>items(miSet.toList()) { ... }</code>.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Tengo que tener creadas mis clases `open class Producto`, `data class Hamburguesa` y `data class Pizza` en el paquete <code>modelo</code> (como vimos en la página 5, Bloque 1). Es fundamental que `Hamburguesa` y `Pizza` sean <code>data class</code> para que el `Set` sepa comparar sus propiedades y detectar que dos hamburguesas son iguales.<br>
+                2. Haber importado `hamburguesa.png` y `pizza.png` en `res/drawable-nodpi`.<br>
+                3. En el archivo donde pinte el `LazyColumn`, tengo que importar `androidx.compose.foundation.lazy.items`.
+            </div>
+            <div class="code-filename">datos/CartaSinDuplicados.kt</div>
+<pre><code><span class="cm">// Me creo un Set de objetos Producto usando setOf(...)</span>
+<span class="kw">val</span> cartaEspecial: <span class="tp">Set</span>&lt;<span class="tp">Producto</span>&gt; = setOf(
+    <span class="cm">// Meto una primera Hamburguesa de Ternera con queso</span>
+    <span class="tp">Hamburguesa</span>(tipoCarne = <span class="st">"Ternera"</span>, isQueso = <span class="kw">true</span>),
+    <span class="cm">// Meto una Pizza Grande Romana</span>
+    <span class="tp">Pizza</span>(tamanyo = <span class="st">"Grande"</span>, tipoPizza = <span class="st">"Romana"</span>),
+    <span class="cm">// Intento meter OTRA Hamburguesa de Ternera con queso exactamente igual a la primera:</span>
+    <span class="cm">// Como esto es un Set y Hamburguesa es data class, Kotlin ve que ya existe y la borra automáticamente sin dar error</span>
+    <span class="tp">Hamburguesa</span>(tipoCarne = <span class="st">"Ternera"</span>, isQueso = <span class="kw">true</span>)
+)
+
+<span class="cm">// Me creo un Composable para pintar este Set en una lista vertical</span>
+<span class="an">@Composable</span>
+<span class="kw">fun</span> <span class="tp">ListaCartaUnica</span>() {
+    <span class="cm">// Abro mi LazyColumn para mostrar los platos uno debajo de otro</span>
+    <span class="tp">LazyColumn</span> {
+        <span class="cm">// ¡OJO! Como items(...) de LazyColumn solo acepta una List (no acepta un Set directamente),</span>
+        <span class="cm">// le pongo .toList() al final de cartaEspecial para transformarlo en lista al vuelo</span>
+        items(cartaEspecial.toList()) { producto -&gt;
+            <span class="cm">// Pinto el nombre de cada producto único con un margen de 8.dp</span>
+            <span class="tp">Text</span>(text = <span class="st">"Plato único: ${producto.nombre}"</span>, modifier = <span class="tp">Modifier</span>.padding(<span class="nb">8</span>.dp))
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Aunque en el código había 3 elementos escritos dentro de `setOf(...)`, en la pantalla del móvil solo se dibujan <strong>2 filas</strong> porque la segunda Hamburguesa de Ternera con queso era repetida y fue filtrada automáticamente por el `Set`.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 3 -->
+        <div class="card-block" id="ej3">
+            <h3><span class="badge badge-exam">Ejemplo 3</span> Algoritmo Oficial del Profesor para Sacar Aleatorios SIN Repetir (<code>Ud4_Ejemplo3</code>)</h3>
+            <ul class="bullets">
+                <li><strong>¿Cómo se evita que `.random()` saque dos veces seguidas el mismo elemento?</strong></li>
+                <li>En `JuegoViewModel.kt`, el profesor declara <code>private var palabrasUsadas: MutableSet&lt;String&gt; = mutableSetOf()</code>.</li>
+                <li>Al elegir una con `.random()`, comprueba con <code>if (palabrasUsadas.contains(palabraActual))</code>: si ya estaba usada, vuelve a llamarse a sí misma (`return elegirPalabraAleatoria()`); si no, la guarda con <code>palabrasUsadas.add(palabraActual)</code>.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. En `build.gradle.kts (Module :app)` tengo que haber añadido `implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")` y sincronizar Gradle.<br>
+                2. En mi paquete `datos` tengo que tener creado `Datos.kt` con el conjunto `val listaPalabras: Set&lt;String&gt; = setOf(...)` (del Ejemplo 1) e importarlo arriba en mi ViewModel.<br>
+                3. Dentro de mi paquete `ui` creo la clase `JuegoViewModel.kt` heredando de `ViewModel()`.
+            </div>
+            <div class="code-filename">ui/JuegoViewModel.kt (Código exacto del profesor en Ud4_Ejemplo3)</div>
+<pre><code><span class="cm">// Me creo mi clase JuegoViewModel heredando de ViewModel()</span>
+<span class="kw">class</span> <span class="tp">JuegoViewModel</span> : <span class="tp">ViewModel</span>() {
+
+    <span class="cm">// Declaro una variable String con 'lateinit var' porque todavía no tiene valor pero se lo voy a dar enseguida al empezar</span>
+    <span class="kw">private lateinit var</span> palabraActual: <span class="tp">String</span>
+    <span class="cm">// Aquí me creo un MutableSet vacío (mutableSetOf()) donde voy a ir apuntando las palabras que YA han salido para no repetirlas</span>
+    <span class="kw">private var</span> palabrasUsadas: <span class="tp">MutableSet</span>&lt;<span class="tp">String</span>&gt; = mutableSetOf()
+
+    <span class="cm">// Función que llamo cuando empieza la partida o cuando el usuario pulsa "Volver a jugar"</span>
+    <span class="kw">fun</span> reiniciarJuego() {
+        <span class="cm">// Primero vacío por completo el conjunto de palabras usadas con .clear() para empezar de cero</span>
+        palabrasUsadas.clear()
+        <span class="cm">// Y saco la primera palabra aleatoria limpia</span>
+        elegirPalabraAleatoria()
+    }
+
+    <span class="cm">// Función privada que elige una palabra al azar garantizando al 100% que no haya salido antes</span>
+    <span class="kw">private fun</span> elegirPalabraAleatoria(): <span class="tp">String</span> {
+        <span class="cm">// 1. Cojo una palabra cualquiera al azar de mi conjunto de Datos.kt usando .random()</span>
+        palabraActual = listaPalabras.random()
+
+        <span class="cm">// 2. Pregunto con .contains(...): "¿Esta palabra que me acaba de tocar YA está apuntada en mi lista de palabrasUsadas?"</span>
+        <span class="kw">if</span> (palabrasUsadas.contains(palabraActual)) {
+            <span class="cm">// Si devuelve true es que ya había salido antes, así que vuelvo a llamar a elegirPalabraAleatoria() para que tire el dado otra vez</span>
+            <span class="kw">return</span> elegirPalabraAleatoria()
+        } <span class="kw">else</span> {
+            <span class="cm">// Si devuelve false es que es una palabra nueva: la apunto en palabrasUsadas con .add(...) para que no vuelva a salir</span>
+            palabrasUsadas.add(palabraActual)
+            <span class="cm">// Y devuelvo la palabra elegida</span>
+            <span class="kw">return</span> palabraActual
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Garantiza que en cada ronda del juego o sorteo aparezca en pantalla una palabra/plato 100% nuevo que el usuario aún no ha visto en la partida actual. Al darle a "Reiniciar", `palabrasUsadas.clear()` borra la memoria y todas vuelven a estar disponibles.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 4 -->
+        <div class="card-block" id="ej4">
+            <h3><span class="badge badge-pro">Ejemplo 4</span> Adaptado al Restaurante: Botón "🎲 Añadir Pedido Aleatorio Sin Repetir"</h3>
+            <ul class="bullets">
+                <li>Si en el examen del Restaurante piden un botón que cargue un pedido aleatorio desde un `Set` de ofertas sin duplicar las ofertas ya añadidas, aquí tienes el código exacto para el ViewModel y la UI.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Tener creadas en el paquete `modelo` las clases `Producto`, `Hamburguesa`, `Pizza`, `Pedido` y `RestauranteUIState` (Página 5, Bloques 1 y 3).<br>
+                2. Tener mi archivo `datos/Datos.kt` donde voy a meter el conjunto `setPedidosSorpresa`.<br>
+                3. Tener mi `RestauranteViewModel.kt` con `_restauranteUIState = MutableStateFlow(RestauranteUIState())`.
+            </div>
+            <div class="code-filename">PedidoAleatorioSinRepetir.kt</div>
+<pre><code><span class="cm">// ==================== 1. EN datos/Datos.kt: Me creo el Set de pedidos sorpresa ====================</span>
+<span class="cm">// Uso setOf(...) para tener 4 pedidos prefabricados listos para salir al azar</span>
+<span class="kw">val</span> setPedidosSorpresa: <span class="tp">Set</span>&lt;<span class="tp">Pedido</span>&gt; = setOf(
+    <span class="tp">Pedido</span>(<span class="tp">Hamburguesa</span>(<span class="st">"Ternera"</span>, <span class="kw">true</span>), <span class="nb">2</span>, <span class="st">"2026-11-14"</span>, urgente = <span class="kw">true</span>),
+    <span class="tp">Pedido</span>(<span class="tp">Pizza</span>(<span class="st">"Grande"</span>, <span class="st">"Romana"</span>), <span class="nb">1</span>, <span class="st">"2026-11-14"</span>, urgente = <span class="kw">false</span>),
+    <span class="tp">Pedido</span>(<span class="tp">Hamburguesa</span>(<span class="st">"Pollo"</span>, <span class="kw">false</span>), <span class="nb">3</span>, <span class="st">"2026-11-14"</span>, urgente = <span class="kw">false</span>),
+    <span class="tp">Pedido</span>(<span class="tp">Pizza</span>(<span class="st">"Mediana"</span>, <span class="st">"Margarita"</span>), <span class="nb">1</span>, <span class="st">"2026-11-14"</span>, urgente = <span class="kw">true</span>)
+)
+
+<span class="cm">// ==================== 2. EN ui/RestauranteViewModel.kt ====================</span>
+<span class="cm">// Me creo un MutableSet vacío para ir guardando qué pedidos sorpresa han salido ya</span>
+<span class="kw">private val</span> sorpresaUsados: <span class="tp">MutableSet</span>&lt;<span class="tp">Pedido</span>&gt; = mutableSetOf()
+
+<span class="cm">// Función que llamo desde el onClick de mi botón "Pedido Sorpresa"</span>
+<span class="kw">fun</span> insertarPedidoAleatorioSinRepetir() {
+    <span class="cm">// Primero compruebo si ya han salido todos los pedidos del Set (para que no se quede en un bucle infinito buscando uno libre).</span>
+    <span class="cm">// Si ya salieron los 4, salgo de la función con return (o podría poner sorpresaUsados.clear() si quiero que vuelvan a empezar).</span>
+    <span class="kw">if</span> (sorpresaUsados.size &gt;= setPedidosSorpresa.size) <span class="kw">return</span>
+
+    <span class="cm">// Saco un pedido al azar del conjunto</span>
+    <span class="kw">var</span> elegido = setPedidosSorpresa.random()
+    <span class="cm">// Mientras ese pedido elegido ya esté dentro de 'sorpresaUsados', sigo sacando otro al azar</span>
+    <span class="kw">while</span> (sorpresaUsados.contains(elegido)) {
+        elegido = setPedidosSorpresa.random()
+    }
+    <span class="cm">// Cuando por fin tengo uno que no había salido, lo apunto en sorpresaUsados con .add(...)</span>
+    sorpresaUsados.add(elegido)
+
+    <span class="cm">// Y ahora actualizo el UIState sumando el pedido elegido a la lista de pedidos para que aparezca en el LazyColumn</span>
+    _restauranteUIState.update { actual -&gt;
+        <span class="kw">val</span> todos = actual.pedidosTodos + elegido
+        actual.copy(pedidosTodos = todos, pedidosVisibles = todos)
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Cada vez que el usuario pulsa el botón <strong>"🎲 Pedido Sorpresa"</strong>, se añade inmediatamente una tarjeta nueva al `LazyColumn` inferior elegida al azar del conjunto, sin repetir jamás dos veces el mismo pedido sorpresa.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 5 -->
+        <div class="card-block" id="ej5">
+            <h3><span class="badge badge-mid">Ejemplo 5</span> Obtener Varios Elementos Aleatorios a la Vez Sin Duplicados (<code>.shuffled().take(N).toSet()</code>)</h3>
+            <ul class="bullets">
+                <li>En lugar de usar un bucle `while`, si necesitas sacar de golpe <strong>3 elementos aleatorios distintos</strong> de un `Set` o `List`, encadena <code>.shuffled().take(3).toSet()</code>.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Tener un conjunto o lista de elementos (por ejemplo en `datos/Datos.kt`).<br>
+                2. No hace falta importar ninguna librería extra: `.shuffled()`, `.take(...)` y `.toSet()` son funciones estándar de colecciones en Kotlin.
+            </div>
+            <div class="code-filename">SacarVariosAleatorios.kt</div>
+<pre><code><span class="cm">// Me declaro un Set con todos los ingredientes posibles que tiene el restaurante</span>
+<span class="kw">val</span> todosLosIngredientes: <span class="tp">Set</span>&lt;<span class="tp">String</span>&gt; = setOf(
+    <span class="st">"Queso Cheddar"</span>, <span class="st">"Bacon Crujiente"</span>, <span class="st">"Huevo Campeiro"</span>,
+    <span class="st">"Cebolla Caramelizada"</span>, <span class="st">"Jalapeños"</span>, <span class="st">"Pepinillos"</span>
+)
+
+<span class="cm">// Me creo una función que me devuelve 3 ingredientes al azar sin que ninguno se repita</span>
+<span class="kw">fun</span> obtenerTresIngredientesAzar(): <span class="tp">Set</span>&lt;<span class="tp">String</span>&gt; {
+    <span class="cm">// 1. .shuffled() desordena/baraja todos los ingredientes como si fueran una baraja de cartas</span>
+    <span class="cm">// 2. .take(3) coge las 3 primeras cartas de arriba del mazo ya barajado</span>
+    <span class="cm">// 3. .toSet() lo vuelve a convertir en un Set&lt;String&gt;</span>
+    <span class="kw">return</span> todosLosIngredientes.shuffled().take(<span class="nb">3</span>).toSet()
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Cuando muestras el resultado en pantalla (por ejemplo con `.joinToString(", ")`), pinta una combinación aleatoria de 3 ingredientes distintos como <strong>"Bacon Crujiente, Jalapeños, Huevo Campeiro"</strong>.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 6 -->
+        <div class="card-block" id="ej6">
+            <h3><span class="badge badge-pro">Ejemplo 6</span> Usar un <code>Set&lt;String&gt;</code> para Múltiples <code>Checkbox</code> (Ingredientes Extra del Pedido)</h3>
+            <ul class="bullets">
+                <li>Un `Set<String>` es la mejor estructura para guardar qué casillas `Checkbox` ha marcado el usuario: si marca una casilla haces <code>extrasSeleccionados + ingrediente</code>, y si la desmarca haces <code>extrasSeleccionados - ingrediente</code>.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Importar en mi archivo de interfaz de usuario (`ui`) los paquetes de estado de Compose: `import androidx.compose.runtime.remember`, `import androidx.compose.runtime.mutableStateOf`, `import androidx.compose.runtime.getValue` y `import androidx.compose.runtime.setValue`.<br>
+                2. Si lo quiero llevar en el `ViewModel` (como pide el profesor en el examen), cambio el `remember { mutableStateOf(setOf&lt;String&gt;()) }` por una variable `var seleccionados by mutableStateOf(setOf&lt;String&gt;())` dentro de mi `RestauranteViewModel`.
+            </div>
+            <div class="code-filename">CheckboxConSet.kt</div>
+<pre><code><span class="cm">// Función Composable que dibuja una lista de Checkboxes para elegir varios ingredientes extra a la vez</span>
+<span class="an">@Composable</span>
+<span class="kw">fun</span> <span class="tp">SelectorIngredientesExtra</span>() {
+    <span class="cm">// Me creo la lista con los nombres de los 4 ingredientes que quiero mostrar en pantalla</span>
+    <span class="kw">val</span> disponibles = listOf(<span class="st">"Bacon"</span>, <span class="st">"Queso Extra"</span>, <span class="st">"Huevo"</span>, <span class="st">"Cebolla"</span>)
+    <span class="cm">// Me creo un estado que guarda un Set&lt;String&gt; (empieza vacío con setOf()) donde meteré los ingredientes marcados</span>
+    <span class="kw">var</span> seleccionados <span class="kw">by</span> remember { mutableStateOf(setOf&lt;<span class="tp">String</span>&gt;()) }
+
+    <span class="cm">// Abro una columna con 12.dp de margen para colocar el título, las casillas y el resumen final</span>
+    <span class="tp">Column</span>(modifier = <span class="tp">Modifier</span>.padding(<span class="nb">12</span>.dp)) {
+        <span class="cm">// Muestro cuántos ingredientes lleva marcados usando ${seleccionados.size}</span>
+        <span class="tp">Text</span>(<span class="st">"Elige tus extras (${seleccionados.size}):"</span>, fontWeight = <span class="tp">FontWeight</span>.Bold)
+
+        <span class="cm">// Recorro cada ingrediente disponible ("Bacon", "Queso Extra"...) con .forEach</span>
+        disponibles.forEach { extra -&gt;
+            <span class="cm">// Por cada ingrediente hago una fila con la casilla Checkbox a la izquierda y el nombre a la derecha</span>
+            <span class="tp">Row</span>(verticalAlignment = <span class="tp">Alignment</span>.CenterVertically) {
+                <span class="tp">Checkbox</span>(
+                    <span class="cm">// La casilla sale con el tic marcado si mi Set 'seleccionados' contiene ese ingrediente (.contains(extra))</span>
+                    checked = seleccionados.contains(extra),
+                    <span class="cm">// Cuando el usuario toca la casilla, 'marcado' me dice si ahora está activada (true) o desactivada (false)</span>
+                    onCheckedChange = { marcado -&gt;
+                        seleccionados = <span class="kw">if</span> (marcado) {
+                            <span class="cm">// Si la acaba de marcar, sumo '+' el ingrediente al Set (y como es un Set nunca se duplicará)</span>
+                            seleccionados + extra
+                        } <span class="kw">else</span> {
+                            <span class="cm">// Si la acaba de desmarcar, resto '-' el ingrediente para quitarlo del Set</span>
+                            seleccionados - extra
+                        }
+                    }
+                )
+                <span class="cm">// Pinto el nombre del ingrediente al lado de su Checkbox</span>
+                <span class="tp">Text</span>(text = extra)
+            }
+        }
+
+        <span class="cm">// Abajo del todo uso .joinToString(", ") para mostrar todos los ingredientes del Set unidos por una coma</span>
+        <span class="tp">Text</span>(text = <span class="st">"Seleccionados: ${seleccionados.joinToString(", ")}"</span>)
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Dibuja 4 casillas de verificación (`Bacon`, `Queso Extra`, `Huevo`, `Cebolla`). A medida que las marcas o desmarcas, el contador superior sube o baja y la línea inferior muestra separados por comas los ingredientes activos en ese momento.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 7 -->
+        <div class="card-block" id="ej7">
+            <h3><span class="badge badge-basic">Ejemplo 7</span> Limpiar Duplicados de una Lista Existente con <code>.toSet()</code></h3>
+            <ul class="bullets">
+                <li>Si tienes una `List<Pedido>` con 20 pedidos y quieres saber qué fechas distintas o qué nombres de productos distintos se han pedido sin repetir, usa `.map { ... }.toSet()`.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Tener creada mi clase `Pedido` y mi `uIState` con la lista `pedidosTodos: List&lt;Pedido&gt;` (Página 5, Bloque 3).<br>
+                2. Puedo escribir estas líneas tanto dentro del `ViewModel` como dentro de mi función `@Composable` para mostrar un resumen sin repetidos.
+            </div>
+            <div class="code-filename">LimpiarDuplicadosDeLista.kt</div>
+<pre><code><span class="cm">// CASO 1: Quiero sacar todas las fechas en las que ha habido pedidos pero SIN que salga la misma fecha repetida 10 veces.</span>
+<span class="cm">// Primero con .map { it.fecha } saco una lista con todas las fechas, y luego con .toSet() elimino todas las fechas repetidas.</span>
+<span class="kw">val</span> fechasUnicas: <span class="tp">Set</span>&lt;<span class="tp">String</span>&gt; = uIState.pedidosTodos.map { it.fecha }.toSet()
+
+<span class="cm">// CASO 2: Tengo una List&lt;Pedido&gt; que puede tener pedidos idénticos repetidos y quiero otra List&lt;Pedido&gt; limpia sin duplicados.</span>
+<span class="cm">// Primero la paso a .toSet() (que destruye los duplicados) y enseguida la devuelvo a .toList() para poder pasarla al LazyColumn.</span>
+<span class="kw">val</span> pedidosSinRepetidos: <span class="tp">List</span>&lt;<span class="tp">Pedido</span>&gt; = uIState.pedidosTodos.toSet().toList()</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Si muestras `fechasUnicas`, aunque se hayan hecho 15 pedidos hoy `2026-11-14`, la fecha `2026-11-14` solo aparecerá escrita una única vez en el resumen.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 8 -->
+        <div class="card-block" id="ej8">
+            <h3><span class="badge badge-mid">Ejemplo 8</span> Referencia Rápida de Operaciones con <code>Set</code> y <code>MutableSet</code></h3>
+            <ul class="bullets">
+                <li>Todas las funciones de `Set` que pueden caer en una pregunta corta o dentro del `ViewModel`.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Saber diferenciar cuándo usar `setOf(...)` (en `Datos.kt` para datos fijos que nunca cambian ni se editan, o en `mutableStateOf(setOf())` donde reasignas con `+` y `-`) y cuándo usar `mutableSetOf(...)` (dentro del `ViewModel` cuando quieres usar `.add()`, `.remove()` y `.clear()` como en `palabrasUsadas` de `Ud4_Ejemplo3`).
+            </div>
+            <div class="code-filename">OperacionesSetReferencia.kt</div>
+<pre><code><span class="cm">// Declaro un Set INMUTABLE (no tiene .add ni .remove): ideal para Datos.kt</span>
+<span class="kw">val</span> inmutable: <span class="tp">Set</span>&lt;<span class="tp">String</span>&gt; = setOf(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>)
+<span class="cm">// Declaro un MutableSet (SÍ tiene .add, .remove y .clear): ideal para apuntar usados en el ViewModel</span>
+<span class="kw">val</span> mutable: <span class="tp">MutableSet</span>&lt;<span class="tp">String</span>&gt; = mutableSetOf(<span class="st">"A"</span>, <span class="st">"B"</span>)
+
+<span class="cm">// 1. Comprobar si un elemento ya está dentro del conjunto (devuelve true o false):</span>
+<span class="kw">val</span> existe = mutable.contains(<span class="st">"A"</span>)
+
+<span class="cm">// 2. Añadir, borrar un elemento o vaciar entero un MutableSet:</span>
+<span class="cm">// .add("D") mete la "D" si no estaba; si ya estaba dentro, la ignora y devuelve false</span>
+mutable.add(<span class="st">"D"</span>)
+<span class="cm">// .remove("A") quita la "A" del conjunto</span>
+mutable.remove(<span class="st">"A"</span>)
+<span class="cm">// .clear() deja el conjunto totalmente vacío (0 elementos)</span>
+mutable.clear()
+
+<span class="cm">// 3. Crear un nuevo Set inmutable añadiendo o quitando elementos con los signos '+' y '-':</span>
+<span class="cm">// Esto crea un conjunto nuevo que tiene "A", "B", "C" y "Z"</span>
+<span class="kw">val</span> conZ = inmutable + <span class="st">"Z"</span>
+<span class="cm">// Esto crea un conjunto nuevo quitándole la "B" (solo quedan "A" y "C")</span>
+<span class="kw">val</span> sinB = inmutable - <span class="st">"B"</span>
+
+<span class="cm">// 4. Saber cuántos elementos hay (.size) y sacar uno al azar (.random()):</span>
+<span class="kw">val</span> total = inmutable.size
+<span class="kw">val</span> alAzar = inmutable.random()</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Te permite manipular en memoria los conjuntos de datos que alimentan tus textos, contadores (`size`) y sorteos (`random()`) de la interfaz de usuario sin preocuparte nunca por elementos repetidos.
+            </div>
+        </div>
+
+        <div class="pager">
+            <a href="pagina5_restaurante_practica.html">⬅️ Anterior: 5. Caso Restaurante</a>
+            <a href="index.html">🏠 Índice</a>
+            <a href="pagina7_componentes_iconos_dropdown.html">Siguiente: 7. Componentes e Iconos ➡️</a>
+        </div>
+
+        <div class="motivation-banner">
+            <h2>¡A SEGUIR TRABAJANDO Y DÁNDOLE DURO A LOS EJERCICIOS!</h2>
+        </div>
+    </main>
+
+</body>
+</html>

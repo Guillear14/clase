@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aprender Kotlin desde 0 - Jetpack Compose + MVVM (2º DAM)</title>
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --border-subtle: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 24px 20px 56px 20px;
+        }
+
+        .hero-screen {
+            width: 100%;
+            max-width: 960px;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: clamp(1.9rem, 3.8vw, 3rem);
+            font-weight: 900;
+            letter-spacing: -1px;
+            line-height: 1.12;
+            margin-bottom: 22px;
+            background: linear-gradient(135deg, #ffffff 0%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Cuadrícula de pastillas en la parte superior */
+        .nav-buttons {
+            width: 100%;
+            max-width: 920px;
+            margin: 0 auto 24px auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            align-items: stretch;
+            justify-content: center;
+        }
+
+        .nav-btn.span-2 {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 720px) {
+            .nav-buttons {
+                grid-template-columns: 1fr;
+            }
+            .nav-btn.span-2 {
+                grid-column: span 1;
+            }
+        }
+
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px 18px;
+            min-height: 112px;
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.96rem;
+            font-weight: 700;
+            line-height: 1.35;
+            border-radius: 12px;
+            border: 2px solid var(--border-subtle);
+            transition: all 0.18s ease;
+            text-align: left;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        .nav-btn:hover {
+            border-color: var(--accent);
+            background-color: #1e3a5f;
+            transform: translateY(-3px);
+        }
+
+        .nav-btn span.count {
+            font-size: 0.76rem;
+            background-color: #090d16;
+            color: var(--accent);
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            white-space: nowrap;
+            align-self: flex-end;
+        }
+
+        .motivation-footer {
+            margin-top: 42px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--accent);
+            letter-spacing: 0.5px;
+        }
+
+        .ai-home-box {
+            width: 100%;
+            max-width: 920px;
+            margin: 24px auto 0 auto;
+            background: linear-gradient(145deg, #1e1b4b 0%, #1e293b 100%);
+            border: 2px solid #818cf8;
+            border-radius: 14px;
+            padding: 20px;
+            text-align: left;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+        .ai-home-box h3 {
+            color: #a5b4fc;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+        .ai-home-input {
+            width: 100%;
+            min-height: 76px;
+            background-color: #090d16;
+            color: #f8fafc;
+            border: 1px solid #4f46e5;
+            border-radius: 8px;
+            padding: 12px;
+            font-family: inherit;
+            font-size: 0.94rem;
+            resize: vertical;
+            margin-bottom: 10px;
+        }
+        .ai-home-btn {
+            background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+            color: #090d16;
+            font-weight: 900;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+            cursor: pointer;
+            font-size: 0.92rem;
+        }
+        .ai-home-result {
+            display: none;
+            margin-top: 16px;
+            border-top: 1px solid #334155;
+            padding-top: 14px;
+        }
+        .ai-home-result pre {
+            background-color: #090d16;
+            border-left: 4px solid #38bdf8;
+            border-radius: 8px;
+            padding: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-family: 'Consolas', monospace;
+            font-size: 0.86rem;
+            color: #e2e8f0;
+        }
+    </style>
+    <script src="recursos_kotlin/1_modelos/base_modelos.js"></script>
+    <script src="recursos_kotlin/2_viewmodels/base_viewmodels.js"></script>
+    <script src="recursos_kotlin/3_componentes_ui/base_ui.js"></script>
+    <script src="recursos_kotlin/4_esquemas_practica/generador_estructura.js"></script>
+    <script src="recursos_kotlin/buscador_total.js"></script>
+    <script src="recursos_kotlin/android_studio_theme.js"></script>
+</head>
+<body>
+
+    <main class="hero-screen">
+        <h1 class="hero-title">APRENDER KOTLIN DESDE 0<br>JETPACK COMPOSE + MVVM</h1>
+
+        <!-- PASTILLAS DE TODAS LAS PÁGINAS ARRIBA DEL TODO -->
+        <nav class="nav-buttons">
+            <a href="pagina1_estructura_mvvm.html" class="nav-btn">
+                <span>1. Estructura del Proyecto, Carpetas MVVM y ViewModel</span>
+                <span class="count">10 Ejemplos</span>
+            </a>
+            <a href="pagina2_columns_lazycolumns.html" class="nav-btn">
+                <span>2. Columns vs LazyColumns, Rows, Box y Modificadores</span>
+                <span class="count">11 Ejemplos</span>
+            </a>
+            <a href="pagina3_items_complejos.html" class="nav-btn">
+                <span>3. Elementos de Lista Complejos (LazyColumn 3+ Campos)</span>
+                <span class="count">9 Ejemplos</span>
+            </a>
+            <a href="pagina4_grids.html" class="nav-btn">
+                <span>4. Grids (LazyVerticalGrid y LazyHorizontalGrid)</span>
+                <span class="count">8 Ejemplos</span>
+            </a>
+            <a href="pagina5_restaurante_practica.html" class="nav-btn">
+                <span>5. Caso "Restaurante" + Filtrado (Urgentes, Normales y Todos)</span>
+                <span class="count">10 Ejemplos</span>
+            </a>
+            <a href="pagina6_colecciones_set.html" class="nav-btn">
+                <span>6. Colecciones Set y MutableSet (Aleatorios Sin Duplicados)</span>
+                <span class="count">8 Ejemplos</span>
+            </a>
+            <a href="pagina7_componentes_iconos_dropdown.html" class="nav-btn">
+                <span>7. Iconos, Strings, DropdownMenu, Diálogos y Temas</span>
+                <span class="count">12 Ejemplos</span>
+            </a>
+            <a href="pagina8_ejercicios_clase.html" class="nav-btn">
+                <span>8. Tus Ejercicios de Clase Explicados por Partes</span>
+                <span class="count">9 Proyectos</span>
+            </a>
+            <a href="pagina9_analizador_enunciados.html" class="nav-btn">
+                <span>9. Guía Según Enunciado + 10 Tipos de Prácticas Resueltas</span>
+                <span class="count">Analizador + 10</span>
+            </a>
+            <a href="pagina10_constructor_ui.html" class="nav-btn" style="border-color:#34d399;">
+                <span>10. Constructor Visual Arrastrable (Drag &amp; Drop Pantalla + Código)</span>
+                <span class="count">Drag &amp; Drop</span>
+            </a>
+            <a href="pagina11_combinaciones_pantallas_y_plantillas.html" class="nav-btn" style="border-color:#a78bfa;">
+                <span>11. Caso Restaurante (2 Cols + Desplegables) + Combinaciones y Plantillas</span>
+                <span class="count">4 Plantillas Full</span>
+            </a>
+            <a href="pagina12_guia_definitiva_paso_a_paso.html" class="nav-btn" style="border-color:#38bdf8;">
+                <span>12. Guía Definitiva Paso a Paso (Enunciado ➔ Esquema ➔ Enums ➔ UIState ➔ VM ➔ UI)</span>
+                <span class="count">Checklist 8 Fases</span>
+            </a>
+            <a href="pagina13_razonamiento_conceptos_clave.html" class="nav-btn" style="border-color:#c084fc;">
+                <span>13. Aprender a Razonar + 14 Conceptos (7 Puntos) + Navegación 2 Pantallas</span>
+                <span class="count">Didáctica 7 Pts</span>
+            </a>
+            <a href="pagina14_practicas_guiadas.html" class="nav-btn span-2" style="border-color:#f87171;">
+                <span>14. Prácticas Progresivas Guiadas (Clínica Dental ➔ Biblioteca ➔ Taller Híbrido ➔ Patinetes Multi-pantalla con Pistas y Solución Oculta)</span>
+                <span class="count">4 Prácticas Reales</span>
+            </a>
+        </nav>
+
+        <!-- BUSCADOR GENERAL DE PRÁCTICAS -->
+        <div style="width:100%; max-width:920px; margin:0 auto 18px auto; background:#1e293b; border:2px solid #38bdf8; border-radius:14px; padding:16px 20px; text-align:left; box-shadow:0 8px 24px rgba(0,0,0,0.35);">
+            <div style="font-size:1.05rem; font-weight:900; color:#38bdf8; margin-bottom:8px;">🔍 BUSCADOR GENERAL DE KOTLIN Y COMPOSE: Escribe cualquier duda y copia el código al instante</div>
+            <input type="text" id="inpBuscadorHome" oninput="ejecutarBusquedaTotal(this.value, 'resBuscadorHome')" placeholder="Busca lo que necesites: 'cabecera centrada', 'color', 'misma altura', 'diferentes listas', 'mover de lista', 'when', 'dropdown', 'foco', 'borrar', 'herencia'..." style="width:100%; background:#090d16; color:#f8fafc; border:2px solid #475569; border-radius:10px; padding:12px 14px; font-size:0.96rem;">
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+                <span style="font-size:0.78rem; color:#94a3b8; align-self:center;">Búsquedas rápidas:</span>
+                <button type="button" onclick="document.getElementById('inpBuscadorHome').value='cabecera centrado color'; ejecutarBusquedaTotal('cabecera centrado color', 'resBuscadorHome')" style="background:#090d16; color:#38bdf8; border:1px solid #334155; border-radius:999px; padding:4px 10px; font-size:0.76rem; cursor:pointer;">🔤 Cabecera centrada + color</button>
+                <button type="button" onclick="document.getElementById('inpBuscadorHome').value='imagen texto misma altura'; ejecutarBusquedaTotal('imagen texto misma altura', 'resBuscadorHome')" style="background:#090d16; color:#38bdf8; border:1px solid #334155; border-radius:999px; padding:4px 10px; font-size:0.76rem; cursor:pointer;">🖼️ Imagen + Texto misma altura</button>
+                <button type="button" onclick="document.getElementById('inpBuscadorHome').value='row 2 imagenes dentro column'; ejecutarBusquedaTotal('row 2 imagenes dentro column', 'resBuscadorHome')" style="background:#090d16; color:#38bdf8; border:1px solid #334155; border-radius:999px; padding:4px 10px; font-size:0.76rem; cursor:pointer;">🖼️⬇️🖼️ Row con 2 Imágenes en Column</button>
+                <button type="button" onclick="document.getElementById('inpBuscadorHome').value='diferentes listas'; ejecutarBusquedaTotal('diferentes listas', 'resBuscadorHome')" style="background:#090d16; color:#38bdf8; border:1px solid #334155; border-radius:999px; padding:4px 10px; font-size:0.76rem; cursor:pointer;">📂 Guardar en diferentes listas</button>
+                <button type="button" onclick="document.getElementById('inpBuscadorHome').value='when formulario'; ejecutarBusquedaTotal('when formulario', 'resBuscadorHome')" style="background:#090d16; color:#38bdf8; border:1px solid #334155; border-radius:999px; padding:4px 10px; font-size:0.76rem; cursor:pointer;">🔀 Bloque when</button>
+                <button type="button" onclick="document.getElementById('inpBuscadorHome').value='dropdown'; ejecutarBusquedaTotal('dropdown', 'resBuscadorHome')" style="background:#090d16; color:#38bdf8; border:1px solid #334155; border-radius:999px; padding:4px 10px; font-size:0.76rem; cursor:pointer;">▾ DropdownMenu</button>
+                <button type="button" onclick="document.getElementById('inpBuscadorHome').value='foco focusrequester'; ejecutarBusquedaTotal('foco focusrequester', 'resBuscadorHome')" style="background:#090d16; color:#38bdf8; border:1px solid #334155; border-radius:999px; padding:4px 10px; font-size:0.76rem; cursor:pointer;">🎯 Foco y vaciar 0</button>
+            </div>
+            <div id="resBuscadorHome" style="display:none; margin-top:14px;"></div>
+        </div>
+
+        <a href="pagina13_razonamiento_conceptos_clave.html" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; width:100%; max-width:920px; margin:0 auto 14px auto; padding:18px 22px; background:linear-gradient(135deg, #4c1d95 0%, #312e81 100%); border:3px solid #c084fc; border-radius:14px; color:#ffffff; text-decoration:none; text-align:left; box-shadow:0 10px 25px rgba(192, 132, 252, 0.3);">
+            <div>
+                <div style="font-size:1.18rem; font-weight:900; color:#e9d5ff;">🧠 13. APRENDER A RAZONAR DESDE CERO + 14 CONCEPTOS CLAVE (FORMATO 7 PUNTOS)</div>
+                <div style="font-size:0.92rem; color:#f3e8ff; margin-top:4px;">De enunciado a clases, enums, UIState y ViewModel sin memorizar + <code>data class</code>, <code>StateFlow</code>, <code>LazyRow</code>, <code>DropdownMenu</code>, <code>Set</code> y <strong>Navegación entre Pantallas</strong> con mini-ejercicios.</div>
+            </div>
+            <span style="background:#c084fc; color:#2e1065; font-weight:900; padding:10px 16px; border-radius:10px; white-space:nowrap; font-size:0.95rem;">Aprender Base ➡️</span>
+        </a>
+
+        <a href="pagina14_practicas_guiadas.html" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; width:100%; max-width:920px; margin:0 auto 14px auto; padding:18px 22px; background:linear-gradient(135deg, #7f1d1d 0%, #450a0a 100%); border:3px solid #f87171; border-radius:14px; color:#ffffff; text-decoration:none; text-align:left; box-shadow:0 10px 25px rgba(248, 113, 113, 0.28);">
+            <div>
+                <div style="font-size:1.18rem; font-weight:900; color:#fecaca;">📝 14. PRÁCTICAS PROGRESIVAS GUIADAS (NIVEL 1 ➔ NIVEL 4 CON SOLUCIÓN OCULTA)</div>
+                <div style="font-size:0.92rem; color:#fee2e2; margin-top:4px;">4 ejercicios completos progresivos (Clínica Dental, Biblioteca, Taller Mecánico y Patinetes Multi-pantalla) con análisis guiado, pistas desplegables y solución oculta para intentar primero.</div>
+            </div>
+            <span style="background:#f87171; color:#450a0a; font-weight:900; padding:10px 16px; border-radius:10px; white-space:nowrap; font-size:0.95rem;">Practicar Ahora ➡️</span>
+        </a>
+
+        <!-- BOTONES DESTACADOS PARA GUÍA PASO A PASO, CONSTRUCTOR Y PLANTILLAS -->
+        <a href="pagina12_guia_definitiva_paso_a_paso.html" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; width:100%; max-width:920px; margin:0 auto 14px auto; padding:18px 22px; background:linear-gradient(135deg, #0c4a6e 0%, #1e3a8a 100%); border:3px solid #38bdf8; border-radius:14px; color:#ffffff; text-decoration:none; text-align:left; box-shadow:0 10px 25px rgba(56, 189, 248, 0.32);">
+            <div>
+                <div style="font-size:1.18rem; font-weight:900; color:#7dd3fc;">🧭 12. GUÍA DEFINITIVA PASO A PASO (DE LEER EL ENUNCIADO A TERMINAR LA APP)</div>
+                <div style="font-size:0.92rem; color:#e0f2fe; margin-top:4px;">Checklist interactiva en 8 fases: qué subrayar, qué pantalla hacer primero, boceto de 4 pisos, variables fijas y <code>enum</code>, <code>UIState</code>, <code>ViewModel</code>, Pantalla y revisión final.</div>
+            </div>
+            <span style="background:#38bdf8; color:#082f49; font-weight:900; padding:10px 16px; border-radius:10px; white-space:nowrap; font-size:0.95rem;">Seguir Pasos ➡️</span>
+        </a>
+
+        <a href="pagina10_constructor_ui.html" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; width:100%; max-width:920px; margin:0 auto 14px auto; padding:18px 22px; background:linear-gradient(135deg, #064e3b 0%, #0f766e 100%); border:3px solid #34d399; border-radius:14px; color:#ffffff; text-decoration:none; text-align:left; box-shadow:0 10px 25px rgba(16, 185, 129, 0.35);">
+            <div>
+                <div style="font-size:1.18rem; font-weight:900; color:#6ee7b7;">🧱 10. CONSTRUCTOR ARRASTRABLE DE PANTALLA (DRAG &amp; DROP)</div>
+                <div style="font-size:0.92rem; color:#ecfdf5; margin-top:4px;">Arrastra `Text`, `Card`, `Image`, `Checkbox`, `Row`, `Column`, `Switch`, edita en línea con clic en el móvil y copia el código Kotlin.</div>
+            </div>
+            <span style="background:#34d399; color:#052e16; font-weight:900; padding:10px 16px; border-radius:10px; white-space:nowrap; font-size:0.95rem;">Abrir Constructor ➡️</span>
+        </a>
+
+        <a href="pagina11_combinaciones_pantallas_y_plantillas.html" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; width:100%; max-width:920px; margin:0 auto 20px auto; padding:18px 22px; background:linear-gradient(135deg, #312e81 0%, #1e1b4b 100%); border:3px solid #a78bfa; border-radius:14px; color:#ffffff; text-decoration:none; text-align:left; box-shadow:0 10px 25px rgba(139, 92, 246, 0.35);">
+            <div>
+                <div style="font-size:1.18rem; font-weight:900; color:#c4b5fd;">🧬 11. CASO RESTAURANTE (2 COLS) + COMBINACIONES DE PANTALLA + PLANTILLAS COPIAR/PEGAR</div>
+                <div style="font-size:0.92rem; color:#ede9fe; margin-top:4px;">Radiografía completa del ejercicio Restaurante 2 columnas con desplegables (<code>▲/▼</code>), <code>Producto</code> + <code>Pedido</code>, 1 columna vs 2 columnas, 1 lista vs 2 listas, Grid, <code>DropdownMenu</code> y plantillas completas listas para copiar/pegar.</div>
+            </div>
+            <span style="background:#a78bfa; color:#1e1b4b; font-weight:900; padding:10px 16px; border-radius:10px; white-space:nowrap; font-size:0.95rem;">Abrir Plantillas ➡️</span>
+        </a>
+
+        <section class="ai-home-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid #334155;">
+                <span style="font-size:0.95rem; font-weight:800; color:#34d399;">🎨 ¿Quieres montar el diseño de la pantalla (`Column`, `Row`, `Text`, `Image`...) con desplegables y vista previa en vivo?</span>
+                <a href="pagina10_constructor_ui.html" style="background:#10b981; color:#052e16; font-weight:900; padding:8px 14px; border-radius:8px; text-decoration:none; font-size:0.88rem;">🧱 Abrir 10. Constructor Visual de Pantallas y Tarjetas ➡️</a>
+            </div>
+            <h3>🧩 Asistente de Estructura Kotlin: Describe aquí tu ejercicio y te doy el esquema mental (`1.1`, `1.2`, `1.3`, `1.4`), la relación con clase y el código</h3>
+            <textarea id="homePrompt" class="ai-home-input" placeholder="Escribe qué te pide el enunciado (ej: 'Un taller con coches y motos, que cambie el formulario con when, un switch de urgente y 3 botones abajo para filtrar urgentes, normales o todos en un Grid de 2 columnas')..."></textarea>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                <button type="button" class="ai-home-btn" onclick="generarDesdeHome()">⚡ Cómo estructurarlo (1.1 a 1.4) + Código</button>
+                <a href="pagina9_analizador_enunciados.html#analizador-enunciado" style="color:#38bdf8; font-size:0.88rem; font-weight:700; text-decoration:none;">Abrir versión avanzada con interruptores y 10 plantillas ➡️</a>
+            </div>
+            <div id="homeAiOutput" class="ai-home-result">
+                <div id="homeDiagnostico" style="margin-bottom:14px;"></div>
+                <strong style="color:#38bdf8;">📁 Paso 1.1: Carpeta `modelo` (+ `1.2 datos` si aplica):</strong>
+                <pre><code id="homeCodeModelos"></code></pre>
+                <strong style="color:#38bdf8;">📁 Paso 1.3: Carpeta `ui` (`ViewModel.kt`):</strong>
+                <pre><code id="homeCodeVM"></code></pre>
+                <strong style="color:#38bdf8;">📱 Paso 1.4: Pantalla (`MainActivity.kt`):</strong>
+                <pre><code id="homeCodeUI"></code></pre>
+            </div>
+        </section>
+
+        <script>
+            function generarDesdeHome() {
+                const txt = document.getElementById('homePrompt').value;
+                const res = window.ASISTENTE_ESTRUCTURA.analizarEnunciado(txt, {});
+                document.getElementById('homeDiagnostico').innerHTML = res.guiaPensamientoHTML;
+                document.getElementById('homeCodeModelos').textContent = res.codigoModelos;
+                document.getElementById('homeCodeVM').textContent = res.codigoViewModel;
+                document.getElementById('homeCodeUI').textContent = res.codigoUI;
+                document.getElementById('homeAiOutput').style.display = 'block';
+            }
+        </script>
+
+        <p class="motivation-footer">¡A SEGUIR TRABAJANDO Y DÁNDOLE DURO A LOS EJERCICIOS!</p>
+    </main>
+
+</body>
+</html>

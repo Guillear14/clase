@@ -1,0 +1,2 @@
+Crea aquí los componentes del proyecto, uno por archivo (ver la guía):
+Cabecera.jsx, TarjetaReceta.jsx, Galeria.jsx, FiltroCategorias.jsx y RecetaSorpresa.jsx.

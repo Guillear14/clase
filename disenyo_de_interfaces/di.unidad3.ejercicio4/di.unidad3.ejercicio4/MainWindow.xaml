@@ -1,0 +1,75 @@
+﻿<mah:MetroWindow x:Class="di.unidad3.ejercicio4.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:Fluent="urn:fluent-ribbon"
+        xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"                    
+        xmlns:man="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"   
+        xmlns:mat="http://materialdesigninxaml.net/winfx/xaml/themes"                
+        mc:Ignorable="d"       
+        Title="INVENTARIO MATISSE" Height="450" Width="800">
+    <mah:MetroWindow.RightWindowCommands>
+        <mah:WindowCommands>
+            <!-- Botón de usuario -->
+            <Button >
+                <mat:PackIcon Kind="Account"/>
+            </Button>
+        </mah:WindowCommands>
+    </mah:MetroWindow.RightWindowCommands>
+    <!-- RESOURCES: Este es el "cajón de sastre". Aquí guardamos moldes y cosas que queremos reutilizar sin escribir el código mil veces. -->
+    <mah:MetroWindow.Resources>
+
+        <!-- DATATEMPLATE: Este es el "molde" que le dice al programa cómo tiene que dibujar CADA botón del menú. -->
+        <DataTemplate x:Key="MenuItemTemplateIcon" DataType="{x:Type mah:HamburgerMenuIconItem}">
+
+            <!-- GRID: Es una tabla invisible para ordenar las cosas. Le damos 48 píxeles de alto. -->
+            <Grid Height="48">
+                <!-- Partimos la tabla en dos columnas: una pequeña para el dibujito y el resto para las palabras. -->
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="48" />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+
+                <!-- Columna 0: Aquí se pinta el dibujito (el icono). Lo centramos y lo ponemos de color blanco. -->
+                <ContentControl Grid.Column="0" Content="{Binding Icon}"  HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" />
+
+                <!-- Columna 1: Aquí se pinta el texto (el nombre del botón). Le ponemos tamaño 16 y color blanco. -->
+                <TextBlock Grid.Column="1"  Text="{Binding Label}" VerticalAlignment="Center" FontSize="16"  Foreground="White" />
+            </Grid>
+
+        </DataTemplate>
+    </mah:MetroWindow.Resources>
+
+    <!-- GRID PRINCIPAL: La caja grande donde metemos el menú para que se vea en la pantalla. -->
+    <Grid>
+
+        <!-- EL MENÚ HAMBURGUESA: El jefe. El que dibuja la barra lateral oscura y las tres rayitas. -->
+        <!-- Le decimos que el fondo es gris oscuro (#3B3B3B) y que use el "molde" que creamos arriba tanto para los botones de arriba (ItemTemplate) como para los de abajo (OptionsItemTemplate). -->
+        <mah:HamburgerMenu x:Name="hamMenuPrincipal" 
+                           Foreground="White" PaneBackground="#3B3B3B" 
+                           DisplayMode="CompactInline" 
+                           ItemTemplate="{StaticResource MenuItemTemplateIcon}" 
+                           OptionsItemTemplate="{StaticResource MenuItemTemplateIcon}">
+
+            <!-- ITEMS SOURCE: Aquí metemos la lista de los botones IMPORTANTES. Estos se van a pegar en la parte de ARRIBA del menú. -->
+            <mah:HamburgerMenu.ItemsSource>
+                <mah:HamburgerMenuItemCollection>
+                    <mah:HamburgerMenuIconItem Label="Préstamos" Icon="{mat:PackIcon Kind=Sync}" />
+                    <mah:HamburgerMenuIconItem Label="Búsquedas" Icon="{mat:PackIcon Kind=Magnify}" />
+                    <mah:HamburgerMenuIconItem Label="Artículos" Icon="{mat:PackIcon Kind=Magnify}" />
+                    <mah:HamburgerMenuIconItem Label="Administración" Icon="{mat:PackIcon Kind=Magnify}" />
+                    <mah:HamburgerMenuIconItem Label="Inventario" Icon="{mat:PackIcon Kind=Magnify}" />
+                </mah:HamburgerMenuItemCollection>
+            </mah:HamburgerMenu.ItemsSource>
+
+            <!-- OPTIONS ITEMS SOURCE: Aquí metemos la lista de los botones SECUNDARIOS. El menú los empuja automáticamente a la parte de ABAJO. -->
+            <mah:HamburgerMenu.OptionsItemsSource>
+                <mah:HamburgerMenuItemCollection>
+                    <mah:HamburgerMenuIconItem Label="ayuda" Icon="{mat:PackIcon Kind=Help}"  />
+                </mah:HamburgerMenuItemCollection>
+            </mah:HamburgerMenu.OptionsItemsSource>
+
+        </mah:HamburgerMenu>
+    </Grid>
+</mah:MetroWindow>

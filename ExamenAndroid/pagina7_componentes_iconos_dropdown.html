@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7. Iconos, Strings, Desplegables (DropdownMenu), Diálogos y Temas</title>
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-code: #090d16;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --visual-bg: #064e3b;
+            --visual-border: #10b981;
+            --visual-text: #d1fae5;
+            --warn-bg: #451a03;
+            --warn-border: #f59e0b;
+            --warn-text: #fef3c7;
+            --badge-basic: #22c55e;
+            --badge-mid: #eab308;
+            --badge-pro: #ef4444;
+            --badge-exam: #a855f7;
+            --border-subtle: #334155;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+        .topbar {
+            background-color: #090d16;
+            border-bottom: 2px solid var(--border-subtle);
+            padding: 14px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .home-btn {
+            background-color: var(--accent);
+            color: #090d16;
+            font-weight: 900;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+        .page-links { display: flex; flex-wrap: wrap; gap: 6px; }
+        .page-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-card);
+        }
+        .page-links a.active, .page-links a:hover { color: #fff; border-color: var(--accent); background-color: #1e3a5f; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+        .page-title { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 900; color: var(--accent); margin-bottom: 8px; }
+        .page-subtitle { color: var(--text-muted); font-size: 1.1rem; margin-bottom: 24px; }
+        .quick-index {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 36px;
+        }
+        .quick-index h4 { color: var(--accent); margin-bottom: 10px; font-size: 0.95rem; text-transform: uppercase; }
+        .quick-index-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+        .quick-index-grid a {
+            color: var(--text-main);
+            text-decoration: none;
+            background-color: #090d16;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            border: 1px solid var(--border-subtle);
+        }
+        .quick-index-grid a:hover { border-color: var(--accent); color: var(--accent); }
+        .card-block {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        }
+        .card-block h3 { font-size: 1.35rem; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .badge { font-size: 0.76rem; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; font-weight: 800; color: #090d16; }
+        .badge-basic { background-color: var(--badge-basic); }
+        .badge-mid { background-color: var(--badge-mid); }
+        .badge-pro { background-color: var(--badge-pro); color: #fff; }
+        .badge-exam { background-color: var(--badge-exam); color: #fff; }
+        ul.bullets { list-style: none; margin: 12px 0 18px 0; }
+        ul.bullets li { position: relative; padding-left: 22px; margin-bottom: 8px; color: #e2e8f0; }
+        ul.bullets li::before { content: "▸"; position: absolute; left: 0; color: var(--accent); font-weight: bold; }
+        .prereq-box {
+            background-color: #1e1b4b;
+            border-left: 6px solid #818cf8;
+            color: #e0e7ff;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin: 14px 0;
+        }
+        .prereq-title {
+            color: #a5b4fc;
+            font-weight: 900;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            display: block;
+        }
+        .code-filename {
+            background-color: #162032;
+            color: #93c5fd;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 8px 16px;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            border-bottom: none;
+        }
+        pre {
+            background-color: var(--bg-code);
+            color: #e2e8f0;
+            padding: 18px;
+            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            overflow-x: auto;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+        .code-filename + pre { border-top-left-radius: 0; border-top-right-radius: 0; }
+        p code, li code { background-color: #090d16; color: #7dd3fc; padding: 2px 6px; border-radius: 5px; font-size: 0.9em; }
+        .kw { color: #f472b6; font-weight: bold; }
+        .an { color: #facc15; }
+        .tp { color: #38bdf8; }
+        .st { color: #4ade80; }
+        .cm { color: #64748b; font-style: italic; }
+        .nb { color: #fb923c; }
+        .visual-box {
+            background-color: var(--visual-bg);
+            border-left: 6px solid var(--visual-border);
+            color: var(--visual-text);
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-top: 14px;
+        }
+        .visual-box-title { font-weight: 900; font-size: 0.95rem; text-transform: uppercase; color: #34d399; margin-bottom: 6px; display: block; }
+        .exam-tip {
+            background-color: var(--warn-bg);
+            border-left: 6px solid var(--warn-border);
+            color: var(--warn-text);
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin: 14px 0;
+        }
+        .pager { display: flex; justify-content: space-between; margin-top: 40px; gap: 12px; flex-wrap: wrap; }
+        .pager a { background-color: var(--bg-card); color: var(--accent); text-decoration: none; padding: 14px 22px; border-radius: 10px; border: 2px solid var(--border-subtle); font-weight: 800; }
+        .pager a:hover { border-color: var(--accent); background-color: #1e3a5f; }
+        .motivation-banner { background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%); border-radius: 18px; padding: 36px 24px; text-align: center; margin-top: 48px; }
+        .motivation-banner h2 { font-size: 2rem; font-weight: 900; color: #fff; }
+    </style>
+    <script src="recursos_kotlin/buscador_total.js"></script>
+    <script src="recursos_kotlin/android_studio_theme.js"></script>
+</head>
+<body>
+
+    <nav class="topbar">
+        <a href="index.html" class="home-btn">🏠 Índice Principal</a>
+        <div class="page-links">
+            <a href="pagina1_estructura_mvvm.html">1. MVVM</a>
+            <a href="pagina2_columns_lazycolumns.html">2. Columns/Lazy</a>
+            <a href="pagina3_items_complejos.html">3. Items Complejos</a>
+            <a href="pagina4_grids.html">4. Grids</a>
+            <a href="pagina5_restaurante_practica.html">5. Restaurante</a>
+            <a href="pagina6_colecciones_set.html">6. Sets</a>
+            <a href="pagina7_componentes_iconos_dropdown.html" class="active">7. Componentes</a>
+            <a href="pagina8_ejercicios_clase.html">8. Ejercicios Hechos</a>
+            <a href="pagina9_analizador_enunciados.html">9. Analizador</a>
+            <a href="pagina10_constructor_ui.html" style="border-color:#10b981; color:#34d399;">🧱 10. Constructor Pantalla</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h1 class="page-title">7. Iconos, Strings, Desplegables (DropdownMenu), Diálogos y Temas</h1>
+        <p class="page-subtitle">12 ejemplos completos de recursos, localización, 4 variantes de menús desplegables, controles de formulario, AlertDialog y Shapes, explicados paso a paso y en primera persona.</p>
+
+        <div class="quick-index">
+            <h4>⚡ Saltar directamente al ejemplo:</h4>
+            <div class="quick-index-grid">
+                <a href="#ej1">Ej 1. Iconos (fonts.google.com/icons) e Imágenes</a>
+                <a href="#ej2">Ej 2. Strings y stringResource con Parámetros</a>
+                <a href="#ej3">Ej 3. Traducciones (values-es / values-en) y Moneda</a>
+                <a href="#ej4">Ej 4. DropdownMenu Básico (Botón + Menú)</a>
+                <a href="#ej5">Ej 5. DropdownMenu Conectado al ViewModel</a>
+                <a href="#ej6">Ej 6. DropdownMenu para Filtrar Pedidos</a>
+                <a href="#ej7">Ej 7. ExposedDropdownMenuBox (Caja Desplegable)</a>
+                <a href="#ej8">Ej 8. Checkbox y Switch Personalizados</a>
+                <a href="#ej9">Ej 9. RadioButtons en Grupo (selectableGroup)</a>
+                <a href="#ej10">Ej 10. TextField: Foco, onFocusChanged, isError, Done</a>
+                <a href="#ej11">Ej 11. AlertDialog de Fin/Confirmación (Ud4_Ej3)</a>
+                <a href="#ej12">Ej 12. Temas: Color.kt, Shape.kt y Fuentes Type.kt</a>
+            </div>
+        </div>
+
+        <!-- EJEMPLO 1 -->
+        <div class="card-block" id="ej1">
+            <h3><span class="badge badge-exam">Ejemplo 1</span> Descarga de Iconos e Importación de Imágenes en Android Studio</h3>
+            <div class="exam-tip">
+                <strong>📌 RECORDATORIO OBLIGATORIO PARA EL ALUMNO:</strong><br>
+                Para descargar iconos, utiliza <strong><code>fonts.google.com/icons</code></strong>
+            </div>
+            <ul class="bullets">
+                <li><strong>Para importar imágenes (`.png` / `.jpg` como `hamburguesa.png`, `pizza.png`, `urgente.png`):</strong> Ve a <em>Resource Manager ➔ + ➔ Import Drawables</em>, elige tu archivo, selecciona <strong>QUALIFIER TYPE: <code>Density</code></strong> y <strong>VALUE: <code>No Density</code></strong> (para que Android no la escale ni se vea borrosa, guardándola en `drawable-nodpi`).</li>
+                <li><strong>Para importar iconos vectoriales (`.xml` / `.svg`):</strong> Ve a <em>Resource Manager ➔ + ➔ Vector Asset</em>.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Primero entro en <code>fonts.google.com/icons</code>, busco el icono que necesito (ej. `expand_circle_down` o `delete`) y me lo descargo en formato <strong>Android (XML)</strong> o <strong>SVG</strong>.<br>
+                2. En Android Studio abro la pestaña izquierda <strong>Resource Manager</strong>, pulso el botón <strong>+</strong>: si es una foto `.png` elijo <em>Import Drawables</em> con `Density: No Density` (para meter `hamburguesa.png`), y si es un icono vectorial elijo <em>Vector Asset</em>.<br>
+                3. En mi archivo `.kt` tengo que importar `androidx.compose.ui.res.painterResource`, `androidx.compose.foundation.Image`, `androidx.compose.material3.Icon`, `androidx.compose.ui.layout.ContentScale` y `androidx.compose.ui.draw.clip`.
+            </div>
+            <div class="code-filename">MostrarImagenEIcono.kt (Apuntes Ud2 pág. 31-32)</div>
+<pre><code><span class="cm">// Me creo una función Composable para pintar una foto y un icono uno al lado del otro</span>
+<span class="an">@Composable</span>
+<span class="kw">fun</span> <span class="tp">EjemploImagenYIcono</span>() {
+    <span class="cm">// Abro un Row (fila) centrando verticalmente lo que ponga dentro</span>
+    <span class="tp">Row</span>(verticalAlignment = <span class="tp">Alignment</span>.CenterVertically) {
+        <span class="cm">// 1. Pinto una imagen normal .png usando el componente Image(...)</span>
+        <span class="tp">Image</span>(
+            <span class="cm">// Con painterResource(...) cargo mi foto R.drawable.hamburguesa desde la carpeta res/drawable</span>
+            painter = painterResource(id = R.drawable.hamburguesa),
+            <span class="cm">// Pongo una descripción para accesibilidad (o pongo null si el dibujo es puramente decorativo)</span>
+            contentDescription = <span class="st">"Hamburguesa"</span>,
+            <span class="cm">// Uso ContentScale.Crop para que la foto rellene todo el hueco recortando los bordes si sobra</span>
+            contentScale = <span class="tp">ContentScale</span>.Crop,
+            <span class="cm">// alpha controla la transparencia: 1.0f es totalmente opaca y 0.5f sería medio transparente</span>
+            alpha = <span class="nb">1.0f</span>,
+            <span class="cm">// Le doy un tamaño cuadrado de 64.dp y con .clip(CircleShape) la recorto en forma de círculo perfecto</span>
+            modifier = <span class="tp">Modifier</span>.size(<span class="nb">64</span>.dp).clip(<span class="tp">CircleShape</span>)
+        )
+
+        <span class="cm">// 2. Pinto un icono vectorial descargado de fonts.google.com/icons usando Icon(...)</span>
+        <span class="tp">Icon</span>(
+            <span class="cm">// Cargo el archivo XML del icono que metí en res/drawable</span>
+            painter = painterResource(id = R.drawable.expand_circle_down),
+            <span class="cm">// Descripción del icono para lectores de pantalla</span>
+            contentDescription = <span class="st">"Abrir desplegable"</span>,
+            <span class="cm">// Con 'tint' pinto el icono del color que yo quiera (aquí uso el color primario de mi tema MaterialTheme)</span>
+            tint = <span class="tp">MaterialTheme</span>.colorScheme.primary
+        )
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Dibuja a la izquierda la foto de la hamburguesa recortada perfectamente en un círculo de 64dp y a su derecha el icono de flecha teñido con el color primario del tema.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 2 -->
+        <div class="card-block" id="ej2">
+            <h3><span class="badge badge-basic">Ejemplo 2</span> Uso de <code>stringResource(R.string...)</code> (Básico y con Parámetros)</h3>
+            <ul class="bullets">
+                <li><strong>Atajo en el examen:</strong> Escribe `Text("Mi texto")`, pon el cursor encima del texto, pulsa <strong><code>Alt + Enter</code></strong> (o haz clic en la bombilla) ➔ <strong>Extract string resource</strong> ➔ <strong>OK</strong>.</li>
+                <li>Si el string tiene un hueco para una variable (ej. `%s` para texto o `%d` para entero), pásale la variable como segundo parámetro: <code>stringResource(R.string.puntos, puntos)</code>.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Primero abro el archivo <code>app/res/values/strings.xml</code> y añado ahí mis etiquetas <code>&lt;string name="..."&gt;...&lt;/string&gt;</code> (o uso el atajo <code>Alt + Enter</code> ➔ <em>Extract string resource</em> desde el código Kotlin).<br>
+                2. En mi archivo `.kt` tengo que importar `import androidx.compose.ui.res.stringResource` y `import com.example.miapp.R` (el `R` de mi propio paquete, nunca `android.R`).
+            </div>
+            <div class="code-filename">res/values/strings.xml + Uso en Kotlin (Ud4_Ejemplo3 y Ud2_Ejercicio1)</div>
+<pre><code><span class="cm">&lt;!-- ==================== PASO 1: En mi archivo res/values/strings.xml ==================== --&gt;</span>
+&lt;resources&gt;
+    <span class="cm">&lt;!-- Texto normal fijo sin variables --&gt;</span>
+    &lt;string name=<span class="st">"app_restaurante"</span>&gt;Restaurante DAM&lt;/string&gt;
+    <span class="cm">&lt;!-- Texto con %d porque ahí voy a inyectar un número entero (Int) --&gt;</span>
+    &lt;string name=<span class="st">"puntuacion"</span>&gt;Puntuación: %d&lt;/string&gt;
+    <span class="cm">&lt;!-- Texto con %s porque ahí voy a inyectar una cadena de texto (String) --&gt;</span>
+    &lt;string name=<span class="st">"precio_iva"</span>&gt;Precio con IVA: %s&lt;/string&gt;
+&lt;/resources&gt;
+
+<span class="cm">// ==================== PASO 2: En mi archivo de interfaz .kt ====================</span>
+<span class="an">@Composable</span>
+<span class="kw">fun</span> <span class="tp">TextosLocalizados</span>(puntos: <span class="tp">Int</span>, precioFormateado: <span class="tp">String</span>) {
+    <span class="cm">// Abro una columna para poner los 3 textos uno debajo de otro</span>
+    <span class="tp">Column</span> {
+        <span class="cm">// 1. Leo un string normal sin parámetros desde strings.xml usando stringResource(...)</span>
+        <span class="tp">Text</span>(text = stringResource(R.string.app_restaurante))
+        <span class="cm">// 2. Leo el string 'puntuacion' y le paso la variable 'puntos' después de la coma para que rellene el hueco %d</span>
+        <span class="tp">Text</span>(text = stringResource(R.string.puntuacion, puntos))
+        <span class="cm">// 3. Leo el string 'precio_iva' y le paso 'precioFormateado' después de la coma para que rellene el hueco %s</span>
+        <span class="tp">Text</span>(text = stringResource(R.string.precio_iva, precioFormateado))
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Dibuja tres líneas de texto sustituyendo automáticamente `%d` y `%s` por los valores reales: <strong>"Restaurante DAM"</strong>, <strong>"Puntuación: 15"</strong> y <strong>"Precio con IVA: 12,10 €"</strong>.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 3 -->
+        <div class="card-block" id="ej3">
+            <h3><span class="badge badge-mid">Ejemplo 3</span> Localización en Varios Idiomas y Moneda Local (<code>Ud2_Ejercicio1</code>)</h3>
+            <ul class="bullets">
+                <li>Para preparar la app para varios idiomas: clic derecho sobre <code>res/values/strings.xml</code> ➔ <strong>Open Translations Editor</strong> ➔ pulsa el icono del globo terráqueo 🌍 y añade `Spanish (es)` o `English (en)`.</li>
+                <li>Para formatear un precio `Double` con el símbolo de moneda del país del móvil (`€` o `$`), usa <code>NumberFormat.getCurrencyInstance().format(precio)</code>.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Haber añadido `import java.text.NumberFormat` arriba del archivo Kotlin donde vaya a calcular el precio.<br>
+                2. Si el profesor pide que los textos cambien en inglés y español, haber creado desde el <em>Translations Editor</em> el archivo `strings.xml (es)` y `strings.xml (en)`.
+            </div>
+            <div class="code-filename">CalcularPrecioMonedaLocal.kt (Oficial Ud2_Ejercicio1)</div>
+<pre><code><span class="cm">// Importo la clase NumberFormat de Java que formatea monedas automáticamente según el idioma del móvil</span>
+<span class="kw">import</span> java.text.NumberFormat
+
+<span class="cm">// Me creo una función que recibe el precio sin IVA y el porcentaje de IVA (en Double) y me devuelve un String ya con el símbolo € o $</span>
+<span class="kw">private fun</span> calcularPrecioConIva(precioBase: <span class="tp">Double</span>, porcentajeIva: <span class="tp">Double</span>): <span class="tp">String</span> {
+    <span class="cm">// Calculo matemáticamente el precio total sumándole al precioBase su porcentaje de IVA</span>
+    <span class="kw">val</span> total = precioBase + (porcentajeIva / <span class="nb">100</span> * precioBase)
+    <span class="cm">// Uso NumberFormat.getCurrencyInstance().format(total) para que redondee a 2 decimales y le ponga "€" en España o "$" en EE.UU.</span>
+    <span class="kw">return</span> <span class="tp">NumberFormat</span>.getCurrencyInstance().format(total)
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Formatea cualquier número decimal con 2 decimales y el símbolo de divisa oficial del idioma configurado en los ajustes de Android del teléfono.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 4 -->
+        <div class="card-block" id="ej4">
+            <h3><span class="badge badge-basic">Ejemplo 4</span> Desplegable Básico (<code>DropdownMenu</code> con Botón)</h3>
+            <ul class="bullets">
+                <li>Usa una variable booleana <code>var expandido by remember { mutableStateOf(false) }</code>.</li>
+                <li>Mete siempre el `Button` y el `DropdownMenu` dentro de un mismo <code>Box { ... }</code> para que la lista desplegable salga pegada al botón.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Importar en mi archivo de UI: `androidx.compose.material3.DropdownMenu`, `androidx.compose.material3.DropdownMenuItem`, `androidx.compose.foundation.layout.Box` y los `remember` / `mutableStateOf` / `getValue` / `setValue` de `androidx.compose.runtime`.<br>
+                2. No necesito configurar nada en Gradle porque `DropdownMenu` viene incluido en Material 3.
+            </div>
+            <div class="code-filename">DropdownBasico.kt</div>
+<pre><code><span class="cm">// Me creo un Composable con un botón que al pulsarlo abre una lista desplegable</span>
+<span class="an">@Composable</span>
+<span class="kw">fun</span> <span class="tp">DesplegableBasico</span>() {
+    <span class="cm">// 1. Me creo una variable booleana 'expandido' en false: cuando sea true el menú se abre, cuando sea false se esconde</span>
+    <span class="kw">var</span> expandido <span class="kw">by</span> remember { mutableStateOf(<span class="kw">false</span>) }
+    <span class="cm">// 2. Me creo la lista con las opciones que quiero que salgan dentro del desplegable</span>
+    <span class="kw">val</span> carnes = listOf(<span class="st">"Pollo"</span>, <span class="st">"Ternera"</span>, <span class="st">"Cerdo Ibérico"</span>, <span class="st">"Vegana"</span>)
+    <span class="cm">// 3. Guardo cuál de las opciones está elegida ahora mismo (empiezo con la primera: carnes[0], que es "Pollo")</span>
+    <span class="kw">var</span> carneElegida <span class="kw">by</span> remember { mutableStateOf(carnes[<span class="nb">0</span>]) }
+
+    <span class="cm">// ¡MUY IMPORTANTE! Envuelvo el Button y el DropdownMenu juntos dentro de un Box para que el menú se abra pegado debajo del botón</span>
+    <span class="tp">Box</span> {
+        <span class="cm">// Cuando el usuario pulsa el botón, pongo expandido = true para que se abra el menú desplegable</span>
+        <span class="tp">Button</span>(onClick = { expandido = <span class="kw">true</span> }) {
+            <span class="cm">// En el texto del botón muestro la carne que hay elegida actualmente</span>
+            <span class="tp">Text</span>(text = <span class="st">"Tipo de carne: $carneElegida ▼"</span>)
+        }
+
+        <span class="cm">// Aquí declaro el menú desplegable flotante</span>
+        <span class="tp">DropdownMenu</span>(
+            <span class="cm">// Le paso mi variable booleana 'expandido' para que sepa si tiene que estar abierto o cerrado</span>
+            expanded = expandido,
+            <span class="cm">// onDismissRequest se ejecuta si el usuario toca fuera del menú: pongo expandido = false para que se cierre</span>
+            onDismissRequest = { expandido = <span class="kw">false</span> }
+        ) {
+            <span class="cm">// Recorro mi lista de carnes con .forEach para crear una fila clicable por cada carne</span>
+            carnes.forEach { opcion -&gt;
+                <span class="tp">DropdownMenuItem</span>(
+                    <span class="cm">// El texto que se lee en esa fila del desplegable</span>
+                    text = { <span class="tp">Text</span>(text = opcion) },
+                    <span class="cm">// Qué pasa cuando el usuario toca esta opción concreta del menú:</span>
+                    onClick = {
+                        <span class="cm">// 1º Guardo la opción tocada en mi variable carneElegida</span>
+                        carneElegida = opcion
+                        <span class="cm">// 2º Cierro el menú desplegable poniendo expandido = false</span>
+                        expandido = <span class="kw">false</span>
+                    }
+                )
+            }
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Dibuja un botón azul que dice <strong>"Tipo de carne: Pollo ▼"</strong>. Al tocarlo, se abre una ventana flotante blanca/oscura justo debajo con las 4 opciones (`Pollo`, `Ternera`, `Cerdo Ibérico`, `Vegana`). Al tocar "Ternera", la ventana flotante se cierra sola y el botón pasa a poner <strong>"Tipo de carne: Ternera ▼"</strong>.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 5 -->
+        <div class="card-block" id="ej5">
+            <h3><span class="badge badge-mid">Ejemplo 5</span> Desplegable Intermedio Conectado al <code>ViewModel</code> (Tamaño o Módulo)</h3>
+            <ul class="bullets">
+                <li>Recibe el valor actual desde el `ViewModel` (`valorActual`) y avisa al `ViewModel` mediante la lambda `onValorElegido(opcion)`.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. En mi `ViewModel` (por ejemplo `TareaViewModel` o `RestauranteViewModel`) tengo que tener creada la variable `var modulo by mutableStateOf("")` y su función `fun actualizarModulo(m: String) { modulo = m }`.<br>
+                2. Desde mi pantalla principal llamo a este Composable pasándole `moduloActual = vm.modulo` y `onModuloSeleccionado = { vm.actualizarModulo(it) }`.
+            </div>
+            <div class="code-filename">DropdownConViewModel.kt</div>
+<pre><code><span class="cm">// Me creo un Composable reutilizable que recibe el valor del ViewModel y le avisa cuando el usuario elige otro en el desplegable</span>
+<span class="an">@Composable</span>
+<span class="kw">fun</span> <span class="tp">SelectorModuloDropdown</span>(
+    <span class="cm">// Recibo qué módulo hay seleccionado ahora mismo en el ViewModel</span>
+    moduloActual: <span class="tp">String</span>,
+    <span class="cm">// Recibo la lista de opciones (le pongo por defecto las 4 asignaturas de DAM)</span>
+    listaModulos: <span class="tp">List</span>&lt;<span class="tp">String</span>&gt; = listOf(<span class="st">"AD"</span>, <span class="st">"DI"</span>, <span class="st">"PMDM"</span>, <span class="st">"PSP"</span>),
+    <span class="cm">// Recibo la función lambda para avisar al ViewModel cuando el usuario toque una opción</span>
+    onModuloSeleccionado: (<span class="tp">String</span>) -&gt; <span class="tp">Unit</span>
+) {
+    <span class="cm">// Variable local booleana solo para saber si la ventanita del desplegable está abierta o cerrada</span>
+    <span class="kw">var</span> abierto <span class="kw">by</span> remember { mutableStateOf(<span class="kw">false</span>) }
+
+    <span class="cm">// Pongo una fila para mostrar el texto "Módulo: " a la izquierda y el botón desplegable a la derecha</span>
+    <span class="tp">Row</span>(verticalAlignment = <span class="tp">Alignment</span>.CenterVertically) {
+        <span class="tp">Text</span>(<span class="st">"Módulo: "</span>, style = <span class="tp">MaterialTheme</span>.typography.titleMedium)
+        <span class="tp">Spacer</span>(<span class="tp">Modifier</span>.width(<span class="nb">8</span>.dp))
+
+        <span class="cm">// Meto el OutlinedButton y el DropdownMenu juntos en un Box</span>
+        <span class="tp">Box</span> {
+            <span class="cm">// Al pulsar el botón, abro el desplegable poniendo abierto = true</span>
+            <span class="tp">OutlinedButton</span>(onClick = { abierto = <span class="kw">true</span> }) {
+                <span class="cm">// Si aún no se ha elegido ningún módulo (está vacío), muestro "Elegir módulo ▼"; si ya hay uno, lo muestro</span>
+                <span class="tp">Text</span>(text = <span class="kw">if</span> (moduloActual.isEmpty()) <span class="st">"Elegir módulo ▼"</span> <span class="kw">else</span> <span class="st">"$moduloActual ▼"</span>)
+            }
+            <span class="cm">// Menú desplegable controlado por la variable 'abierto'</span>
+            <span class="tp">DropdownMenu</span>(
+                expanded = abierto,
+                onDismissRequest = { abierto = <span class="kw">false</span> }
+            ) {
+                <span class="cm">// Recorro cada asignatura de la lista</span>
+                listaModulos.forEach { mod -&gt;
+                    <span class="tp">DropdownMenuItem</span>(
+                        text = { <span class="tp">Text</span>(mod) },
+                        onClick = {
+                            <span class="cm">// Llamo a la lambda pasándole 'mod' para que el ViewModel guarde la asignatura elegida</span>
+                            onModuloSeleccionado(mod)
+                            <span class="cm">// Y cierro el desplegable</span>
+                            abierto = <span class="kw">false</span>
+                        }
+                    )
+                }
+            }
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Dibuja en una fila la etiqueta <strong>"Módulo:"</strong> seguida de un botón con borde (`OutlinedButton`) que despliega las asignaturas (`AD`, `DI`, `PMDM`, `PSP`) y guarda la elegida directamente en el `TareaViewModel`.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 6 -->
+        <div class="card-block" id="ej6">
+            <h3><span class="badge badge-exam">Ejemplo 6</span> Desplegable para Filtrar la Lista del Examen (Urgentes / Normales / Todos)</h3>
+            <ul class="bullets">
+                <li>Si en el examen te piden que el filtro de la lista (`Solo Urgentes`, `Solo Normales`, `Todos`) se elija desde un desplegable en vez de botones sueltos, usa este bloque.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Tener en mi `RestauranteViewModel` (o `TareaViewModel`) las 3 funciones de filtrado que hicimos en la página 5 (Bloque 5): `mostrarTodos()`, `mostrarSoloUrgentes()` y `mostrarSoloNormales()`.<br>
+                2. Tener en mi `UIState` la propiedad `filtroSeleccionado: String = "TODOS"` para pasársela a `filtroActual`.
+            </div>
+            <div class="code-filename">DropdownFiltroPedidos.kt</div>
+<pre><code><span class="cm">// Me creo un desplegable específico para filtrar la lista del LazyColumn entre Todos, Urgentes y Normales</span>
+<span class="an">@Composable</span>
+<span class="kw">fun</span> <span class="tp">MenuDesplegableFiltro</span>(
+    <span class="cm">// Recibo el nombre del filtro que está puesto ahora mismo ("TODOS", "URGENTES" o "NORMALES")</span>
+    filtroActual: <span class="tp">String</span>,
+    <span class="cm">// Recibo las 3 acciones que llaman a las funciones de filtrado de mi ViewModel</span>
+    onVerTodos: () -&gt; <span class="tp">Unit</span>,
+    onVerUrgentes: () -&gt; <span class="tp">Unit</span>,
+    onVerNormales: () -&gt; <span class="tp">Unit</span>
+) {
+    <span class="cm">// Variable booleana para abrir y cerrar el menú desplegable</span>
+    <span class="kw">var</span> expandido <span class="kw">by</span> remember { mutableStateOf(<span class="kw">false</span>) }
+
+    <span class="cm">// Uso un Box de ancho completo para contener el botón y su menú</span>
+    <span class="tp">Box</span>(modifier = <span class="tp">Modifier</span>.fillMaxWidth().padding(<span class="nb">8</span>.dp)) {
+        <span class="cm">// Botón ancho que muestra qué filtro está activo y al tocarlo abre el menú</span>
+        <span class="tp">Button</span>(
+            onClick = { expandido = <span class="kw">true</span> },
+            modifier = <span class="tp">Modifier</span>.fillMaxWidth()
+        ) {
+            <span class="tp">Text</span>(<span class="st">"Filtro activo: $filtroActual (Toca para cambiar) ▼"</span>)
+        }
+
+        <span class="cm">// Menú flotante con las 3 opciones de filtro</span>
+        <span class="tp">DropdownMenu</span>(
+            expanded = expandido,
+            onDismissRequest = { expandido = <span class="kw">false</span> }
+        ) {
+            <span class="cm">// Opción 1: Mostrar todos los pedidos</span>
+            <span class="tp">DropdownMenuItem</span>(
+                text = { <span class="tp">Text</span>(<span class="st">"📋 Mostrar TODOS los pedidos"</span>) },
+                onClick = {
+                    <span class="cm">// Llamo a la función del ViewModel para ver todos y cierro el desplegable</span>
+                    onVerTodos()
+                    expandido = <span class="kw">false</span>
+                }
+            )
+            <span class="cm">// Pongo una línea divisoria horizontal para separar "Todos" de los filtros específicos</span>
+            <span class="tp">HorizontalDivider</span>()
+            <span class="cm">// Opción 2: Mostrar solo los pedidos urgentes</span>
+            <span class="tp">DropdownMenuItem</span>(
+                text = { <span class="tp">Text</span>(<span class="st">"🔥 Mostrar SOLO URGENTES"</span>) },
+                onClick = {
+                    onVerUrgentes()
+                    expandido = <span class="kw">false</span>
+                }
+            )
+            <span class="cm">// Opción 3: Mostrar solo los pedidos normales</span>
+            <span class="tp">DropdownMenuItem</span>(
+                text = { <span class="tp">Text</span>(<span class="st">"✅ Mostrar SOLO NORMALES"</span>) },
+                onClick = {
+                    onVerNormales()
+                    expandido = <span class="kw">false</span>
+                }
+            )
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Dibuja un botón ancho de lado a lado que indica qué filtro está puesto. Al tocarlo, despliega un menú con línea separadora entre "Mostrar TODOS" y las opciones de "SOLO URGENTES" y "SOLO NORMALES", actualizando la `LazyColumn` en cuanto eliges uno.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 7 -->
+        <div class="card-block" id="ej7">
+            <h3><span class="badge badge-pro">Ejemplo 7</span> Caja de Texto Desplegable Oficial de Material 3 (<code>ExposedDropdownMenuBox</code>)</h3>
+            <ul class="bullets">
+                <li>Es la variante más profesional: un `OutlinedTextField` de solo lectura (`readOnly = true`) con el icono de flecha que gira automáticamente al abrirse.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Tengo que poner justo encima de mi función `@Composable` la anotación <code>@OptIn(ExperimentalMaterial3Api::class)</code> porque `ExposedDropdownMenuBox` la exige en Material 3.<br>
+                2. Importar `androidx.compose.material3.ExposedDropdownMenuBox`, `androidx.compose.material3.ExposedDropdownMenuDefaults` y `androidx.compose.material3.ExperimentalMaterial3Api`.
+            </div>
+            <div class="code-filename">ExposedDropdownMaterial3.kt</div>
+<pre><code><span class="cm">// Pongo @OptIn(ExperimentalMaterial3Api::class) porque ExposedDropdownMenuBox es una API experimental de Material 3</span>
+<span class="an">@OptIn</span>(<span class="tp">ExperimentalMaterial3Api</span>::<span class="kw">class</span>)
+<span class="an">@Composable</span>
+<span class="kw">fun</span> <span class="tp">CampoDesplegableRestaurante</span>(
+    <span class="cm">// Lista de opciones que van a salir en el desplegable</span>
+    opciones: <span class="tp">List</span>&lt;<span class="tp">String</span>&gt; = listOf(<span class="st">"Pequeña"</span>, <span class="st">"Mediana"</span>, <span class="st">"Grande"</span>),
+    <span class="cm">// Opción actualmente seleccionada en el ViewModel</span>
+    seleccionada: <span class="tp">String</span>,
+    <span class="cm">// Función lambda para mandar la nueva opción elegida al ViewModel</span>
+    onSeleccionar: (<span class="tp">String</span>) -&gt; <span class="tp">Unit</span>
+) {
+    <span class="cm">// Variable booleana que controla si la lista desplegable está abierta o cerrada</span>
+    <span class="kw">var</span> expandido <span class="kw">by</span> remember { mutableStateOf(<span class="kw">false</span>) }
+
+    <span class="cm">// Contenedor especial de Material 3 que convierte un TextField en un menú desplegable</span>
+    <span class="tp">ExposedDropdownMenuBox</span>(
+        expanded = expandido,
+        <span class="cm">// Cada vez que toco la caja, invierto el valor de expandido (!expandido) para abrirla o cerrarla</span>
+        onExpandedChange = { expandido = !expandido }
+    ) {
+        <span class="cm">// Caja de texto que hace de cabecera del desplegable</span>
+        <span class="tp">OutlinedTextField</span>(
+            value = seleccionada,
+            onValueChange = {},
+            <span class="cm">// Pongo readOnly = true para que al tocarla NO se abra el teclado de escribir, sino solo el menú desplegable</span>
+            readOnly = <span class="kw">true</span>,
+            label = { <span class="tp">Text</span>(<span class="st">"Tamaño de la Pizza"</span>) },
+            <span class="cm">// Esto dibuja automáticamente la flechita de la derecha que apunta hacia abajo o hacia arriba según 'expandido'</span>
+            trailingIcon = { <span class="tp">ExposedDropdownMenuDefaults</span>.TrailingIcon(expanded = expandido) },
+            <span class="cm">// ¡OBLIGATORIO! .menuAnchor() engancha el menú desplegable exactamente a esta caja de texto</span>
+            modifier = <span class="tp">Modifier</span>.menuAnchor()
+        )
+
+        <span class="cm">// Lista desplegable que se abre debajo del OutlinedTextField</span>
+        <span class="tp">ExposedDropdownMenu</span>(
+            expanded = expandido,
+            onDismissRequest = { expandido = <span class="kw">false</span> }
+        ) {
+            <span class="cm">// Recorro cada tamaño ("Pequeña", "Mediana", "Grande")</span>
+            opciones.forEach { tam -&gt;
+                <span class="tp">DropdownMenuItem</span>(
+                    text = { <span class="tp">Text</span>(tam) },
+                    onClick = {
+                        <span class="cm">// Aviso al ViewModel del nuevo tamaño y cierro el desplegable</span>
+                        onSeleccionar(tam)
+                        expandido = <span class="kw">false</span>
+                    }
+                )
+            }
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Se ve como un campo de texto con borde y etiqueta superior "Tamaño de la Pizza" con una flechita a la derecha. Al tocarlo, la flecha apunta hacia arriba y se despliega la lista de tamaños exactamente del mismo ancho que la caja de texto.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 8 -->
+        <div class="card-block" id="ej8">
+            <h3><span class="badge badge-basic">Ejemplo 8</span> <code>Checkbox</code> y <code>Switch</code> con Colores Personalizados (<code>TareaDeCasa</code>)</h3>
+            <ul class="bullets">
+                <li>Ambos reciben un booleano en <code>checked</code> y devuelven el nuevo booleano en <code>onCheckedChange = { ... }</code>.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Tener en mi `ViewModel` dos variables booleanas (ej. `var conQueso by mutableStateOf(false)` y `var esUrgente by mutableStateOf(false)`) con sus funciones `actualizarQueso(Boolean)` y `actualizarUrgente(Boolean)`.<br>
+                2. Importar `androidx.compose.material3.Checkbox`, `androidx.compose.material3.CheckboxDefaults` y `androidx.compose.material3.Switch`.
+            </div>
+            <div class="code-filename">CheckboxYSwitch.kt</div>
+<pre><code><span class="cm">// Creo una fila horizontal centrada verticalmente para poner el Checkbox y el Switch</span>
+<span class="tp">Row</span>(verticalAlignment = <span class="tp">Alignment</span>.CenterVertically) {
+    <span class="cm">// 1. CHECKBOX (Casilla cuadrada de verificación)</span>
+    <span class="tp">Checkbox</span>(
+        <span class="cm">// Le paso el booleano actual (true si está marcada, false si está vacía)</span>
+        checked = conQueso,
+        <span class="cm">// Cuando el usuario la toca, 'it' trae el nuevo booleano y se lo paso al ViewModel</span>
+        onCheckedChange = { vm.actualizarQueso(it) },
+        <span class="cm">// Opcional: personalizo los colores para que al marcarla se ponga roja con el tic blanco</span>
+        colors = <span class="tp">CheckboxDefaults</span>.colors(
+            checkedColor = <span class="tp">Color</span>.Red,
+            checkmarkColor = <span class="tp">Color</span>.White
+        )
+    )
+    <span class="cm">// Texto descriptivo al lado de la casilla Checkbox</span>
+    <span class="tp">Text</span>(<span class="st">"Con Queso"</span>)
+
+    <span class="cm">// Dejo 20.dp de separación horizontal entre el Checkbox y el Switch</span>
+    <span class="tp">Spacer</span>(<span class="tp">Modifier</span>.width(<span class="nb">20</span>.dp))
+
+    <span class="cm">// 2. SWITCH (Interruptor deslizante de encendido/apagado)</span>
+    <span class="tp">Text</span>(<span class="st">"Urgente"</span>)
+    <span class="tp">Spacer</span>(<span class="tp">Modifier</span>.width(<span class="nb">8</span>.dp))
+    <span class="tp">Switch</span>(
+        <span class="cm">// Le paso el booleano actual de si el pedido es urgente</span>
+        checked = esUrgente,
+        <span class="cm">// Cuando el usuario mueve el interruptor, actualizo el booleano en el ViewModel</span>
+        onCheckedChange = { vm.actualizarUrgente(it) }
+    )
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                A la izquierda dibuja una casilla cuadrada que al marcarla se rellena de color rojo con un tic blanco dentro ("Con Queso"). A la derecha dibuja el texto "Urgente" junto a un interruptor tipo píldora que se desliza de izquierda a derecha.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 9 -->
+        <div class="card-block" id="ej9">
+            <h3><span class="badge badge-mid">Ejemplo 9</span> Grupo de <code>RadioButton</code> con <code>selectableGroup()</code> (Oficial <code>Ud2_Ejercicio1</code> y <code>Ud4_EjercicioTarea</code>)</h3>
+            <ul class="bullets">
+                <li>Recorre una lista de opciones con <code>.forEach { opcion -&gt; ... }</code> para no repetir código.</li>
+                <li>Al poner <code>Modifier.selectable(...)</code> en el `Row`, el usuario puede pulsar tanto en el círculo como en la palabra de al lado.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Importar `androidx.compose.foundation.selection.selectable`, `androidx.compose.foundation.selection.selectableGroup` y `androidx.compose.material3.RadioButton`.<br>
+                2. Tener en mi `ViewModel` un `String` que guarde qué opción está seleccionada (ej. `var opcionElegida by mutableStateOf("Pequeña")`).
+            </div>
+            <div class="code-filename">GrupoRadioButtons.kt</div>
+<pre><code><span class="cm">// Me creo la lista con los textos de las opciones que quiero dar a elegir</span>
+<span class="kw">val</span> listaOpciones = listOf(<span class="st">"Pequeña"</span>, <span class="st">"Mediana"</span>, <span class="st">"Grande"</span>)
+
+<span class="cm">// Creo una fila horizontal que agrupa todos los RadioButtons</span>
+<span class="tp">Row</span>(
+    <span class="cm">// Pongo .selectableGroup() para que Android sepa que estos botones son excluyentes entre sí</span>
+    modifier = <span class="tp">Modifier</span>.selectableGroup().fillMaxWidth(),
+    horizontalArrangement = <span class="tp">Arrangement</span>.Center
+) {
+    <span class="cm">// Recorro mi lista de opciones con .forEach para no tener que copiar y pegar 3 veces el RadioButton</span>
+    listaOpciones.forEach { opcion -&gt;
+        <span class="cm">// Por cada opción creo un Row pequeño que junta el circulito y su texto</span>
+        <span class="tp">Row</span>(
+            modifier = <span class="tp">Modifier</span>
+                <span class="cm">// Pongo .selectable en toda la fila pequeña para que al tocar la palabra también se marque el círculo</span>
+                .selectable(
+                    selected = (opcion == opcionElegida),
+                    onClick = { onCambiarOpcion(opcion) }
+                )
+                .padding(horizontal = <span class="nb">8</span>.dp),
+            verticalAlignment = <span class="tp">Alignment</span>.CenterVertically
+        ) {
+            <span class="cm">// El circulito estará relleno (selected = true) únicamente si 'opcion' es igual a 'opcionElegida'</span>
+            <span class="tp">RadioButton</span>(
+                selected = (opcion == opcionElegida),
+                onClick = { onCambiarOpcion(opcion) }
+            )
+            <span class="cm">// Pinto el nombre de la opción al lado del círculo</span>
+            <span class="tp">Text</span>(text = opcion)
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Dibuja los 3 círculos de selección (`Pequeña`, `Mediana`, `Grande`) en una fila centrada. Solo uno puede estar relleno a la vez: al tocar cualquiera de ellos, se desmarca el anterior automáticamente.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 10 -->
+        <div class="card-block" id="ej10">
+            <h3><span class="badge badge-pro">Ejemplo 10</span> Trucos Oficiales de <code>OutlinedTextField</code>: <code>FocusRequester</code>, <code>onFocusChanged</code>, <code>isError</code> e <code>ImeAction.Done</code></h3>
+            <ul class="bullets">
+                <li>Estos 4 detalles aparecen en las soluciones del profesor (`Ud4_Ejemplo2`, `Ud4_Ejemplo3` y `Ud4_EjercicioTarea`):</li>
+                <li>1. <code>FocusRequester</code>: Devuelve el cursor al primer `TextField` tras pulsar el botón "Insertar".</li>
+                <li>2. <code>onFocusChanged</code>: Vacía el `TextField` automáticamente cuando el usuario hace clic en él para escribir.</li>
+                <li>3. <code>isError = true</code>: Pone el borde y la etiqueta del `TextField` en color rojo si el dato es inválido.</li>
+                <li>4. <code>ImeAction.Done</code> + <code>KeyboardActions</code>: Ejecuta la acción al pulsar el botón "✔️" del teclado del móvil.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Importar arriba del archivo: `androidx.compose.ui.focus.FocusRequester`, `androidx.compose.ui.focus.focusRequester`, `androidx.compose.ui.focus.onFocusChanged`, `androidx.compose.foundation.text.KeyboardOptions`, `androidx.compose.foundation.text.KeyboardActions`, `androidx.compose.ui.text.input.ImeAction` y `androidx.compose.ui.text.input.KeyboardType`.
+            </div>
+            <div class="code-filename">TrucosTextFieldProfesor.kt</div>
+<pre><code><span class="cm">// 1. Primero me creo el objeto FocusRequester con remember arriba en mi función Composable</span>
+<span class="kw">val</span> focusRequester = remember { <span class="tp">FocusRequester</span>() }
+
+<span class="cm">// 2. Pinto mi caja de texto OutlinedTextField con todos los extras de clase</span>
+<span class="tp">OutlinedTextField</span>(
+    value = texto,
+    onValueChange = { onTextoChange(it) },
+    label = { <span class="tp">Text</span>(<span class="st">"Título o Cantidad"</span>) },
+    singleLine = <span class="kw">true</span>,
+    <span class="cm">// Si 'hayError' es true, el borde de la caja y el título se ponen rojos automáticamente</span>
+    isError = hayError,
+    <span class="cm">// Configuro el teclado del móvil: tipo texto (o Number) y que el botón de abajo a la derecha sea un tic de "Hecho" (ImeAction.Done)</span>
+    keyboardOptions = <span class="tp">KeyboardOptions</span>.Default.copy(
+        keyboardType = <span class="tp">KeyboardType</span>.Text,
+        imeAction = <span class="tp">ImeAction</span>.Done
+    ),
+    <span class="cm">// Indico qué código quiero ejecutar cuando el usuario pulse ese botón "Hecho" (✔️) del teclado</span>
+    keyboardActions = <span class="tp">KeyboardActions</span>(
+        onDone = { onGuardar() }
+    ),
+    modifier = <span class="tp">Modifier</span>
+        <span class="cm">// Engancho mi focusRequester a esta caja de texto para poder mandarle el cursor cuando yo quiera</span>
+        .focusRequester(focusRequester)
+        <span class="cm">// onFocusChanged detecta cuándo el usuario toca esta caja para empezar a escribir</span>
+        .onFocusChanged { focus -&gt;
+            <span class="kw">if</span> (focus.isFocused) { <span class="cm">/* Si quiero vaciar el campo al tocarlo, llamo aquí a mi función del ViewModel */</span> }
+        }
+)
+
+<span class="cm">// 3. En el botón de Insertar, además de guardar, llamo a focusRequester.requestFocus()</span>
+<span class="tp">Button</span>(onClick = {
+    <span class="cm">// Primero guardo el pedido o tarea en el ViewModel</span>
+    onGuardar()
+    <span class="cm">// Y acto seguido devuelvo el cursor parpadeante a la caja de texto de arriba automáticamente</span>
+    focusRequester.requestFocus()
+}) {
+    <span class="tp">Text</span>(<span class="st">"Insertar"</span>)
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Cuando el usuario pulsa "Insertar", además de guardarse el pedido en la lista, el cursor parpadeante salta solo de vuelta a la primera caja de texto para que pueda escribir el siguiente pedido sin tener que tocarla. Si `isError` es verdadero, toda la caja se ilumina en rojo.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 11 -->
+        <div class="card-block" id="ej11">
+            <h3><span class="badge badge-pro">Ejemplo 11</span> Ventana Emergente <code>AlertDialog</code> (Oficial <code>Ud4_Ejemplo3</code>)</h3>
+            <ul class="bullets">
+                <li>Ideal si en el examen piden mostrar un diálogo al finalizar el pedido o para confirmar antes de vaciar la lista, o salir de la app con <code>LocalActivity.current?.finish()</code>.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Tener una variable booleana en mi `UIState` o `ViewModel` (por ejemplo `mostrarDialogo: Boolean = false`) y en mi pantalla principal poner `if (uIState.mostrarDialogo) { DialogoPedidoConfirmado(...) }`.<br>
+                2. Importar `androidx.activity.compose.LocalActivity`, `androidx.compose.material3.AlertDialog` y `androidx.compose.material3.TextButton`.
+            </div>
+            <div class="code-filename">DialogoConfirmacion.kt (Oficial Ud4_Ejemplo3)</div>
+<pre><code><span class="cm">// Importo LocalActivity para poder cerrar la aplicación si el usuario pulsa "Salir"</span>
+<span class="kw">import</span> androidx.activity.compose.LocalActivity
+<span class="kw">import</span> androidx.compose.material3.AlertDialog
+<span class="kw">import</span> androidx.compose.material3.TextButton
+
+<span class="an">@Composable</span>
+<span class="kw">fun</span> <span class="tp">DialogoPedidoConfirmado</span>(
+    <span class="cm">// Recibo cuántos pedidos lleva hechos para mostrarlo en el mensaje</span>
+    totalPedidos: <span class="tp">Int</span>,
+    <span class="cm">// Recibo la función para cerrar el diálogo y seguir en la app</span>
+    onContinuar: () -&gt; <span class="tp">Unit</span>
+) {
+    <span class="cm">// Obtengo la referencia a la Activity actual de Android por si quiero cerrarla con .finish()</span>
+    <span class="kw">val</span> actividad = <span class="tp">LocalActivity</span>.current
+
+    <span class="cm">// Pinto la ventana flotante AlertDialog en mitad de la pantalla</span>
+    <span class="tp">AlertDialog</span>(
+        <span class="cm">// Qué pasa si el usuario toca fuera de la ventana emergente (llamo a onContinuar para cerrarla)</span>
+        onDismissRequest = { onContinuar() },
+        <span class="cm">// Título en grande arriba del diálogo</span>
+        title = { <span class="tp">Text</span>(text = <span class="st">"¡Pedido Registrado!"</span>) },
+        <span class="cm">// Texto explicativo en el cuerpo central del diálogo</span>
+        text = { <span class="tp">Text</span>(text = <span class="st">"Llevas $totalPedidos pedidos en la lista."</span>) },
+        <span class="cm">// Botón secundario (a la izquierda): cierra la aplicación por completo usando actividad?.finish()</span>
+        dismissButton = {
+            <span class="tp">TextButton</span>(onClick = { actividad?.finish() }) {
+                <span class="tp">Text</span>(text = <span class="st">"Salir de la App"</span>)
+            }
+        },
+        <span class="cm">// Botón principal de confirmación (a la derecha): cierra el diálogo y sigue en la pantalla</span>
+        confirmButton = {
+            <span class="tp">TextButton</span>(onClick = onContinuar) {
+                <span class="tp">Text</span>(text = <span class="st">"Seguir Pidiendo"</span>)
+            }
+        }
+    )
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Oscurece el fondo de la pantalla y muestra en el centro una ventana emergente con el título <strong>"¡Pedido Registrado!"</strong>, el texto descriptivo y dos botones abajo a la derecha: <strong>"Salir de la App"</strong> (que cierra la aplicación) y <strong>"Seguir Pidiendo"</strong> (que cierra el diálogo).
+            </div>
+        </div>
+
+        <!-- EJEMPLO 12 -->
+        <div class="card-block" id="ej12">
+            <h3><span class="badge badge-mid">Ejemplo 12</span> Temas Material 3: Formas (<code>Shape.kt</code>) y Tipografías (<code>Type.kt</code>) (Apuntes Ud3 pág. 13-20)</h3>
+            <ul class="bullets">
+                <li><strong>Formas (`Shapes`):</strong> Puedes redondear esquinas con `RoundedCornerShape(20.dp)` o esquinas sueltas con `RoundedCornerShape(bottomStart = 50.dp, topEnd = 0.dp)`, `CircleShape` o `RectangleShape`.</li>
+                <li><strong>Fuentes (`res/font`):</strong> Clic derecho en `res` ➔ <em>New ➔ Android Resource Directory</em> ➔ `Resource type: font`, mete ahí el archivo `.ttf` en minúsculas (ej. `roboto_regular.ttf`) y decláralo en `ui.theme/Type.kt`.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Si voy a usar una fuente personalizada `.ttf`, primero hago clic derecho sobre la carpeta `res` ➔ <strong>New ➔ Android Resource Directory</strong> ➔ en <em>Resource type</em> elijo <strong>font</strong> ➔ pulso OK, y pego dentro mi archivo `.ttf` con el nombre todo en minúsculas y sin espacios ni guiones medios (solo guion bajo `_`, ej. `roboto_regular.ttf`).<br>
+                2. Si voy a crear `Shape.kt`, lo creo dentro del paquete `ui.theme` (donde ya están `Color.kt`, `Theme.kt` y `Type.kt`).
+            </div>
+            <div class="code-filename">ui/theme/Shape.kt y ui/theme/Type.kt (Apuntes Ud3)</div>
+<pre><code><span class="cm">// ==================== 1. En ui/theme/Shape.kt ====================</span>
+<span class="cm">// Defino mi catálogo de formas redondeadas para usar en el tema</span>
+<span class="kw">val</span> Shapes = <span class="tp">Shapes</span>(
+    <span class="cm">// Forma pequeña totalmente redondeada (50.dp)</span>
+    small = <span class="tp">RoundedCornerShape</span>(<span class="nb">50</span>.dp),
+    <span class="cm">// Forma mediana redondeada solo en la esquina inferior izquierda (32.dp) y superior derecha (8.dp)</span>
+    medium = <span class="tp">RoundedCornerShape</span>(bottomStart = <span class="nb">32</span>.dp, topEnd = <span class="nb">8</span>.dp)
+)
+
+<span class="cm">// O si quiero aplicarle una forma redondeada directamente a una Card suelta en mi UI sin tocar el tema:</span>
+<span class="tp">Card</span>(shape = <span class="tp">RoundedCornerShape</span>(bottomStart = <span class="nb">24</span>.dp, topEnd = <span class="nb">24</span>.dp)) { <span class="cm">/* Contenido de la tarjeta */</span> }
+
+<span class="cm">// ==================== 2. En ui/theme/Type.kt ====================</span>
+<span class="cm">// Cargo el archivo de letra res/font/roboto_regular.ttf dentro de una variable FontFamily</span>
+<span class="kw">val</span> Roboto = <span class="tp">FontFamily</span>(
+    <span class="tp">Font</span>(R.font.roboto_regular)
+)</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Recorta las tarjetas con esquinas asimétricas (redondeadas abajo a la izquierda y arriba a la derecha, dejando las otras dos rectas) y aplica la letra personalizada `.ttf` a todos los textos de la aplicación.
+            </div>
+        </div>
+
+        <div class="pager">
+            <a href="pagina6_colecciones_set.html">⬅️ Anterior: 6. Colecciones Set</a>
+            <a href="index.html">🏠 Índice</a>
+            <a href="pagina8_ejercicios_clase.html">Siguiente: 8. Ejercicios de Clase ➡️</a>
+        </div>
+
+        <div class="motivation-banner">
+            <h2>¡A SEGUIR TRABAJANDO Y DÁNDOLE DURO A LOS EJERCICIOS!</h2>
+        </div>
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1. Estructura del Proyecto, Carpetas MVVM y ViewModel</title>
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-code: #090d16;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --visual-bg: #064e3b;
+            --visual-border: #10b981;
+            --visual-text: #d1fae5;
+            --warn-bg: #451a03;
+            --warn-border: #f59e0b;
+            --warn-text: #fef3c7;
+            --badge-basic: #22c55e;
+            --badge-mid: #eab308;
+            --badge-pro: #ef4444;
+            --badge-exam: #a855f7;
+            --border-subtle: #334155;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+        .topbar {
+            background-color: #090d16;
+            border-bottom: 2px solid var(--border-subtle);
+            padding: 14px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .home-btn {
+            background-color: var(--accent);
+            color: #090d16;
+            font-weight: 900;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+        .page-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .page-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-card);
+        }
+        .page-links a.active, .page-links a:hover {
+            color: #fff;
+            border-color: var(--accent);
+            background-color: #1e3a5f;
+        }
+        .container { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+        .page-title {
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 900;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+        .page-subtitle { color: var(--text-muted); font-size: 1.1rem; margin-bottom: 24px; }
+        .quick-index {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 36px;
+        }
+        .quick-index h4 { color: var(--accent); margin-bottom: 10px; font-size: 0.95rem; text-transform: uppercase; }
+        .quick-index-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 8px;
+        }
+        .quick-index-grid a {
+            color: var(--text-main);
+            text-decoration: none;
+            background-color: #090d16;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            border: 1px solid var(--border-subtle);
+        }
+        .quick-index-grid a:hover { border-color: var(--accent); color: var(--accent); }
+        .card-block {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        }
+        .card-block h3 {
+            font-size: 1.35rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .badge {
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 800;
+            color: #090d16;
+        }
+        .badge-basic { background-color: var(--badge-basic); }
+        .badge-mid { background-color: var(--badge-mid); }
+        .badge-pro { background-color: var(--badge-pro); color: #fff; }
+        .badge-exam { background-color: var(--badge-exam); color: #fff; }
+        ul.bullets { list-style: none; margin: 12px 0 18px 0; }
+        ul.bullets li { position: relative; padding-left: 22px; margin-bottom: 8px; color: #e2e8f0; }
+        ul.bullets li::before { content: "▸"; position: absolute; left: 0; color: var(--accent); font-weight: bold; }
+        .prereq-box {
+            background-color: #1e1b4b;
+            border-left: 6px solid #818cf8;
+            color: #e0e7ff;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+        .prereq-title {
+            font-weight: 900;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            color: #a5b4fc;
+            margin-bottom: 6px;
+            display: block;
+        }
+        .code-filename {
+            background-color: #162032;
+            color: #93c5fd;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 8px 16px;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            border-bottom: none;
+        }
+        pre {
+            background-color: var(--bg-code);
+            color: #e2e8f0;
+            padding: 18px;
+            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            overflow-x: auto;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+        .code-filename + pre { border-top-left-radius: 0; border-top-right-radius: 0; }
+        p code, li code {
+            background-color: #090d16;
+            color: #7dd3fc;
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+        .kw { color: #f472b6; font-weight: bold; }
+        .an { color: #facc15; }
+        .tp { color: #38bdf8; }
+        .st { color: #4ade80; }
+        .cm { color: #64748b; font-style: italic; }
+        .nb { color: #fb923c; }
+        .visual-box {
+            background-color: var(--visual-bg);
+            border-left: 6px solid var(--visual-border);
+            color: var(--visual-text);
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-top: 14px;
+        }
+        .visual-box-title {
+            font-weight: 900;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            color: #34d399;
+            margin-bottom: 6px;
+            display: block;
+        }
+        .exam-tip {
+            background-color: var(--warn-bg);
+            border-left: 6px solid var(--warn-border);
+            color: var(--warn-text);
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin: 14px 0;
+        }
+        .pager {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            gap: 12px;
+        }
+        .pager a {
+            background-color: var(--bg-card);
+            color: var(--accent);
+            text-decoration: none;
+            padding: 14px 22px;
+            border-radius: 10px;
+            border: 2px solid var(--border-subtle);
+            font-weight: 800;
+        }
+        .pager a:hover { border-color: var(--accent); background-color: #1e3a5f; }
+        .motivation-banner {
+            background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+            border-radius: 18px;
+            padding: 36px 24px;
+            text-align: center;
+            margin-top: 48px;
+        }
+        .motivation-banner h2 { font-size: 2rem; font-weight: 900; color: #fff; }
+    </style>
+    <script src="recursos_kotlin/buscador_total.js"></script>
+    <script src="recursos_kotlin/android_studio_theme.js"></script>
+</head>
+<body>
+
+    <nav class="topbar">
+        <a href="index.html" class="home-btn">🏠 Índice Principal</a>
+        <div class="page-links">
+            <a href="pagina1_estructura_mvvm.html" class="active">1. MVVM</a>
+            <a href="pagina2_columns_lazycolumns.html">2. Columns/Lazy</a>
+            <a href="pagina3_items_complejos.html">3. Items Complejos</a>
+            <a href="pagina4_grids.html">4. Grids</a>
+            <a href="pagina5_restaurante_practica.html">5. Restaurante</a>
+            <a href="pagina6_colecciones_set.html">6. Sets</a>
+            <a href="pagina7_componentes_iconos_dropdown.html">7. Componentes</a>
+            <a href="pagina8_ejercicios_clase.html">8. Ejercicios Hechos</a>
+            <a href="pagina9_analizador_enunciados.html">9. Analizador</a>
+            <a href="pagina10_constructor_ui.html" style="border-color:#10b981; color:#34d399;">🧱 10. Constructor Pantalla</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h1 class="page-title">1. Estructura del Proyecto, Carpetas MVVM y ViewModel</h1>
+        <p class="page-subtitle">10 ejemplos prácticos: organización de paquetes, dependencias, ciclo de vida, UIState y ViewModel paso a paso.</p>
+
+        <div class="quick-index">
+            <h4>⚡ Saltar directamente al ejemplo:</h4>
+            <div class="quick-index-grid">
+                <a href="#ej1">Ej 1. Carpetas Caso Restaurante</a>
+                <a href="#ej2">Ej 2. Carpetas Caso Tareas y Juegos</a>
+                <a href="#ej3">Ej 3. Dependencia ViewModel (Gradle)</a>
+                <a href="#ej4">Ej 4. Ciclo de Vida Activity (Logcat)</a>
+                <a href="#ej5">Ej 5. MainActivity con Scaffold</a>
+                <a href="#ej6">Ej 6. UIState (Básico, Medio, Complejo)</a>
+                <a href="#ej7">Ej 7. Plantilla Base ViewModel</a>
+                <a href="#ej8">Ej 8. ViewModel: Actualizar Texto/Número</a>
+                <a href="#ej9">Ej 9. ViewModel: Actualizar Objeto Anidado</a>
+                <a href="#ej10">Ej 10. Conectar UI con collectAsState()</a>
+            </div>
+        </div>
+
+        <!-- EJEMPLO 1 -->
+        <div class="card-block" id="ej1">
+            <h3><span class="badge badge-basic">Ejemplo 1</span> Estructura de Paquetes en Android Studio para el "Restaurante"</h3>
+            <ul class="bullets">
+                <li>Haz clic derecho sobre tu paquete base (`com.example.examen`) ➔ <strong>New ➔ Package</strong> y crea: <code>modelo</code>, <code>datos</code> y <code>ui</code>.</li>
+                <li>En tu curso, el profesor guarda el <code>ViewModel</code> dentro de la carpeta <code>ui</code> (ej. <code>ui/RestauranteViewModel.kt</code>), aunque también puedes crear un paquete <code>viewmodel</code> si el enunciado lo pide explícitamente.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Acabo de abrir Android Studio y le he dado a <strong>New Project ➔ Empty Activity</strong> (la que tiene el icono de Jetpack Compose).<br>
+                2. A la izquierda, en la pestaña <strong>Project</strong> (vista <strong>Android</strong>), despliego <code>app ➔ kotlin+java ➔ com.example.ud4_ejercicio</code>.<br>
+                3. Todavía NO he escrito ni una línea de código: lo primerísimo que hago es clic derecho encima de mi paquete <code>com.example.ud4_ejercicio</code> ➔ <strong>New ➔ Package</strong> para crear mis 3 carpetas ordenadas antes de empezar a crear archivos `.kt`.
+            </div>
+            <div class="code-filename">Estructura visual en Android Studio (Caso Restaurante)</div>
+<pre><code><span class="cm">// Esta es mi carpeta raíz del proyecto (se crea sola al crear el proyecto en Android Studio)</span>
+com.example.ud4_ejercicio/
+ <span class="cm">// 1. Me creo el paquete "datos" para meter listas fijas que no cambian (como las opciones de un RadioButton o un desplegable)</span>
+ ├── 📂 datos/
+ │    └── Datos.kt                   <span class="cm">// Aquí me guardo un object Datos con las listas de carnes ("Pollo", "Ternera"), tamaños y ofertas Set</span>
+ <span class="cm">// 2. Me creo el paquete "modelo" para meter todas mis plantillas de objetos (las data class y el UIState)</span>
+ ├── 📂 modelo/
+ │    ├── Producto.kt                <span class="cm">// Mi clase padre: open class Producto(@DrawableRes val imagen: Int, val nombre: String)</span>
+ │    ├── Hamburguesa.kt             <span class="cm">// Mi clase hija que hereda de Producto: data class Hamburguesa(val tipoCarne: String, val isQueso: Boolean) : Producto(...)</span>
+ │    ├── Pizza.kt                   <span class="cm">// Mi otra clase hija que hereda de Producto: data class Pizza(val tamanyo: String, val tipoPizza: String) : Producto(...)</span>
+ │    ├── Pedido.kt                  <span class="cm">// Mi clase para juntar qué producto pido, cuántos, qué fecha y si es urgente</span>
+ │    └── RestauranteUIState.kt      <span class="cm">// ¡Súper importante! Aquí guardo la "foto fija" de toda la pantalla (las listas de pedidos que se ven)</span>
+ <span class="cm">// 3. La carpeta "ui" ya viene creada (porque dentro trae "theme"), así que aprovecho y meto aquí mis pantallas y el ViewModel</span>
+ ├── 📂 ui/
+ │    ├── 📂 theme/                  <span class="cm">// Esta carpeta ya venía hecha con Color.kt, Theme.kt y Type.kt (aquí puedo tocar Shape.kt si quiero bordes redondos)</span>
+ │    ├── RestauranteViewModel.kt    <span class="cm">// El "cerebro" de mi app: aquí meto el StateFlow y las funciones insertarProducto() o mostrarUrgentes()</span>
+ │    ├── RestauranteUI.kt           <span class="cm">// Mi pantalla principal con @Composable donde dibujo los TextField, RadioButton, Switch y el LazyColumn</span>
+ │    └── ItemPedido.kt              <span class="cm">// Mi diseño @Composable de una sola tarjetita (Card) para pintar cada pedido dentro de la lista</span>
+ <span class="cm">// 4. El archivo que arranca la aplicación en el móvil (solo llama a mi RestauranteUI dentro de Scaffold)</span>
+ └── MainActivity.kt                 <span class="cm">// Aquí no meto lógica, solo pongo setContent { Theme { Scaffold { RestauranteUI() } } }</span></code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                En el árbol izquierdo de Android Studio verás tus archivos perfectamente clasificados en 3 carpetas (`datos`, `modelo`, `ui`). En el móvil permite que la pantalla (`ui`) esté separada de los datos (`modelo`), evitando que la app pierda los pedidos al girar la pantalla.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 2 -->
+        <div class="card-block" id="ej2">
+            <h3><span class="badge badge-basic">Ejemplo 2</span> Estructura de Paquetes para "Tareas de Módulos" y "Juego Ahorcado"</h3>
+            <ul class="bullets">
+                <li>Si el examen cambia la temática (por ejemplo, gestionar **Tareas de AD/DI/PMDM** o **Citas Médicas / Biblioteca**), el esqueleto es idéntico.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Haber leído el enunciado del examen y fijarme en qué me piden guardar (¿Tareas de clase? ¿Palabras de un juego? ¿Citas de un hospital? ¿Libros?).<br>
+                2. Igual que en el Ejemplo 1, hacer clic derecho sobre mi paquete principal ➔ <strong>New ➔ Package</strong> y crear <code>datos</code> y <code>modelo</code> (la carpeta <code>ui</code> ya existe).<br>
+                3. Dentro de cada paquete, hacer clic derecho ➔ <strong>New ➔ Kotlin Class/File</strong> para ir creando los archivos vacíos que pongo aquí abajo.
+            </div>
+            <div class="code-filename">Comparativa de Archivos según el Enunciado del Examen</div>
+<pre><code><span class="cm">// =========================================================================</span>
+<span class="cm">// SUPUESTO A: SI EN EL EXAMEN ME PIDEN UN FORMULARIO + LISTA (Ej. Tareas)</span>
+<span class="cm">// =========================================================================</span>
+com.example.ud4_ejerciciotarea/
+ <span class="cm">// En "datos" me creo Datos.kt para meter la lista del desplegable (AD, DI, PMDM...)</span>
+ ├── 📂 datos/  ➔ Datos.kt              <span class="cm">// Aquí escribo: val listaModulos = listOf("AD", "DI", "PMDM", "PSP")</span>
+ <span class="cm">// En "modelo" necesito DOS archivos: el objeto suelto (Tarea) y el estado de la pantalla (TareaUIState)</span>
+ ├── 📂 modelo/ ➔ Tarea.kt              <span class="cm">// Mi plantilla de una tarea: data class Tarea(titulo, descripcion, modulo, urgente)</span>
+ │              ➔ TareaUIState.kt       <span class="cm">// Mi estado general: guarda la tarea que estoy escribiendo ahora mismo y la listaTareas ya guardadas</span>
+ <span class="cm">// En "ui" meto el ViewModel con las funciones que cambian los textos y añaden a la lista</span>
+ ├── 📂 ui/     ➔ TareaViewModel.kt     <span class="cm">// Aquí hago mis funciones: actualizarTitulo(), actualizarUrgente(), insertarTarea()</span>
+ <span class="cm">// Y en MainActivity (o en un archivo PantallaTareas.kt dentro de ui) dibujo la pantalla</span>
+ └── MainActivity.kt                    <span class="cm">// Aquí llamo a mi función @Composable TareasApp()</span>
+
+<span class="cm">// =========================================================================</span>
+<span class="cm">// SUPUESTO B: SI EN EL EXAMEN ME PIDEN UN JUEGO DE RONDAS / COLECCIÓN SET</span>
+<span class="cm">// =========================================================================</span>
+com.example.ud4_ejemplo3/
+ <span class="cm">// En "datos" meto las constantes fijas (máximo de rondas, puntos) y el Set de palabras sin repetir</span>
+ ├── 📂 datos/  ➔ Datos.kt              <span class="cm">// Aquí pongo: const val RONDAS = 2 y val listaPalabras: Set&lt;String&gt; = setOf(...)</span>
+ <span class="cm">// En "modelo" solo necesito el UIState porque no guardo una lista de objetos complejos, sino puntos y ronda</span>
+ ├── 📂 modelo/ ➔ JuegoUIState.kt       <span class="cm">// Aquí guardo: palabraActual, isLetraIncorrecta, puntos, ronda, isFinJuego</span>
+ <span class="cm">// En "ui" meto el ViewModel que controla qué palabras ya han salido usando un MutableSet</span>
+ ├── 📂 ui/     ➔ JuegoViewModel.kt     <span class="cm">// Aquí meto: palabrasUsadas: MutableSet&lt;String&gt; y elegirPalabraAleatoria()</span>
+ <span class="cm">// Mi archivo con los @Composable de la pantalla del juego y la ventanita emergente (AlertDialog) del final</span>
+ ├── PantallaJuego.kt                   <span class="cm">// Aquí dibujo: PantallaJuego(), LayoutJuego() y DialogoFinJuego()</span>
+ └── MainActivity.kt                    <span class="cm">// Arranca llamando a PantallaJuego()</span></code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Te da una plantilla mental fija: sea cual sea el enunciado del examen, siempre creas <code>Datos.kt</code> para las opciones fijas, una `data class` para el objeto individual, una `data class ...UIState` para el estado de la pantalla, y un `...ViewModel` para las funciones.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 3 -->
+        <div class="card-block" id="ej3">
+            <h3><span class="badge badge-exam">Ejemplo 3</span> Añadir la Dependencia Obligatoria del ViewModel (2 Variantes)</h3>
+            <ul class="bullets">
+                <li><strong>¡Paso nº 1 en el examen!</strong> Si no haces esto, `viewModel()` no se puede importar y sale en rojo.</li>
+                <li>Elige la <strong>Variante A</strong> (la de las diapositivas de clase) o la <strong>Variante B</strong> (línea directa en 10 segundos).</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. En el panel izquierdo de Android Studio, bajo del todo hasta abrir la carpeta <strong>Gradle Scripts</strong>.<br>
+                2. Si voy a hacer la <strong>Variante A (la del profe)</strong>, tengo que abrir dos archivos: primero <code>libs.versions.toml</code> y luego <code>build.gradle.kts (Module :app)</code>.<br>
+                3. Si tengo prisa en el examen y hago la <strong>Variante B (el atajo directo)</strong>, solo abro <code>build.gradle.kts (Module :app)</code>, bajo hasta el bloque <code>dependencies { ... }</code> al final del archivo y pego esa única línea.<br>
+                4. <strong>¡MUY IMPORTANTE!</strong> En cuanto escriba esto, arriba a la derecha me saldrá una barra con el botón <strong>"Sync Now"</strong> (o un icono de un elefante con una flecha). Tengo que darle sí o sí y esperar unos segundos a que descargue, porque si no le doy a Sync Now, Android Studio hará como si no hubiera puesto nada.
+            </div>
+            <div class="code-filename">Variante A (Oficial de Clase): gradle/libs.versions.toml + app/build.gradle.kts</div>
+<pre><code><span class="cm">// PASO 1: Abro el archivo "gradle/libs.versions.toml" y dentro del bloque [versions] me apunto la versión del ViewModel:</span>
+viewmodel = <span class="st">"2.8.6"</span>
+
+<span class="cm">// PASO 2: En ese mismo archivo "libs.versions.toml", bajo hasta la sección [libraries] y defino la librería de ViewModel para Compose:</span>
+androidx-viewmodel = { group = <span class="st">"androidx.lifecycle"</span>, name = <span class="st">"lifecycle-viewmodel-compose"</span>, version.ref = <span class="st">"viewmodel"</span> }
+
+<span class="cm">// PASO 3: Ahora me voy al archivo "build.gradle.kts (Module :app)", busco abajo del todo "dependencies { }" y meto esta línea:</span>
+<span class="cm">// (Nota para mí: en el archivo toml puse un guion "-" en androidx-viewmodel, pero aquí se escribe con punto "." androidx.viewmodel)</span>
+implementation(libs.androidx.viewmodel)
+<span class="cm">// PASO 4: ¡Le doy al botón "Sync Now" arriba a la derecha!</span></code></pre>
+
+            <div class="code-filename">Variante B (Atajo Rápido de 1 Sola Línea): Solo en app/build.gradle.kts</div>
+<pre><code><span class="cm">// Si no me quiero liar tocando dos archivos en el examen, abro directamente "build.gradle.kts (Module :app)"</span>
+dependencies {
+    <span class="cm">// ... aquí arriba estarán todas las demás líneas "implementation(...)" que ya vienen puestas ...</span>
+
+    <span class="cm">// Pego directamente esta línea con comillas dobles al final del bloque dependencies y pulso "Sync Now":</span>
+    implementation(<span class="st">"androidx.lifecycle:lifecycle-viewmodel-compose:2.8.6"</span>)
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Al pulsar <strong>"Sync Now"</strong> en la barra azul superior de Android Studio, el proyecto descarga el soporte de ViewModel para Compose y habilita el autocompletado de <code>viewModel()</code> y <code>collectAsState()</code>.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 4 -->
+        <div class="card-block" id="ej4">
+            <h3><span class="badge badge-basic">Ejemplo 4</span> Ciclo de Vida de una Activity con <code>Log.d</code> (Oficial <code>Ud4_Ejemplo1</code>)</h3>
+            <ul class="bullets">
+                <li>Si una pregunta del examen pide registrar en el <strong>Logcat</strong> por qué estados pasa la aplicación al abrirse, minimizarse o cerrarse, sobrescribe estos 6 métodos dentro de `MainActivity`.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. No necesito crear ningún archivo nuevo ni tocar Gradle: esto se hace directamente dentro del archivo <code>MainActivity.kt</code> que ya me viene creado desde el minuto cero.<br>
+                2. Tengo que fijarme de que arriba en los <code>import</code> se me importe <code>import android.util.Log</code> (si `Log` me sale en rojo, pongo el cursor encima y pulso <code>Alt + Enter</code> para importarlo).<br>
+                3. Para ver el resultado cuando ejecute la app en el emulador, tengo que abrir abajo en Android Studio la pestaña <strong>Logcat</strong> (el icono del gatito) y escribir <code>MainActivity</code> en la lupita de buscar.
+            </div>
+            <div class="code-filename">MainActivity.kt (Ud4_Ejemplo1 de clase)</div>
+<pre><code><span class="cm">// Me creo una etiqueta fija fuera de la clase para poder buscar mis mensajes súper fácil en el buscador del Logcat</span>
+<span class="kw">private const val</span> TAG = <span class="st">"MainActivity"</span>
+
+<span class="cm">// Esta es la clase principal que arranca mi pantalla en Android</span>
+<span class="kw">class</span> <span class="tp">MainActivity</span> : <span class="tp">ComponentActivity</span>() {
+
+    <span class="cm">// 1. onCreate se ejecuta UNA SOLA VEZ cuando abro la app (o cuando giro la pantalla y Android la reconstruye)</span>
+    <span class="kw">override fun</span> onCreate(savedInstanceState: <span class="tp">Bundle</span>?) {
+        <span class="cm">// Llamo siempre al padre primero (si borro esta línea de super, la app crashea al abrirse)</span>
+        <span class="kw">super</span>.onCreate(savedInstanceState)
+        <span class="cm">// Esto hace que la app ocupe toda la pantalla de borde a borde</span>
+        enableEdgeToEdge()
+        <span class="cm">// Dentro de setContent es donde meto todo el diseño visual de Jetpack Compose</span>
+        setContent {
+            <span class="tp">Ud4_Ejemplo1Theme</span> {
+                <span class="tp">Scaffold</span>(modifier = <span class="tp">Modifier</span>.fillMaxSize()) { innerPadding -&gt;
+                    <span class="tp">Greeting</span>(name = <span class="st">"Android"</span>, modifier = <span class="tp">Modifier</span>.padding(innerPadding))
+                }
+            }
+        }
+    }
+
+    <span class="cm">// 2. onStart salta justo cuando la pantalla ya empieza a ser visible para el usuario, aunque aún no pueda tocarla</span>
+    <span class="kw">override fun</span> onStart() {
+        <span class="kw">super</span>.onStart() <span class="cm">// Siempre llamo primero al método del padre</span>
+        <span class="tp">Log</span>.d(TAG, <span class="st">"onStart"</span>) <span class="cm">// Escribo un mensaje de depuración (Log.d) en la consola Logcat</span>
+    }
+
+    <span class="cm">// 3. onResume salta cuando la app ya está al 100% en primer plano y el usuario ya puede pulsar botones</span>
+    <span class="kw">override fun</span> onResume() {
+        <span class="kw">super</span>.onResume()
+        <span class="tp">Log</span>.d(TAG, <span class="st">"onResume"</span>) <span class="cm">// Imprimo "onResume" en el Logcat</span>
+    }
+
+    <span class="cm">// 4. onRestart salta cuando yo había minimizado la app y vuelvo a abrirla desde las apps recientes</span>
+    <span class="kw">override fun</span> onRestart() {
+        <span class="kw">super</span>.onRestart()
+        <span class="tp">Log</span>.d(TAG, <span class="st">"onRestart"</span>) <span class="cm">// Después de onRestart, Android llamará automáticamente a onStart y luego a onResume</span>
+    }
+
+    <span class="cm">// 5. onPause salta en el primer instante en que la app pierde el foco (por ejemplo, al empezar a salir de ella)</span>
+    <span class="kw">override fun</span> onPause() {
+        <span class="kw">super</span>.onPause()
+        <span class="tp">Log</span>.d(TAG, <span class="st">"onPause"</span>) <span class="cm">// Aviso por consola de que la app ha entrado en pausa</span>
+    }
+
+    <span class="cm">// 6. onStop salta cuando la app ya no se ve nada en pantalla porque el usuario se ha ido al menú del móvil o a otra app</span>
+    <span class="kw">override fun</span> onStop() {
+        <span class="kw">super</span>.onStop()
+        <span class="tp">Log</span>.d(TAG, <span class="st">"onStop"</span>) <span class="cm">// La app sigue viva en memoria en segundo plano, pero oculta</span>
+    }
+
+    <span class="cm">// 7. onDestroy salta cuando cierro la app del todo o cuando GIRO LA PANTALLA (Android la destruye y la vuelve a crear)</span>
+    <span class="kw">override fun</span> onDestroy() {
+        <span class="kw">super</span>.onDestroy()
+        <span class="tp">Log</span>.d(TAG, <span class="st">"onDestroy"</span>) <span class="cm">// Último mensaje antes de que la Activity muera</span>
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                En el móvil se ve la pantalla normal, pero en la pestaña inferior <strong>Logcat</strong> de Android Studio (filtrando por `package:mine MainActivity`) aparecen escritas las líneas <code>onStart</code> ➔ <code>onResume</code> al abrir la app; <code>onPause</code> ➔ <code>onStop</code> al salir al menú del móvil; y <code>onRestart</code> ➔ <code>onStart</code> ➔ <code>onResume</code> al volver a entrar.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 5 -->
+        <div class="card-block" id="ej5">
+            <h3><span class="badge badge-basic">Ejemplo 5</span> <code>MainActivity.kt</code> Limpia con <code>Scaffold</code> y <code>@RequiresApi</code></h3>
+            <ul class="bullets">
+                <li><code>Scaffold</code> deja el espacio de seguridad (`innerPadding`) para que la cámara frontal o la barra de batería del móvil no tapen tu título.</li>
+                <li>Si usas <code>LocalDate.now()</code> para la fecha del pedido, añade <code>@RequiresApi(Build.VERSION_CODES.O)</code> encima de `onCreate`.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Haber creado antes mi archivo de pantalla principal (por ejemplo, <code>ui/RestauranteUI.kt</code>) y dentro de él haber escrito una función <code>@Composable fun RestauranteApp(modifier: Modifier = Modifier)</code>.<br>
+                2. Si todavía no he creado `RestauranteApp`, la palabra `RestauranteApp` me saldrá en rojo aquí en `MainActivity.kt`.<br>
+                3. También tengo que borrar la función `Greeting(...)` de ejemplo que Android Studio mete por defecto abajo en `MainActivity.kt`, porque no sirve para nada en el examen.
+            </div>
+            <div class="code-filename">MainActivity.kt (Caso Restaurante)</div>
+<pre><code><span class="cm">// Mi clase principal donde empieza a ejecutarse el programa</span>
+<span class="kw">class</span> <span class="tp">MainActivity</span> : <span class="tp">ComponentActivity</span>() {
+
+    <span class="cm">// Pongo esta etiqueta @RequiresApi porque en mi app uso LocalDate.now() para la fecha del pedido,</span>
+    <span class="cm">// y si no pongo esto Android Studio se queja de que en móviles antiquísimos no existía LocalDate</span>
+    <span class="an">@RequiresApi</span>(<span class="tp">Build</span>.<span class="tp">VERSION_CODES</span>.O)
+    <span class="kw">override fun</span> onCreate(savedInstanceState: <span class="tp">Bundle</span>?) {
+        <span class="cm">// Inicializo la actividad llamando a la clase padre</span>
+        <span class="kw">super</span>.onCreate(savedInstanceState)
+        <span class="cm">// Activo el modo pantalla completa hasta los bordes del teléfono</span>
+        enableEdgeToEdge()
+        <span class="cm">// Abro el bloque de Compose para empezar a pintar la interfaz gráfica</span>
+        setContent {
+            <span class="cm">// Envuelvo todo en el tema de colores y fuentes de mi proyecto (el nombre cambia según cómo llamé al proyecto)</span>
+            <span class="tp">Ud4_EjercicioTheme</span> {
+                <span class="cm">// Scaffold es como el "marco" de seguridad de la pantalla: me calcula automáticamente cuánto miden</span>
+                <span class="cm">// la barra de arriba (batería/reloj) y la barra de abajo del móvil, y me lo da en la variable "innerPadding"</span>
+                <span class="tp">Scaffold</span>(modifier = <span class="tp">Modifier</span>.fillMaxSize()) { innerPadding -&gt;
+                    <span class="cm">// Aquí llamo a MI pantalla principal (que programé en la carpeta ui)</span>
+                    <span class="tp">RestauranteApp</span>(
+                        <span class="cm">// ¡Súper importante! Le paso el innerPadding como modifier para que mi título de arriba</span>
+                        <span class="cm">// no se quede metido debajo de la cámara frontal o del reloj del móvil</span>
+                        modifier = <span class="tp">Modifier</span>.padding(innerPadding)
+                    )
+                }
+            }
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Dibuja el lienzo blanco/oscuro a pantalla completa (`fillMaxSize`) respetando los márgenes de la barra de estado superior (hora/batería) y la barra de gestos inferior del teléfono.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 6 -->
+        <div class="card-block" id="ej6">
+            <h3><span class="badge badge-mid">Ejemplo 6</span> 3 Variantes de <code>UIState</code> (Básico, Intermedio y Complejo de Examen)</h3>
+            <ul class="bullets">
+                <li>El <code>UIState</code> es una <code>data class</code> donde TODAS las propiedades tienen un <strong>valor por defecto</strong> (`= ""`, `= 0`, `= false`, `= listOf()`).</li>
+                <li>Gracias a los valores por defecto, en el ViewModel puedes inicializarlo vacío escribiendo simplemente <code>MutableStateFlow(RestauranteUIState())</code>.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Haber creado el paquete <code>modelo</code>.<br>
+                2. Si mi `UIState` va a guardar objetos míos (como <code>Tarea</code> en la Variante 2, o <code>Pedido</code> en la Variante 3), <strong>TENGO QUE HABER CREADO ANTES</strong> los archivos <code>modelo/Tarea.kt</code> o <code>modelo/Pedido.kt</code>.<br>
+                3. Además, si en `TareaUIState` pongo <code>val tarea: Tarea = Tarea()</code> con los paréntesis vacíos, dentro de <code>Tarea.kt</code> todos sus campos también tienen que tener valores por defecto (ej. <code>val titulo: String = ""</code>) para que me deje crear una `Tarea()` vacía sin pasarle datos.
+            </div>
+            <div class="code-filename">modelo/VariantesUIState.kt</div>
+<pre><code><span class="cm">// ==============================================================================================</span>
+<span class="cm">// VARIANTE 1 (Básico - Calculadora Ud4_Ejemplo2): Cuando solo tengo cajas de texto y un resultado</span>
+<span class="cm">// ==============================================================================================</span>
+<span class="cm">// Le pongo "data class" delante SIEMPRE, porque si no es data class luego el ViewModel NO me dejará usar ".copy()"</span>
+<span class="kw">data class</span> <span class="tp">OperacionUIState</span>(
+    <span class="cm">// Pongo '= ""' al final de cada variable para que al abrir la app los cuadros de texto empiecen vacíos</span>
+    <span class="kw">val</span> numero1: <span class="tp">String</span> = <span class="st">""</span>,
+    <span class="kw">val</span> numero2: <span class="tp">String</span> = <span class="st">""</span>,
+    <span class="kw">val</span> resultado: <span class="tp">String</span> = <span class="st">""</span>
+)
+
+<span class="cm">// ==============================================================================================</span>
+<span class="cm">// VARIANTE 2 (Intermedio - Tareas Ud4_EjercicioTarea): Un objeto actual del formulario + una lista</span>
+<span class="cm">// ==============================================================================================</span>
+<span class="kw">data class</span> <span class="tp">TareaUIState</span>(
+    <span class="cm">// Aquí guardo la tarea temporal que el usuario está rellenando ahora mismo en los TextField y el Switch</span>
+    <span class="kw">val</span> tarea: <span class="tp">Tarea</span> = <span class="tp">Tarea</span>(),
+    <span class="cm">// Y aquí guardo la lista de todas las tareas que ya se han insertado pulsando el botón (empieza vacía con listOf())</span>
+    <span class="kw">val</span> listaTareas: <span class="tp">List</span>&lt;<span class="tp">Tarea</span>&gt; = listOf()
+)
+
+<span class="cm">// ==============================================================================================</span>
+<span class="cm">// VARIANTE 3 (Complejo Examen - Restaurante con filtrado de Urgentes, Normales y Todos)</span>
+<span class="cm">// ==============================================================================================</span>
+<span class="kw">data class</span> <span class="tp">RestauranteUIState</span>(
+    <span class="cm">// Lista donde guardo absolutamente todos los pedidos que se vayan haciendo</span>
+    <span class="kw">val</span> pedidosTodos: <span class="tp">List</span>&lt;<span class="tp">Pedido</span>&gt; = listOf(),
+    <span class="cm">// Lista donde guardo solo los pedidos que tenían el Switch de urgente activado (urgente == true)</span>
+    <span class="kw">val</span> pedidosUrgentes: <span class="tp">List</span>&lt;<span class="tp">Pedido</span>&gt; = listOf(),
+    <span class="cm">// Lista donde guardo solo los pedidos normales (urgente == false)</span>
+    <span class="kw">val</span> pedidosNormales: <span class="tp">List</span>&lt;<span class="tp">Pedido</span>&gt; = listOf(),
+    <span class="cm">// ¡Trucazo! Esta es la lista que le paso al LazyColumn: según qué botón de filtro pulse el usuario,</span>
+    <span class="cm">// copio aquí dentro pedidosTodos, pedidosUrgentes o pedidosNormales</span>
+    <span class="kw">val</span> listaMostrada: <span class="tp">List</span>&lt;<span class="tp">Pedido</span>&gt; = listOf(),
+    <span class="cm">// Guardo qué botón de filtro está pulsado ("TODOS", "URGENTES" o "NORMALES") por si agrego un pedido nuevo</span>
+    <span class="kw">val</span> filtroActivo: <span class="tp">String</span> = <span class="st">"TODOS"</span>
+)</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Define la "foto fija" de los datos que se ven en pantalla en cada instante. Al arrancar la app, todas las cajas de texto aparecen vacías y las listas sin elementos gracias a los valores iniciales `""` y `listOf()`.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 7 -->
+        <div class="card-block" id="ej7">
+            <h3><span class="badge badge-mid">Ejemplo 7</span> Plantilla Universal de un <code>ViewModel</code> (Las 3 Líneas Mágicas)</h3>
+            <ul class="bullets">
+                <li>Todo `ViewModel` hereda de <code>: ViewModel()</code>.</li>
+                <li>Lleva siempre la pareja: <code>_uiState</code> (privado y mutable con barra baja `_`) y <code>uiState</code> (público y de solo lectura con <code>.asStateFlow()</code>).</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Haber añadido la dependencia del ViewModel en el <code>build.gradle.kts</code> y haberle dado a <strong>Sync Now</strong> (lo que hicimos en el Ejemplo 3).<br>
+                2. Haber creado ya mi archivo <code>modelo/RestauranteUIState.kt</code> (lo del Ejemplo 6), porque aquí dentro del ViewModel lo voy a meter dentro del <code>MutableStateFlow(...)</code>.<br>
+                3. Crear este archivo haciendo clic derecho en la carpeta <code>ui</code> ➔ <strong>New ➔ Kotlin Class/File</strong> y llamarlo <code>RestauranteViewModel.kt</code>.
+            </div>
+            <div class="code-filename">ui/MiViewModel.kt</div>
+<pre><code><span class="cm">// Estos 5 imports son los que siempre necesita cualquier ViewModel (se ponen solos al darle a Alt + Enter)</span>
+<span class="kw">import</span> androidx.lifecycle.ViewModel
+<span class="kw">import</span> kotlinx.coroutines.flow.MutableStateFlow
+<span class="kw">import</span> kotlinx.coroutines.flow.StateFlow
+<span class="kw">import</span> kotlinx.coroutines.flow.asStateFlow
+<span class="kw">import</span> kotlinx.coroutines.flow.update
+
+<span class="cm">// Me creo la clase de mi ViewModel y le pongo ": ViewModel()" al final para que sobreviva cuando gire la pantalla del móvil</span>
+<span class="kw">class</span> <span class="tp">RestauranteViewModel</span> : <span class="tp">ViewModel</span>() {
+
+    <span class="cm">// LÍNEA MÁGICA 1 (con guion bajo _): Es PRIVADA (private) y MODIFICABLE (MutableStateFlow).</span>
+    <span class="cm">// La pongo privada para que desde la pantalla (la UI) nadie pueda cambiar los datos a lo loco sin permiso del ViewModel.</span>
+    <span class="cm">// Dentro de los paréntesis meto mi RestauranteUIState() recién creado con sus valores vacíos por defecto.</span>
+    <span class="kw">private val</span> _uiState = <span class="tp">MutableStateFlow</span>(<span class="tp">RestauranteUIState</span>())
+
+    <span class="cm">// LÍNEA MÁGICA 2 (sin guion bajo): Es PÚBLICA (val) y DE SOLO LECTURA (StateFlow).</span>
+    <span class="cm">// Con ".asStateFlow()" convierto la variable privada de arriba en un escaparate que la pantalla puede mirar pero no romper.</span>
+    <span class="kw">val</span> uiState: <span class="tp">StateFlow</span>&lt;<span class="tp">RestauranteUIState</span>&gt; = _uiState.asStateFlow()
+
+    <span class="cm">// Debajo de estas dos líneas ya iré escribiendo todas mis funciones fun insertarPedido(), fun filtrar(), etc.</span>
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Crea un canal en vivo entre tus datos y la pantalla: cada vez que dentro del ViewModel cambies `_uiState`, cualquier elemento visual de la pantalla que esté leyendo `uiState` se redibujará automáticamente sin recargar toda la actividad.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 8 -->
+        <div class="card-block" id="ej8">
+            <h3><span class="badge badge-mid">Ejemplo 8</span> Actualizar Strings y Calcular en el ViewModel (Oficial <code>Ud4_Ejemplo2</code>)</h3>
+            <ul class="bullets">
+                <li>Usa <code>_uiState.update { estadoActual -&gt; estadoActual.copy(...) }</code> para cambiar uno o varios campos del estado manteniendo el resto intactos.</li>
+                <li>Usa <code>.toIntOrNull() ?: 0</code> para convertir el texto de un `TextField` a número sin que la app pete si el usuario deja el campo vacío o escribe letras.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Tener creada en la carpeta <code>modelo</code> la clase <code>OperacionUIState.kt</code> con <code>val numero1: String = ""</code>, <code>val numero2: String = ""</code> y <code>val resultado: String = ""</code>.<br>
+                2. Si uso <code>by mutableStateOf("")</code> dentro del ViewModel (como hace el profe en `Ud4_Ejemplo2`), acordarme de importar <code>androidx.compose.runtime.getValue</code>, <code>androidx.compose.runtime.setValue</code> y <code>androidx.compose.runtime.mutableStateOf</code> cuando me salgan en rojo.
+            </div>
+            <div class="code-filename">ui/OperacionViewModel.kt (Ud4_Ejemplo2 de clase)</div>
+<pre><code><span class="cm">// Mi ViewModel para la calculadora que suma en tiempo real</span>
+<span class="kw">class</span> <span class="tp">OperacionViewModel</span> : <span class="tp">ViewModel</span>() {
+    <span class="cm">// Mis dos líneas mágicas de siempre: el estado privado modificable y el público de lectura</span>
+    <span class="kw">private val</span> _operacionUIState = <span class="tp">MutableStateFlow</span>(<span class="tp">OperacionUIState</span>())
+    <span class="kw">val</span> operacionUIState: <span class="tp">StateFlow</span>&lt;<span class="tp">OperacionUIState</span>&gt; = _operacionUIState.asStateFlow()
+
+    <span class="cm">// Aquí me guardo una variable para lo que el usuario teclea en la caja 1.</span>
+    <span class="cm">// Pongo "private set" debajo para que se pueda leer desde fuera, pero solo se pueda cambiar desde dentro de este ViewModel</span>
+    <span class="kw">var</span> respuestaNumero1 <span class="kw">by</span> mutableStateOf(<span class="st">""</span>)
+        <span class="kw">private set</span>
+
+    <span class="cm">// Esta función la llamo desde el onValueChange del TextField cada vez que el usuario escribe o borra un número</span>
+    <span class="kw">fun</span> actualizarNumero1(num: <span class="tp">String</span>) {
+        <span class="cm">// 1. Guardo el texto nuevo que me llega desde la pantalla</span>
+        respuestaNumero1 = num
+        <span class="cm">// 2. Abro ".update" para actualizar el estado general de la pantalla</span>
+        _operacionUIState.update { estadoActual -&gt;
+            <span class="cm">// Hago una copia (.copy) del estado que había, cambiando SOLO "numero1" y dejando "numero2" y "resultado" como estaban</span>
+            estadoActual.copy(numero1 = respuestaNumero1)
+        }
+        <span class="cm">// 3. Justo después de guardar el número nuevo, llamo a calcular() para que la suma se actualice sola al instante</span>
+        calcular()
+    }
+
+    <span class="cm">// Función privada (solo la usa el propio ViewModel) que hace la cuenta matemática</span>
+    <span class="kw">private fun</span> calcular() {
+        <span class="cm">// Abro .update para meter el nuevo resultado en el UIState</span>
+        _operacionUIState.update { estadoActual -&gt;
+            <span class="cm">// ¡Truco salvavidas! Como lo que hay en un TextField es texto (String), lo paso a número con ".toIntOrNull()".</span>
+            <span class="cm">// El "?: 0" (operador Elvis) significa: "si el cuadro está vacío o han escrito una letra y da null, pon un 0 para que NO pete la app"</span>
+            <span class="kw">val</span> num1 = estadoActual.numero1.toIntOrNull() ?: <span class="nb">0</span>
+            <span class="kw">val</span> num2 = estadoActual.numero2.toIntOrNull() ?: <span class="nb">0</span>
+
+            <span class="cm">// Hago copia del estado metiendo la suma convertida otra vez a texto (.toString()) porque un Text() solo pinta Strings</span>
+            estadoActual.copy(
+                resultado = (num1 + num2).toString()
+            )
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                A medida que el usuario teclea cada dígito en el primer `TextField` (por ejemplo, escribe `6`), el texto `= 13` de la derecha cambia en vivo al instante sin siquiera tener que pulsar un botón "Calcular".
+            </div>
+        </div>
+
+        <!-- EJEMPLO 9 -->
+        <div class="card-block" id="ej9">
+            <h3><span class="badge badge-pro">Ejemplo 9</span> Actualizar un Objeto Anidado y Añadirlo a la Lista (Oficial <code>Ud4_EjercicioTarea</code>)</h3>
+            <ul class="bullets">
+                <li>En la solución oficial del profesor para <code>TareaViewModel.kt</code>, dentro del `TareaUIState` hay un objeto `var tarea: Tarea = Tarea()`.</li>
+                <li>Para cambiar un campo de ese objeto anidado, el profesor hace <code>val tarea = _tareaUIState.value.tarea.copy()</code>, cambia la propiedad y hace `.update`.</li>
+                <li>Y al pulsar el botón Insertar, añade `estadoActual.tarea` a la lista con el operador `+` y limpia el formulario poniendo `tarea = Tarea()`.</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Tener creado <code>modelo/Tarea.kt</code> así: <code>data class Tarea(val titulo: String = "", val descripcion: String = "", val modulo: String = "", val urgente: Boolean = false)</code>.<br>
+                2. Tener creado <code>modelo/TareaUIState.kt</code> así: <code>data class TareaUIState(val tarea: Tarea = Tarea(), val listaTareas: List&lt;Tarea&gt; = listOf())</code>.<br>
+                3. Fijarme bien en que hay <strong>una data class dentro de otra data class</strong> (`tarea` está metida dentro de `TareaUIState`), por eso tengo que hacer `.copy()` dos veces al actualizar un campo.
+            </div>
+            <div class="code-filename">ui/TareaViewModel.kt (Patrón exacto del profesor en Ud4_EjercicioTarea)</div>
+<pre><code><span class="cm">// Mi ViewModel para gestionar el formulario de tareas y la lista de abajo</span>
+<span class="kw">class</span> <span class="tp">TareaViewModel</span> : <span class="tp">ViewModel</span>() {
+    <span class="cm">// Como siempre, mis dos líneas para crear el StateFlow conectado con TareaUIState</span>
+    <span class="kw">private val</span> _tareaUIState = <span class="tp">MutableStateFlow</span>(<span class="tp">TareaUIState</span>())
+    <span class="kw">val</span> tareaUIState: <span class="tp">StateFlow</span>&lt;<span class="tp">TareaUIState</span>&gt; = _tareaUIState.asStateFlow()
+
+    <span class="cm">// Esta función se llama cada vez que escribo una letra en el TextField del "Título"</span>
+    <span class="kw">fun</span> actualizarTitulo(titulo_ui: <span class="tp">String</span>) {
+        <span class="cm">// PASO 1: Saco la tarea que hay ahora mismo dentro del UIState (_tareaUIState.value.tarea)</span>
+        <span class="cm">// y le hago un .copy() para cambiarle SOLO el título por el nuevo texto "titulo_ui"</span>
+        <span class="kw">val</span> tareaCopia = _tareaUIState.value.tarea.copy(titulo = titulo_ui)
+
+        <span class="cm">// PASO 2: Ahora actualizo el TareaUIState general metiéndole esa "tareaCopia" que acabo de modificar</span>
+        _tareaUIState.update { estadoActual -&gt;
+            estadoActual.copy(tarea = tareaCopia)
+        }
+    }
+
+    <span class="cm">// Esta función se llama cuando el usuario mueve el interruptor Switch de "Urgente" (recibe true o false)</span>
+    <span class="kw">fun</span> actualizarUrgente(urgente_ui: <span class="tp">Boolean</span>) {
+        <span class="cm">// Igual que arriba: copio la tarea actual cambiando solo su booleano "urgente"</span>
+        <span class="kw">val</span> tareaCopia = _tareaUIState.value.tarea.copy(urgente = urgente_ui)
+        <span class="cm">// Y meto esa tarea actualizada dentro del UIState</span>
+        _tareaUIState.update { estadoActual -&gt;
+            estadoActual.copy(tarea = tareaCopia)
+        }
+    }
+
+    <span class="cm">// ¡LA FUNCIÓN DEL BOTÓN! Se ejecuta cuando el usuario pulsa "Insertar Tarea"</span>
+    <span class="kw">fun</span> insertarTarea() {
+        _tareaUIState.update { estadoActual -&gt;
+            estadoActual.copy(
+                <span class="cm">// 1. Pongo una Tarea() nueva vacía para que los TextField y el Switch de la pantalla se limpien solos</span>
+                tarea = <span class="tp">Tarea</span>(),
+                <span class="cm">// 2. Uso el signo "+" para coger la lista que ya tenía y engancharle al final la tarea que había en el formulario</span>
+                listaTareas = estadoActual.listaTareas + estadoActual.tarea
+            )
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Cuando el usuario escribe en el formulario y pulsa el botón "Insertar", aparecen dos efectos visuales a la vez: <strong>1)</strong> los campos de texto y el Switch del formulario se vacían automáticamente (vuelven a estar en blanco), y <strong>2)</strong> aparece una nueva fila al final de la `LazyColumn` con la tarea recién creada.
+            </div>
+        </div>
+
+        <!-- EJEMPLO 10 -->
+        <div class="card-block" id="ej10">
+            <h3><span class="badge badge-exam">Ejemplo 10</span> Conectar el ViewModel en la Función <code>@Composable</code> (Sin Crear Objetos en la UI)</h3>
+            <ul class="bullets">
+                <li>Recibe el ViewModel como parámetro con valor por defecto: <code>miViewModel: MiViewModel = viewModel()</code>.</li>
+                <li>Lee el estado con <code>val uIState by miViewModel.uiState.collectAsState()</code> (requiere importar `androidx.compose.runtime.collectAsState` y `androidx.compose.runtime.getValue`).</li>
+            </ul>
+            <div class="prereq-box">
+                <span class="prereq-title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</span>
+                1. Tener terminados <code>Tarea.kt</code>, <code>TareaUIState.kt</code> y <code>TareaViewModel.kt</code> (lo que vimos en el Ejemplo 9).<br>
+                2. Haber sincronizado Gradle con la librería <code>lifecycle-viewmodel-compose</code> (Ejemplo 3), porque si no, el <code>= viewModel()</code> de los parámetros de la función no existirá.<br>
+                3. <strong>Ojo con el import trampa:</strong> cuando escriba <code>by ...collectAsState()</code>, si el <code>by</code> me sale subrayado en rojo, tengo que pulsar <code>Alt + Enter</code> encima de `by` para que me añada arriba <code>import androidx.compose.runtime.getValue</code>.
+            </div>
+            <div class="code-filename">ui/PantallaConectada.kt</div>
+<pre><code><span class="cm">// Estos 3 imports son obligatorios para poder enganchar el ViewModel con la pantalla</span>
+<span class="kw">import</span> androidx.compose.runtime.collectAsState
+<span class="kw">import</span> androidx.compose.runtime.getValue
+<span class="kw">import</span> androidx.lifecycle.viewmodel.compose.viewModel
+
+<span class="cm">// Toda función que dibuja algo en pantalla tiene que llevar @Composable encima</span>
+<span class="an">@Composable</span>
+<span class="kw">fun</span> <span class="tp">TareasApp</span>(
+    <span class="cm">// Recibo el modifier que me manda el Scaffold desde MainActivity</span>
+    modifier: <span class="tp">Modifier</span> = <span class="tp">Modifier</span>,
+    <span class="cm">// CONEXIÓN 1: Declaro mi ViewModel en los parámetros y lo igualo a "viewModel()"</span>
+    <span class="cm">// Así Android busca si ya existía el ViewModel en memoria (por ejemplo al girar el móvil) y me devuelve el mismo sin perder datos</span>
+    tareaViewModel: <span class="tp">TareaViewModel</span> = viewModel()
+) {
+    <span class="cm">// CONEXIÓN 2: Con "collectAsState()" me quedo escuchando los datos del ViewModel en vivo.</span>
+    <span class="cm">// Cada vez que el ViewModel haga un ".update", esta variable "uIState" se entera y redibuja la pantalla sola</span>
+    <span class="kw">val</span> uIState <span class="kw">by</span> tareaViewModel.tareaUIState.collectAsState()
+
+    <span class="cm">// Pongo una columna que ocupe todo el ancho y centre los elementos horizontalmente</span>
+    <span class="tp">Column</span>(modifier = modifier.fillMaxWidth(), horizontalAlignment = <span class="tp">Alignment</span>.CenterHorizontally) {
+
+        <span class="cm">// Caja de texto con borde para escribir el título de la tarea</span>
+        <span class="tp">OutlinedTextField</span>(
+            <span class="cm">// En "value" leo lo que hay guardado ahora mismo en el UIState del ViewModel</span>
+            value = uIState.tarea.titulo,
+            <span class="cm">// En "onValueChange" le aviso al ViewModel cada vez que el usuario teclea una letra nueva ("nuevoTexto")</span>
+            onValueChange = { nuevoTexto -&gt; tareaViewModel.actualizarTitulo(nuevoTexto) },
+            <span class="cm">// El titulito flotante que sale arriba de la caja de texto</span>
+            label = { <span class="tp">Text</span>(<span class="st">"Título"</span>) }
+        )
+
+        <span class="cm">// Botón para guardar la tarea en la lista</span>
+        <span class="cm">// ¡REGLA DE ORO DEL PROFE!: Aquí en la pantalla NO hago "new Tarea()", solo llamo a la función del ViewModel</span>
+        <span class="tp">Button</span>(onClick = { tareaViewModel.insertarTarea() }) {
+            <span class="tp">Text</span>(<span class="st">"Insertar"</span>)
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <span class="visual-box-title">📱 QUÉ HACE VISUALMENTE</span>
+                Dibuja una caja de texto con borde ("Título") y un botón ("Insertar") centrados en la pantalla. Todo lo que escribas se guarda en el ViewModel en tiempo real y sobrevive si giras el teléfono.
+            </div>
+        </div>
+
+        <div class="pager">
+            <a href="index.html">⬅️ Volver al Índice</a>
+            <a href="pagina2_columns_lazycolumns.html">Siguiente: 2. Columns vs LazyColumns ➡️</a>
+        </div>
+
+        <div class="motivation-banner">
+            <h2>¡A SEGUIR TRABAJANDO Y DÁNDOLE DURO A LOS EJERCICIOS!</h2>
+        </div>
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,146 @@
+﻿<mah:MetroWindow x:Class="di.examen._1ev.nov._2026.Vista.Dialogos.Login"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:di.examen._1ev.nov._2026.Vista.Dialogos"
+        mc:Ignorable="d"
+        xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+        xmlns:mat="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Login"
+        Height="650" 
+        WindowStyle="None" AllowsTransparency="True"
+        Width="1200">
+    <Grid Background="#f3f3f3">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid>
+            <Image Source="/Recursos/Iconos/matisse.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="50" Margin="10,10,0,0"/>
+            <Image Source="/Recursos/Iconos/grid.png" Width="62" VerticalAlignment="Top" HorizontalAlignment="Left" RenderTransformOrigin="0.5,0.5" Margin="313,30,0,0" Height="68">
+                <Image.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform/>
+                        <SkewTransform/>
+                        <RotateTransform Angle="13.938"/>
+                        <TranslateTransform/>
+                    </TransformGroup>
+                </Image.RenderTransform>
+            </Image>
+            <Image Source="/Recursos/Iconos/grid.png" Width="62" VerticalAlignment="Top" HorizontalAlignment="Left" RenderTransformOrigin="0.5,0.5" Margin="82,498,0,0" Height="68">
+                <Image.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform/>
+                        <SkewTransform/>
+                        <RotateTransform Angle="4.709"/>
+                        <TranslateTransform/>
+                    </TransformGroup>
+                </Image.RenderTransform>
+            </Image>
+            <TextBlock Text="Simple Login" Foreground="Black" FontSize="30" FontWeight="Bold" Margin="195,192,195,377"/>
+            <TextBlock Text="IES HENRI MATISSE" FontSize="30" Foreground="#017dca" Margin="150,239,150,330" FontWeight="Bold" />
+            <TextBlock Text="Desarrollo de Interfaces" Margin="173,304,195,257" FontSize="20" Foreground="Black" />
+        </Grid>
+        <Grid Grid.Column="1">
+            <Rectangle Margin="-48,69,-63,-48" RadiusX="20" RadiusY="20" RenderTransformOrigin="0.5,0.5" >
+                <Rectangle.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform/>
+                        <SkewTransform AngleY="-0.159"/>
+                        <RotateTransform Angle="0.224"/>
+                        <TranslateTransform X="0.027" Y="-0.924"/>
+                    </TransformGroup>
+                </Rectangle.RenderTransform>
+                <Rectangle.LayoutTransform>
+                    <RotateTransform Angle="5" />
+                </Rectangle.LayoutTransform>
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#69c2fa" Offset="0.0"/>
+                        <!-- Rojo oscuro -->
+                        <GradientStop Color="#69c2fa" Offset="1.0"/>
+                        <!-- Naranja brillante -->
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+            <Grid Margin="47,72,47,72">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid Margin="-26,0,0,-69">
+                    <Image Source="/Recursos/Imagenes/login.jpg" Margin="-88,6,-147,48" />
+                </Grid>
+                <Grid Grid.Column="1" Background="White" Margin="0,0,-56,-23">
+                    <TextBlock Text="Inicia sesión!" Foreground="Black" FontSize="30" Margin="47,71,27,338" />
+                    <TextBox BorderThickness="0,0,0,1" Margin="74,121,53,315" BorderBrush="Black" x:Name="txtcorreo" >
+                        <mat:HintAssist.Hint>
+                            <StackPanel Orientation="Horizontal" Margin="-2 0 0 0">
+                                <mat:PackIcon Kind="user" />
+                                <TextBlock  Margin="10,0,0,0" Width="97">
+                                    Usuario
+                                </TextBlock>
+                            </StackPanel>
+                        </mat:HintAssist.Hint>
+                    </TextBox>
+                    <PasswordBox BorderThickness="0,0,0,1" Margin="74,177,53,278" BorderBrush="Black" x:Name="passClaveAcceso" >
+                        <mat:HintAssist.Hint>
+                            <StackPanel Orientation="Horizontal" Margin="-2 0 0 0">
+                                <mat:PackIcon Kind="user" />
+                                <TextBlock Text="Clave de acceso" Margin="10,0,0,0">
+                                </TextBlock>
+                            </StackPanel>
+                        </mat:HintAssist.Hint>
+                    </PasswordBox>
+                    <TextBlock Text="¿Olvidaste tu contraseña?"
+                        x:Name="btnOlvidarContraseña"
+                        Cursor="Hand"
+                        Margin="147,269,0,175"
+                        HorizontalAlignment="Left"
+                        Foreground="#017dca">
+
+                    </TextBlock>
+                    <Button Content="Continua" 
+                         FontSize="20" Height="48"
+                        Margin="36,291,42,0" 
+                        VerticalAlignment="Top"
+                        Foreground="White"
+                        FontWeight="Bold"
+                        x:Name="btnLogin"
+                    Click="btnLogin_Click">
+                        <Button.BorderBrush>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#017dca" Offset="0.0"/>
+                                <GradientStop Color="Blue" Offset="1.0"/>
+                            </LinearGradientBrush>
+                        </Button.BorderBrush>
+                        <Button.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#017dca" Offset="0.0"/>
+                                <GradientStop Color="Blue" Offset="1.0"/>
+                            </LinearGradientBrush>
+                        </Button.Background>
+                    </Button>
+                    <TextBlock Text="inicia con:" Margin="92,344,99,129" TextAlignment="Center"  />
+                    <Grid Margin="-3,357,3,69" >
+                        <Button Background="Transparent" Width="60" BorderBrush="Transparent" BorderThickness="0"  >
+                            <mat:PackIcon Kind="Google"/>
+                        </Button>
+                        <Button Background="Transparent" Width="60" BorderBrush="Transparent" BorderThickness="0" Margin="177,9,16,10" >
+                            <mat:PackIcon Kind="Apple"/>
+                        </Button>
+                        <Button Background="Transparent" Width="60" BorderBrush="Transparent" BorderThickness="0" Margin="10,9,183,10" >
+                            <mat:PackIcon Kind="Facebook"/>
+                        </Button>
+                    </Grid>
+                    <Grid Margin="-3,448,-3,-9">
+                        <TextBlock Text="¿No tienes cuenta?" Margin="10,10,142,0" />
+                        <TextBlock Text="Registrate" Margin="156,12,25,-6" Foreground="Blue" />
+                    </Grid>
+                </Grid>
+            </Grid>
+
+        </Grid>
+    </Grid>
+</mah:MetroWindow>

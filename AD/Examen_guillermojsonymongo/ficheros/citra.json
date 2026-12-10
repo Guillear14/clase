@@ -1,0 +1,9 @@
+{
+  "_id": 1016,
+  "id_odontologo": 3,
+  "id_cliente": 107,
+  "fecha_cita": "2026-12-01",
+  "hora_cita": "10:30",
+  "estado": "PENDIENTE",
+  "tratamientos": [ { "descripcion": "blanqueamiento dental", "gravedad": 1 } ]
+}

@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página 8: Tus Ejercicios de Clase Explicados y Comentados Línea a Línea</title>
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-code: #090d16;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --visual-bg: #064e3b;
+            --visual-border: #10b981;
+            --visual-text: #d1fae5;
+            --prereq-bg: #1e1b4b;
+            --prereq-border: #818cf8;
+            --prereq-text: #e0e7ff;
+            --warn-bg: #451a03;
+            --warn-border: #f59e0b;
+            --warn-text: #fef3c7;
+            --border-subtle: #334155;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+        .top-nav {
+            background-color: #090d16;
+            border-bottom: 2px solid var(--border-subtle);
+            padding: 14px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .top-nav-inner {
+            max-width: 1150px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-links { display: flex; flex-wrap: wrap; gap: 6px; }
+        .nav-pill {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 8px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+        }
+        .nav-pill:hover, .nav-pill.active {
+            background-color: var(--accent);
+            color: #090d16;
+            border-color: var(--accent);
+        }
+        .container { max-width: 1150px; margin: 0 auto; padding: 30px 20px; }
+        .page-title {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--accent);
+            margin-bottom: 10px;
+            border-bottom: 3px solid var(--accent);
+            padding-bottom: 10px;
+        }
+        .page-subtitle { color: var(--text-muted); margin-bottom: 28px; font-size: 1.05rem; }
+        .variant-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 28px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+        }
+        .variant-badge {
+            display: inline-block;
+            background-color: var(--accent);
+            color: #0f172a;
+            font-weight: 800;
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        h2 { font-size: 1.4rem; margin-bottom: 12px; color: #ffffff; }
+        h3 { font-size: 1.12rem; margin: 16px 0 8px 0; color: #38bdf8; }
+        ul { list-style-position: inside; margin-bottom: 14px; }
+        li { margin-bottom: 6px; }
+        li strong { color: var(--accent); }
+        .prereq-box {
+            background-color: var(--prereq-bg);
+            border-left: 6px solid var(--prereq-border);
+            color: var(--prereq-text);
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin: 14px 0;
+        }
+        .prereq-box strong.title {
+            display: block;
+            color: #a5b4fc;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        pre {
+            background-color: var(--bg-code);
+            border: 1px solid #1e293b;
+            border-left: 4px solid var(--accent);
+            border-radius: 8px;
+            padding: 16px;
+            overflow-x: auto;
+            margin: 14px 0;
+        }
+        code {
+            font-family: 'Consolas', 'Fira Code', monospace;
+            font-size: 0.92rem;
+            color: #e2e8f0;
+        }
+        p code, li code {
+            background-color: var(--bg-code);
+            color: #38bdf8;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .visual-box {
+            background-color: var(--visual-bg);
+            border-left: 6px solid var(--visual-border);
+            color: var(--visual-text);
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-top: 14px;
+        }
+        .visual-box strong {
+            display: block;
+            color: #34d399;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .note-box {
+            background-color: var(--warn-bg);
+            border-left: 6px solid var(--warn-border);
+            color: var(--warn-text);
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin: 14px 0;
+        }
+        .bottom-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            gap: 12px;
+        }
+        .motivation-banner {
+            margin-top: 50px;
+            background: linear-gradient(135deg, #0284c7 0%, #1e3a8a 100%);
+            border: 2px solid var(--accent);
+            border-radius: 16px;
+            padding: 32px 20px;
+            text-align: center;
+        }
+        .motivation-banner h2 {
+            font-size: 1.8rem;
+            color: #ffffff;
+            font-weight: 900;
+        }
+    </style>
+    <script src="recursos_kotlin/buscador_total.js"></script>
+    <script src="recursos_kotlin/android_studio_theme.js"></script>
+</head>
+<body>
+
+    <header class="top-nav">
+        <div class="top-nav-inner">
+            <a href="index.html" class="nav-pill">🏠 Índice Principal</a>
+            <div class="nav-links">
+                <a href="pagina1_estructura_mvvm.html" class="nav-pill">1. MVVM</a>
+                <a href="pagina2_columns_lazycolumns.html" class="nav-pill">2. Columns/Lazy</a>
+                <a href="pagina3_items_complejos.html" class="nav-pill">3. Items 3+</a>
+                <a href="pagina4_grids.html" class="nav-pill">4. Grids</a>
+                <a href="pagina5_restaurante_practica.html" class="nav-pill">5. Restaurante</a>
+                <a href="pagina6_colecciones_set.html" class="nav-pill">6. Sets</a>
+                <a href="pagina7_componentes_iconos_dropdown.html" class="nav-pill">7. Componentes</a>
+                <a href="pagina8_ejercicios_clase.html" class="nav-pill active">8. Ejercicios Hechos</a>
+                <a href="pagina9_analizador_enunciados.html" class="nav-pill">9. Analizador</a>
+                <a href="pagina10_constructor_ui.html" class="nav-pill" style="border-color:#10b981; color:#34d399;">🧱 10. Constructor Pantalla</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 class="page-title">8. TUS EJERCICIOS DE CLASE COMENTADOS COMO SI LOS HUBIERAS HECHO TÚ DESDE CERO</h1>
+        <p class="page-subtitle">Todos los proyectos de tus carpetas explicados línea por línea en primera persona ("qué he hecho aquí y por qué") y diciendo qué tienes que tener preparado antes de escribir cada archivo.</p>
+
+        <!-- EJERCICIO 1 -->
+        <div class="variant-card">
+            <span class="variant-badge">Proyecto 1 · Unidad 2 (Ud2_Ejercicio1)</span>
+            <h2>Calculadora de Precio con IVA (Sin ViewModel, todo en MainActivity)</h2>
+            <div class="prereq-box">
+                <strong class="title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ (CLIC A CLIC EN ANDROID STUDIO)</strong>
+                <ul>
+                    <li><strong>1. Poner la vista en modo `Android`:</strong> En la columna izquierda de Android Studio (`Project`), miro que arriba ponga <code>Android</code>. Abro <code>app</code> ➔ <code>res</code> ➔ <code>values</code> y hago doble clic en <code>strings.xml</code>.</li>
+                    <li><strong>2. Meter los 3 textos en `strings.xml`:</strong> Dentro de <code>&lt;resources&gt;</code> pego:
+                        <code>&lt;string name="calcular_precio_con_iva"&gt;Calcular precio con IVA&lt;/string&gt;</code>,
+                        <code>&lt;string name="precio_del_producto"&gt;Precio del producto&lt;/string&gt;</code> y
+                        <code>&lt;string name="precio"&gt;Precio con IVA: %1$s&lt;/string&gt;</code>.</li>
+                    <li><strong>3. Abrir `MainActivity.kt`:</strong> En este ejercicio NO creo paquetes `modelo` ni `ui`; simplemente abro `app ➔ kotlin+java ➔ com.example.ud2_ejercicio1 ➔ MainActivity.kt`, <strong>dejo quieta la Línea 1 (`package ...`)</strong> y pego este código.</li>
+                </ul>
+            </div>
+            <pre><code>@Composable
+fun Ud2Ejercicio2App(modifier: Modifier = Modifier) {
+    // 1. Me creo una variable para guardar lo que yo escriba en la caja de texto.
+    // Uso "remember { mutableStateOf("") }" para que cuando escriba un número, la pantalla se redibuje sola.
+    var precioInput by remember { mutableStateOf("") }
+
+    // 2. Me creo una lista fija con los 3 tipos de IVA que me pide el ejercicio: 21%, 10% y 3%.
+    val listaIVA = listOf(21, 10, 3)
+
+    // 3. Guardo cuál de los 3 IVAs está marcado ahora mismo en los RadioButtons.
+    // Por defecto cojo el primero de la lista (listaIVA[0], que es el 21).
+    var (eleccion, onOpcionElegida) = remember { mutableStateOf(listaIVA[0]) }
+
+    // 4. Paso ese IVA elegido a decimal (Double) para poder hacer cuentas con decimales.
+    var ivaRadio by remember { mutableStateOf(eleccion.toDouble()) }
+
+    // 5. ¡SÚPER IMPORTANTE! Paso el texto que he escrito (precioInput) a número con decimales (Double).
+    // Uso "toDoubleOrNull() ?: 0.0" porque si la caja está vacía, devuelve null y con "?: 0.0" le pongo un cero para que la app NO explote.
+    val precio = precioInput.toDoubleOrNull() ?: 0.0
+
+    // 6. Llamo a mi función de abajo para que me calcule el total con IVA ya en formato euros (€).
+    val iva = calcularIva(precio, ivaRadio)
+
+    // 7. Pongo una Columna para colocar todo de arriba hacia abajo, centrado en la pantalla.
+    Column(
+        modifier = modifier
+            .statusBarsPadding()
+            .padding(horizontal = 40.dp)
+            .safeDrawingPadding(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        // Título de arriba del todo
+        Text(
+            text = stringResource(R.string.calcular_precio_con_iva),
+            modifier = Modifier
+                .padding(bottom = 16.dp, top = 40.dp)
+                .align(alignment = Alignment.Start) // Lo pego a la izquierda
+        )
+
+        // Caja para escribir el precio (la tengo separada en una función más abajo)
+        CampoEdicionPrecio(
+            value = precioInput, // Muestra lo que hay guardado en mi variable precioInput
+            onValueChange = { precioInput = it }, // "it" es lo nuevo que acabo de teclear; lo guardo en precioInput
+            modifier = Modifier
+                .padding(bottom = 32.dp)
+                .fillMaxWidth()
+        )
+
+        // Columna que agrupa los 3 RadioButtons (le pongo selectableGroup() porque es un grupo de opciones únicas)
+        Column(Modifier.selectableGroup()) {
+            // Recorro mi lista [21, 10, 3] con un bucle forEach. A cada número lo llamo "opcion".
+            listaIVA.forEach { opcion ->
+                // Cada opción va en una Fila (Row): a la izquierda el circulito (RadioButton) y a la derecha el texto "21%"
+                Row(
+                    modifier = Modifier.selectable(
+                        selected = (opcion == eleccion), // Está marcado si esta opción coincide con la que tengo elegida
+                        onClick = {
+                            // Si pulso en la fila, cambio mi elección a esta opción y actualizo ivaRadio
+                            eleccion = opcion
+                            onOpcionElegida(opcion)
+                            ivaRadio = eleccion.toDouble()
+                        }
+                    ),
+                    verticalAlignment = Alignment.CenterVertically // Alinea el circulito con el texto a la misma altura
+                ) {
+                    RadioButton(
+                        selected = (opcion == eleccion),
+                        onClick = {
+                            eleccion = opcion
+                            onOpcionElegida(opcion)
+                            ivaRadio = eleccion.toDouble()
+                        }
+                    )
+                    // Pinto el número seguido del símbolo %
+                    Text(text = "${opcion}%")
+                }
+            }
+        }
+
+        // Texto grande abajo del todo que muestra "Precio con IVA: 121,00 €"
+        // Le paso "iva" como segundo parámetro a stringResource para que rellene el hueco %1$s de strings.xml
+        Text(
+            text = stringResource(R.string.precio, iva),
+            style = MaterialTheme.typography.displaySmall
+        )
+        Spacer(modifier = Modifier.height(150.dp))
+    }
+}
+
+// Función aparte solo para pintar el TextField del precio con teclado numérico
+@Composable
+fun CampoEdicionPrecio(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    TextField(
+        value = value,
+        onValueChange = onValueChange,
+        singleLine = true, // Para que no deje hacer saltos de línea con Enter
+        label = { Text(text = stringResource(R.string.precio_del_producto)) },
+        // Esto hace que en el móvil salga directamente el teclado de números y no el de letras
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        modifier = modifier
+    )
+}
+
+// Función normal (no lleva @Composable porque no dibuja nada, solo hace cuentas)
+private fun calcularIva(precio: Double, ivaRadio: Double): String {
+    // Fórmula de toda la vida: Precio + (IVA / 100 * Precio)
+    val iva = precio + (ivaRadio / 100 * precio)
+
+    // Esta línea mágica me convierte el número (ej. 121.0) en texto con moneda ("121,00 €")
+    return NumberFormat.getCurrencyInstance().format(iva)
+}</code></pre>
+            <div class="visual-box">
+                <strong>📱 QUÉ HACE VISUALMENTE</strong>
+                Muestra una caja donde escribo un número con teclado numérico, debajo los 3 circulitos (21%, 10%, 3%) y abajo en letra grande el precio con IVA calculado al instante en euros.
+            </div>
+        </div>
+
+        <!-- EJERCICIOS 2, 3 y 4 -->
+        <div class="variant-card">
+            <span class="variant-badge">Proyectos 2, 3 y 4 · Unidad 3 (Ud3_Ejemplo1, 2 y 3)</span>
+            <h2>Lista de Banderas Desplegable con 3 Campos (`LazyColumn` + `abierto`)</h2>
+            <div class="prereq-box">
+                <strong class="title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ (CLIC A CLIC EN ANDROID STUDIO)</strong>
+                <ul>
+                    <li><strong>1. Meter las fotos (`No Density`):</strong> En el borde izquierdo pulso <strong>Resource Manager ➔ `+` ➔ Import Drawables</strong>, elijo las banderas (`espana.png`, `francia.png`...) y las flechas (`expand_circle_up.xml`, `expand_circle_down.xml`), pongo <strong>Qualifier type: Density ➔ Value: No Density</strong> y doy a <em>Next ➔ Import</em>.</li>
+                    <li><strong>2. Crear las carpetas (`Packages`):</strong> Voy a `app ➔ kotlin+java ➔ com.example.ud3_ejemplo3` (la 1ª carpeta, la que NO pone test) ➔ <strong>Botón derecho del ratón ➔ `New` ➔ `Package`</strong> ➔ escribo <code>modelo</code> y pulso `Enter`. Vuelvo a hacer <strong>Botón derecho en `com.example.ud3_ejemplo3` ➔ `New` ➔ `Package`</strong> ➔ escribo <code>datos</code> y pulso `Enter`.</li>
+                    <li><strong>3. Crear las clases:</strong>
+                        <ul>
+                            <li><strong>Botón derecho encima de la carpeta `modelo` ➔ `New` ➔ `Kotlin Class/File`</strong> ➔ escribo <code>Bandera</code> y pulso `Enter`.</li>
+                            <li><strong>Botón derecho encima de la carpeta `datos` ➔ `New` ➔ `Kotlin Class/File`</strong> ➔ escribo <code>Datos</code> y pulso `Enter`.</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+            <pre><code>// ================= PASO PREVIO 1: Archivo modelo/Bandera.kt =================
+// Defino qué tiene una Bandera: 3 números Int que apuntan al ID del nombre, de la foto y de la capital en R.string y R.drawable
+data class Bandera(
+    @StringRes val stringResourceId: Int, // ID del nombre del país en strings.xml
+    @DrawableRes val imagenResourceId: Int, // ID de la foto de la bandera en drawable
+    @StringRes val capital: Int // ID del nombre de la capital en strings.xml
+)
+
+// ================= PASO PREVIO 2: Archivo datos/Datos.kt =================
+class Datos {
+    // Función que devuelve mi lista fija de países con su nombre, su foto y su capital
+    fun cargarBanderas(): List&lt;Bandera&gt; {
+        return listOf&lt;Bandera&gt;(
+            Bandera(R.string.espana, R.drawable.espana, R.string.madrid),
+            Bandera(R.string.francia, R.drawable.francia, R.string.paris),
+            Bandera(R.string.italia, R.drawable.italia, R.string.roma)
+        )
+    }
+}
+
+// ================= ARCHIVO PRINCIPAL: MainActivity.kt =================
+@Composable
+fun ListaBanderas(lista: List&lt;Bandera&gt;, modifier: Modifier = Modifier) {
+    // Uso LazyColumn porque es una lista que puede ser larga y quiero poder hacer scroll hacia abajo
+    LazyColumn(modifier = modifier) {
+        // "items(lista)" recorre mi lista de banderas una por una. A cada elemento lo llamo "bandera".
+        items(lista) { bandera ->
+            // Por cada país de la lista, pinto una TarjetaBandera con un margen de 8.dp alrededor
+            TarjetaBandera(
+                bandera = bandera,
+                modifier = Modifier.padding(8.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun TarjetaBandera(bandera: Bandera, modifier: Modifier = Modifier) {
+    // Me creo un interruptor (true/false) DENTRO de la tarjeta para saber si ESTA tarjeta está desplegada o cerrada.
+    // Empieza en false (cerrada).
+    var abierto by remember { mutableStateOf(false) }
+
+    // Card es la caja con bordes redondeados y fondo grisáceo
+    Card(modifier = modifier) {
+        // Pongo una Column general porque arriba va la fila (Bandera + Nombre + Flecha) y DEBAJO irá la Capital al abrirse
+        Column {
+            // Fila de arriba: ocupa todo el ancho y centra los elementos verticalmente
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // 1. A la izquierda: la foto de la bandera
+                Image(
+                    painter = painterResource(bandera.imagenResourceId),
+                    contentDescription = stringResource(bandera.stringResourceId)
+                )
+                // 2. En el medio: el nombre del país
+                Text(
+                    text = stringResource(bandera.stringResourceId),
+                    modifier = Modifier.padding(16.dp),
+                    style = MaterialTheme.typography.headlineSmall
+                )
+                // 3. ¡EL TRUCO DEL MUELLE!: Este Spacer con weight(1f) se estira todo lo que puede
+                // y empuja el botón de la flecha contra el borde derecho de la tarjeta.
+                Spacer(modifier = Modifier.weight(1f))
+
+                // 4. A la derecha del todo: mi botón con el icono de la flecha
+                // Cuando lo pulso (onClick), invierto el valor de abierto (!abierto: si era false pasa a true, y si era true pasa a false)
+                TarjetaBoton(
+                    abierto = abierto,
+                    onClick = { abierto = !abierto }
+                )
+            }
+
+            // Si "abierto" es true (porque he pulsado la flecha), entonces dibujo debajo el bloque con la capital
+            if (abierto) {
+                InformacionBandera(
+                    info = bandera.capital,
+                    modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp)
+                )
+            }
+        }
+    }
+}
+
+// Función pequeñita solo para dibujar el botón de la flecha que cambia de dibujo según esté abierto o cerrado
+@Composable
+private fun TarjetaBoton(abierto: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    IconButton(onClick = onClick, modifier = modifier) {
+        Icon(
+            // Si está abierto pongo el icono de flecha abajo; si está cerrado pongo flecha arriba
+            painter = if (abierto) painterResource(R.drawable.expand_circle_down) else painterResource(R.drawable.expand_circle_up),
+            contentDescription = null
+        )
+    }
+}
+
+// Función que pinta los dos textos de la parte desplegable ("Capital:" y debajo "Madrid")
+@Composable
+fun InformacionBandera(@StringRes info: Int, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        Text(text = stringResource(R.string.capital), style = MaterialTheme.typography.titleMedium)
+        Text(text = stringResource(info), style = MaterialTheme.typography.bodyLarge)
+    }
+}</code></pre>
+            <div class="visual-box">
+                <strong>📱 QUÉ HACE VISUALMENTE</strong>
+                Pinta una lista de tarjetas. Cada tarjeta tiene la bandera a la izquierda, el país al lado y una flechita pegada a la derecha gracias al `Spacer(Modifier.weight(1f))`. Al tocar la flecha, la tarjeta se abre hacia abajo enseñando la capital.
+            </div>
+        </div>
+
+        <!-- EJERCICIO 7: AHORCADO -->
+        <div class="variant-card">
+            <span class="variant-badge">Proyecto 7 · Unidad 4 (Ud4_Ejemplo3 - Juego del Ahorcado)</span>
+            <h2>Sacar Palabras Aleatorias sin Repetir con `Set` y Mostrar `AlertDialog`</h2>
+            <div class="prereq-box">
+                <strong class="title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</strong>
+                <ul>
+                    <li>1. Haber añadido `implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")` en `build.gradle.kts (Module :app)` y haber pulsado **Sync Now**.</li>
+                    <li>2. Haber creado las carpetas `datos`, `modelo` y `ui`.</li>
+                    <li>3. En `datos/Datos.kt`, haber creado `const val RONDAS = 5`, `const val PUNTOS_POR_ACIERTO = 10` y `val listaPalabras: Set&lt;String&gt; = setOf("COCHE", "PERRO", ...)`.</li>
+                    <li>4. En `modelo/JuegoUIState.kt`, haber creado la `data class JuegoUIState` con `palabraActual`, `ronda`, `puntos`, `isLetraIncorrecta` e `isFinJuego`.</li>
+                </ul>
+            </div>
+            <pre><code>// ================= ARCHIVO: ui/JuegoViewModel.kt =================
+class JuegoViewModel : ViewModel() {
+
+    // 1. Las dos líneas que SIEMPRE pongo en todo ViewModel:
+    // _uiState es privado para que solo el ViewModel pueda modificarlo.
+    private val _uiState = MutableStateFlow(JuegoUIState())
+    // uiState es público y de solo lectura para que la pantalla lo observe.
+    val uiState: StateFlow&lt;JuegoUIState&gt; = _uiState.asStateFlow()
+
+    // Variables internas del ViewModel para saber cuál es la palabra secreta ("COCHE") y cómo va con guiones ("_ O _ _ E")
+    private lateinit var palabraActual: String
+    private lateinit var palabraOculta: String
+
+    // ¡CLAVE PARA EL EXAMEN! Me creo un MutableSet vacío donde iré apuntando las palabras que ya han salido
+    // para no repetir ninguna en la misma partida.
+    private var palabrasUsadas: MutableSet&lt;String&gt; = mutableSetOf()
+
+    // Variable para guardar la letra que el usuario está escribiendo en el TextField
+    var letraUsuario by mutableStateOf("")
+        private set
+
+    // El bloque init se ejecuta nada más abrirse la app: arranca la partida
+    init {
+        reiniciarJuego()
+    }
+
+    // Función para empezar de cero: vacía la bolsa de palabras usadas y saca la primera palabra aleatoria
+    fun reiniciarJuego() {
+        palabrasUsadas.clear() // Borro las palabras usadas de la partida anterior
+        _uiState.value = JuegoUIState(
+            palabraActual = elegirPalabraAleatoria()
+        )
+    }
+
+    // Función que saca una palabra al azar del Set sin que se repita
+    private fun elegirPalabraAleatoria(): String {
+        // Cojo una palabra al azar de mi Set de Datos.kt
+        palabraActual = listaPalabras.random()
+
+        // Miro si esa palabra YA está metida en mi bolsa de palabrasUsadas:
+        if (palabrasUsadas.contains(palabraActual)) {
+            // Si ya había salido antes, me vuelvo a llamar a mí misma para que tire el dado otra vez
+            return elegirPalabraAleatoria()
+        } else {
+            // Si es nueva, la apunto en palabrasUsadas para que no vuelva a salir luego
+            palabrasUsadas.add(palabraActual)
+            // Genero tantos guiones bajos "_" como letras tenga la palabra (ej. "SOL" -> "___")
+            palabraOculta = "_".repeat(palabraActual.length)
+            return palabraOculta
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <strong>📱 QUÉ HACE VISUALMENTE</strong>
+                Cada vez que empieza la partida o aciertas una palabra, elige una nueva palabra al azar que nunca se repite respecto a las rondas anteriores y pinta sus guiones en pantalla.
+            </div>
+        </div>
+
+        <!-- EJERCICIO 8: RESTAURANTE DAM -->
+        <div class="variant-card">
+            <span class="variant-badge">Proyecto 8 Estrella · Unidad 4 (Ud4_Ejercicio - Restaurante DAM)</span>
+            <h2>El Ejercicio del Restaurante Explicado Archivo por Archivo</h2>
+            <div class="prereq-box">
+                <strong class="title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ (CLIC A CLIC EN ANDROID STUDIO)</strong>
+                <ul>
+                    <li><strong>1. Poner Gradle:</strong> Doble clic en `Gradle Scripts ➔ build.gradle.kts (Module :app)`, pego `implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")` dentro de `dependencies { ... }` y pulso **Sync Now** arriba a la derecha.</li>
+                    <li><strong>2. Importar las fotos:</strong> En `Resource Manager ➔ + ➔ Import Drawables` meto `hamburguesa.png` y `pizza.png` con **Density ➔ No Density**.</li>
+                    <li><strong>3. Crear carpeta `modelo`:</strong> En `app ➔ kotlin+java`, pongo el ratón en la 1ª carpeta `com.example.ud4_ejercicio` ➔ <strong>Botón derecho ➔ `New` ➔ `Package`</strong> ➔ escribo <code>modelo</code> y pulso `Enter`.</li>
+                    <li><strong>4. Crear los archivos en orden exacto (siempre dejando quieta la Línea 1 `package ...` de cada archivo):</strong>
+                        <ul>
+                            <li><strong>Botón derecho en `modelo` ➔ `New` ➔ `Kotlin Class/File`</strong> ➔ escribo <code>Producto</code> y pulso `Enter`.</li>
+                            <li><strong>Botón derecho en `modelo` ➔ `New` ➔ `Kotlin Class/File`</strong> ➔ escribo <code>Hamburguesa</code> y pulso `Enter`.</li>
+                            <li><strong>Botón derecho en `modelo` ➔ `New` ➔ `Kotlin Class/File`</strong> ➔ escribo <code>Pizza</code> y pulso `Enter`.</li>
+                            <li><strong>Botón derecho en `modelo` ➔ `New` ➔ `Kotlin Class/File`</strong> ➔ escribo <code>Pedido</code> y pulso `Enter`.</li>
+                            <li><strong>Botón derecho en `modelo` ➔ `New` ➔ `Kotlin Class/File`</strong> ➔ escribo <code>RestauranteUIState</code> y pulso `Enter`.</li>
+                            <li><strong>Botón derecho en `ui` ➔ `New` ➔ `Kotlin Class/File`</strong> ➔ escribo <code>RestauranteViewModel</code> y pulso `Enter`.</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+            <pre><code>// ================= 1. ARCHIVO: modelo/Producto.kt =================
+// Le pongo "open" delante de class y delante de val tipo porque en Kotlin, si no pones "open",
+// está prohibido que otras clases (Hamburguesa y Pizza) hereden de ella.
+open class Producto(
+    open val tipo: String
+)
+
+// ================= 2. ARCHIVO: modelo/Hamburguesa.kt =================
+// Hamburguesa tiene sus 2 datos propios (tipoCarne y queso) y hereda de Producto(": Producto(...)"),
+// pasándole fijo el texto "Hamburguesa" al padre.
+data class Hamburguesa(
+    val tipoCarne: String,
+    val queso: Boolean
+) : Producto("Hamburguesa") {
+    // Sobrescribo toString() para decidir cómo quiero que se lea cuando lo pinte en un Text
+    override fun toString(): String {
+        val conQueso = if (queso) "con queso" else "sin queso"
+        return "$tipo de $tipoCarne ($conQueso)"
+    }
+}
+
+// ================= 3. ARCHIVO: modelo/Pizza.kt =================
+// Igual que Hamburguesa, pero con sus propios datos (tamano y tipoPizza) y heredando de Producto("Pizza")
+data class Pizza(
+    val tamano: String,
+    val tipoPizza: String
+) : Producto("Pizza") {
+    override fun toString(): String {
+        return "$tipo $tipoPizza ($tamano)"
+    }
+}
+
+// ================= 4. ARCHIVO: modelo/Pedido.kt =================
+// Un Pedido guarda un Producto (gracias a la herencia, aquí cabe tanto una Hamburguesa como una Pizza),
+// cuántas unidades pido (cantidad) y la fecha.
+data class Pedido(
+    val producto: Producto,
+    val cantidad: Int,
+    val fecha: String
+)
+
+// ================= 5. ARCHIVO: modelo/RestauranteUIState.kt =================
+// Aquí guardo la lista de todos los pedidos que voy añadiendo. Empieza vacía con emptyList().
+data class RestauranteUIState(
+    val pedidos: List&lt;Pedido&gt; = emptyList()
+)
+
+// ================= 6. ARCHIVO: ui/RestauranteViewModel.kt =================
+class RestauranteViewModel : ViewModel() {
+    // Mis dos líneas fijas del StateFlow para guardar el estado de la pantalla
+    private val _restauranteUIState = MutableStateFlow(RestauranteUIState())
+    val restauranteUIState: StateFlow&lt;RestauranteUIState&gt; = _restauranteUIState.asStateFlow()
+
+    // Función para meter un pedido nuevo en la lista
+    fun insertarProducto(pedido: Pedido) {
+        _restauranteUIState.update { estadoActual ->
+            // Hago una copia del estado actual pero a la lista de pedidos le sumo ("+") el pedido nuevo
+            estadoActual.copy(
+                pedidos = estadoActual.pedidos + pedido
+            )
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <strong>📱 QUÉ HACE VISUALMENTE</strong>
+                Prepara toda la base de datos en memoria para que el formulario de la pantalla pueda guardar indistintamente Hamburguesas y Pizzas dentro de la misma lista de pedidos.
+            </div>
+        </div>
+
+        <!-- EJERCICIO 9: TAREAS (COMPARATIVA PROFESOR VS TAREADECASA) -->
+        <div class="variant-card">
+            <span class="variant-badge">Proyecto 9 Estrella · Unidad 4 (TareaDeCasa + Ud4_EjercicioTarea)</span>
+            <h2>Tu Ejercicio `TareaDeCasa` Comentado Línea por Línea (La Forma Más Fácil para el Examen)</h2>
+            <div class="prereq-box">
+                <strong class="title">🛠️ QUÉ TENGO QUE TENER HECHO ANTES DE LLEGAR AQUÍ</strong>
+                <ul>
+                    <li>1. Haber metido la dependencia del ViewModel en `build.gradle.kts` y darle a **Sync Now**.</li>
+                    <li>2. Haber creado en `modelos/Asignaturas.kt` el `enum class Asignaturas { AD, DI, PMDM }`.</li>
+                    <li>3. Haber creado `modelos/TareaUIState.kt` (donde van `Tarea` y `TareaUIState`).</li>
+                    <li>4. Haber creado `ui/TareaViewModel.kt` (donde se instancia `Tarea(...)` para cumplir la norma de que la UI no cree objetos).</li>
+                </ul>
+            </div>
+            <pre><code>// ================= 1. ARCHIVO: modelos/TareaUIState.kt =================
+// Defino qué es exactamente una Tarea definitiva cuando ya se guarda en la lista
+data class Tarea(
+    val titulo: String,
+    val descripcion: String,
+    val asignatura: Asignaturas,
+    val urgente: Boolean
+)
+
+// Aquí defino el estado de la pantalla (TareaUIState)
+data class TareaUIState(
+    // PRIMERO: Guardo de manera TEMPORAL lo que el usuario está escribiendo o marcando en el formulario ahora mismo.
+    // Le pongo valores por defecto a todo ("", Asignaturas.AD, false) para que al arrancar esté limpio.
+    val titulo: String = "",
+    val descripcion: String = "",
+    val asignatura: Asignaturas = Asignaturas.AD,
+    val urgente: Boolean = false,
+
+    // SEGUNDO: Creo la lista donde guardaré de manera definitiva las tareas cuando pulse el botón Guardar.
+    val listaDeTareas: List&lt;Tarea&gt; = emptyList()
+)
+
+// ================= 2. ARCHIVO: ui/TareaViewModel.kt =================
+class TareaViewModel : ViewModel() {
+
+    // Mis dos líneas obligatorias para conectar el estado con la pantalla
+    private val _tareaUIState = MutableStateFlow(TareaUIState())
+    val tareaUIState: StateFlow&lt;TareaUIState&gt; = _tareaUIState.asStateFlow()
+
+    // Cada vez que escribo una letra en el TextField del título, llamo a esta función para guardarla en el UIState
+    fun actualizarTitulo(nuevoTitulo: String) {
+        _tareaUIState.update { estadoActual ->
+            estadoActual.copy(titulo = nuevoTitulo)
+        }
+    }
+
+    // Igual para la descripción
+    fun actualizarDescripcion(nuevaDescripcion: String) {
+        _tareaUIState.update { estadoActual ->
+            estadoActual.copy(descripcion = nuevaDescripcion)
+        }
+    }
+
+    // Igual cuando pulso uno de los RadioButtons de asignatura (AD, DI o PMDM)
+    fun actualizarAsignatura(nuevaAsignatura: Asignaturas) {
+        _tareaUIState.update { estadoActual ->
+            estadoActual.copy(asignatura = nuevaAsignatura)
+        }
+    }
+
+    // Igual cuando marco o desmarco el Checkbox/Switch de urgente
+    fun esUrgente(esUrgente: Boolean) {
+        _tareaUIState.update { estadoActual ->
+            estadoActual.copy(urgente = esUrgente)
+        }
+    }
+
+    // ¡FUNCIÓN CLAVE AL PULSAR EL BOTÓN GUARDAR!
+    // Como el profesor prohíbe crear objetos "Tarea(...)" en la UI, lo creo aquí dentro del ViewModel:
+    fun guardarTarea() {
+        _tareaUIState.update { guardaTarea ->
+            // 1. Creo el objeto Tarea cogiendo los datos temporales que había en el formulario
+            val nuevaTarea = Tarea(
+                titulo = guardaTarea.titulo,
+                descripcion = guardaTarea.descripcion,
+                asignatura = guardaTarea.asignatura,
+                urgente = guardaTarea.urgente
+            )
+            // 2. Actualizo el estado: meto la nuevaTarea en la lista ("+ nuevaTarea")
+            // y de paso vacío todos los campos del formulario ("", false) para poder escribir la siguiente tarea
+            guardaTarea.copy(
+                listaDeTareas = guardaTarea.listaDeTareas + nuevaTarea,
+                titulo = "",
+                descripcion = "",
+                asignatura = Asignaturas.AD,
+                urgente = false
+            )
+        }
+    }
+}
+
+// ================= 3. ARCHIVO: PantallaTarea.kt (La Interfaz) =================
+@Composable
+fun PantallaFormulario(
+    modifier: Modifier = Modifier,
+    tareaViewModel: TareaViewModel = viewModel() // Recibo el ViewModel
+) {
+    // 1. ¡SIEMPRE LA PRIMERA LÍNEA!: Escucho los cambios del ViewModel con collectAsState()
+    val tareaUIState by tareaViewModel.tareaUIState.collectAsState()
+
+    Column(
+        modifier = modifier.fillMaxSize().padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp) // Deja 8.dp de aire entre cada elemento de la columna
+    ) {
+        // Caja para escribir el Título: muestra tareaUIState.titulo y al escribir avisa a actualizarTitulo(it)
+        OutlinedTextField(
+            value = tareaUIState.titulo,
+            onValueChange = { tareaViewModel.actualizarTitulo(it) },
+            label = { Text("Título") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        // Caja para escribir la Descripción
+        OutlinedTextField(
+            value = tareaUIState.descripcion,
+            onValueChange = { tareaViewModel.actualizarDescripcion(it) },
+            label = { Text("Descripción") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        // Fila con el Checkbox para marcar si es urgente o no
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(
+                checked = tareaUIState.urgente,
+                onCheckedChange = { tareaViewModel.esUrgente(it) }
+            )
+            Text("¿Es Urgente?")
+        }
+
+        // Botón Guardar: solo llama a tareaViewModel.guardarTarea() (¡no crea ningún objeto aquí!)
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { tareaViewModel.guardarTarea() }
+        ) {
+            Text("Guardar")
+        }
+
+        HorizontalDivider() // Línea horizontal separadora
+
+        // Lista dinámica de tareas abajo del todo
+        LazyColumn {
+            // Recorro la lista de tareas que hay guardada en el estado
+            items(tareaUIState.listaDeTareas) { tarea ->
+                Card(
+                    modifier = Modifier.fillMaxWidth().padding(8.dp),
+                    // Si la tarea es urgente pinto la tarjeta ROJA, y si es normal la pinto VERDE
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (tarea.urgente) Color.Red else Color.Green
+                    )
+                ) {
+                    Column(modifier = Modifier.padding(10.dp)) {
+                        Text(text = "Título: ${tarea.titulo}")
+                        Text(text = "Descripción: ${tarea.descripcion}")
+                        Text(text = "Asignatura: ${tarea.asignatura}")
+                        Text(text = if (tarea.urgente) "URGENTE" else "Normal")
+                    }
+                }
+            }
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <strong>📱 QUÉ HACE VISUALMENTE</strong>
+                Muestra las cajas de Título y Descripción, los selectores de asignatura y urgencia y el botón Guardar. Al pulsar Guardar, las cajas se vacían solas y aparece debajo una tarjeta roja (si marcaste urgente) o verde (si no lo marcaste) con los 4 datos de la tarea.
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <a href="pagina7_componentes_iconos_dropdown.html" class="nav-pill">⬅️ Anterior: 7. Componentes e Iconos</a>
+            <a href="pagina9_analizador_enunciados.html" class="nav-pill">Siguiente: 9. Analizador de Enunciados ➡️</a>
+        </div>
+
+        <div class="motivation-banner">
+            <h2>¡A SEGUIR TRABAJANDO Y DÁNDOLE DURO A LOS EJERCICIOS!</h2>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>10. Constructor Drag & Drop de Pantalla (Arrastrar y Editar) - Aprender Kotlin desde 0</title>
+    <style>
+        :root {
+            --bg-main: #050507;
+            --bg-card: #0e1015;
+            --bg-code: #000000;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-green: #10b981;
+            --border-subtle: rgba(255, 255, 255, 0.07);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding-bottom: 60px;
+        }
+
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: rgba(5, 5, 7, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 10px 18px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
+        }
+
+        .top-nav-inner {
+            max-width: 1620px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .nav-pill {
+            text-decoration: none;
+            color: var(--text-main);
+            background-color: #14171f;
+            border: 1px solid var(--border-subtle);
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            transition: all 0.15s ease;
+        }
+
+        .nav-pill:hover, .nav-pill.active {
+            background-color: var(--accent);
+            color: #050507;
+        }
+
+        .container {
+            max-width: 1620px;
+            margin: 16px auto;
+            padding: 0 16px;
+        }
+
+        .page-title {
+            font-size: clamp(1.45rem, 2.3vw, 2rem);
+            font-weight: 900;
+            margin-bottom: 4px;
+            color: #ffffff;
+        }
+
+        .page-subtitle {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            margin-bottom: 12px;
+        }
+
+        /* Layout de 3 columnas: 1) Paleta Arrastrable | 2) Lienzo Editable | 3) Móvil Interactivo + Código AS */
+        .studio-layout {
+            display: grid;
+            grid-template-columns: 280px minmax(0, 1fr) 440px;
+            gap: 14px;
+            align-items: start;
+        }
+
+        @media (max-width: 1320px) {
+            .studio-layout {
+                grid-template-columns: 260px minmax(0, 1fr);
+            }
+            .right-preview-col {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 860px) {
+            .studio-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* COLUMNA 1: PALETA DE ELEMENTOS ARRASTRABLES */
+        .palette-panel {
+            position: sticky;
+            top: 64px;
+            max-height: calc(100vh - 78px);
+            overflow-y: auto;
+            background-color: var(--bg-card);
+            border-radius: 14px;
+            padding: 12px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+        }
+
+        .palette-group-title {
+            font-size: 0.74rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #38bdf8;
+            margin: 11px 0 6px 0;
+            padding-bottom: 4px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .palette-group-title:first-of-type {
+            margin-top: 4px;
+        }
+
+        .palette-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background-color: #161922;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 9px;
+            padding: 7px 9px;
+            margin-bottom: 5px;
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .palette-item:hover {
+            background-color: #1e2433;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.75);
+        }
+
+        .palette-item:active {
+            cursor: grabbing;
+        }
+
+        .palette-item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .palette-item-name {
+            font-size: 0.81rem;
+            font-weight: 800;
+            color: #f8fafc;
+        }
+
+        .palette-item-desc {
+            font-size: 0.69rem;
+            color: #94a3b8;
+        }
+
+        .palette-quick-add {
+            background-color: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            width: 24px;
+            height: 24px;
+            font-weight: 900;
+            font-size: 0.9rem;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .palette-quick-add:hover {
+            background-color: #38bdf8;
+            color: #050507;
+        }
+
+        /* COLUMNA 2: LIENZO CENTRAL DONDE SUELTAS Y EDITAS LOS COMPONENTES */
+        .canvas-panel {
+            background-color: var(--bg-card);
+            border-radius: 14px;
+            padding: 15px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+            min-height: 640px;
+        }
+
+        .canvas-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .toolbar-btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        /* Nodos dentro del lienzo */
+        .canvas-node {
+            background-color: #141720;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 9px 11px;
+            margin: 8px 0;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+            transition: box-shadow 0.12s ease, background-color 0.12s ease;
+        }
+
+        .canvas-node.selected-node {
+            background-color: #171c28;
+            box-shadow: 0 0 0 2px #38bdf8, 0 8px 24px rgba(0, 0, 0, 0.85) !important;
+        }
+
+        .canvas-node.drop-before-highlight {
+            box-shadow: 0 -4px 0 0 #10b981, 0 6px 18px rgba(0, 0, 0, 0.65) !important;
+        }
+
+        .node-top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .drag-handle {
+            cursor: grab;
+            padding: 4px 8px;
+            border-radius: 6px;
+            background-color: #090b10;
+            color: #38bdf8;
+            font-weight: 900;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            user-select: none;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8);
+        }
+
+        .drag-handle:hover {
+            background-color: #1e293b;
+            color: #7dd3fc;
+        }
+
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+
+        /* Edición rápida en línea (sin tener que abrir el cajón) */
+        .inline-edit-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin-top: 7px;
+            padding: 6px 8px;
+            background-color: #0b0d13;
+            border-radius: 8px;
+            box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.85);
+        }
+
+        .inline-input {
+            background-color: #161922;
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.8rem;
+            min-width: 150px;
+            flex: 1;
+        }
+
+        .inline-input:focus {
+            outline: none;
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+        }
+
+        .quick-chip {
+            background-color: #161922;
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            padding: 3px 7px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+
+        .quick-chip:hover {
+            background-color: #262f45;
+            color: #ffffff;
+        }
+
+        .quick-chip.active {
+            background-color: #38bdf8;
+            color: #050507;
+            border-color: #38bdf8;
+        }
+
+        .color-dot {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            cursor: pointer;
+            display: inline-block;
+            transition: transform 0.12s ease;
+        }
+
+        .color-dot:hover, .color-dot.active {
+            transform: scale(1.22);
+            border-color: #ffffff;
+            box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+        }
+
+        .node-summary-tag {
+            font-size: 0.73rem;
+            color: #cbd5e1;
+            background-color: #090b10;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .node-btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .node-action-btn {
+            background-color: #1e2330;
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            padding: 3px 7px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .node-action-btn:hover {
+            background-color: #38bdf8;
+            color: #050507;
+        }
+
+        .node-action-btn.active-drawer {
+            background-color: #38bdf8;
+            color: #050507;
+        }
+
+        .node-action-btn.del:hover {
+            background-color: #ef4444;
+            color: #ffffff;
+        }
+
+        /* ZONA DE SOLTADO (DROP ZONE) DENTRO DE CADA CONTENEDOR */
+        .drop-zone-container {
+            margin-top: 8px;
+            padding: 8px 10px 10px 14px;
+            background-color: rgba(0, 0, 0, 0.42);
+            border: 2px dashed rgba(56, 189, 248, 0.26);
+            border-radius: 9px;
+            transition: all 0.15s ease;
+        }
+
+        .drop-zone-container.drag-over {
+            background-color: rgba(16, 185, 129, 0.16) !important;
+            border-color: #10b981 !important;
+            box-shadow: inset 0 0 18px rgba(16, 185, 129, 0.25);
+        }
+
+        .drop-footer-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-top: 6px;
+            padding: 5px 8px;
+            border-radius: 6px;
+            background-color: rgba(15, 23, 42, 0.55);
+        }
+
+        .drop-hint {
+            font-size: 0.73rem;
+            color: #94a3b8;
+        }
+
+        .mini-insert-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .mini-insert-btn {
+            background-color: #161922;
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            border-radius: 5px;
+            padding: 2px 6px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .mini-insert-btn:hover {
+            background-color: #38bdf8;
+            color: #050507;
+        }
+
+        /* Cajón de atributos desplegable completo dentro de cada bloque */
+        .node-props-drawer {
+            margin-top: 9px;
+            padding: 10px;
+            background-color: #080a0f;
+            border-radius: 9px;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 8px;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.9);
+        }
+
+        .prop-box {
+            background-color: #10131c;
+            border-radius: 8px;
+            padding: 7px 9px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+        }
+
+        .prop-box label {
+            display: block;
+            font-size: 0.73rem;
+            font-weight: 800;
+            color: #38bdf8;
+            margin-bottom: 2px;
+        }
+
+        .prop-box small {
+            display: block;
+            font-size: 0.67rem;
+            color: #94a3b8;
+            margin-bottom: 4px;
+            line-height: 1.2;
+        }
+
+        .prop-box input[type="text"],
+        .prop-box input[type="number"],
+        .prop-box select {
+            width: 100%;
+            background-color: #181c26;
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 5px;
+            padding: 5px 7px;
+            font-size: 0.78rem;
+        }
+
+        .prop-box input:focus,
+        .prop-box select:focus {
+            outline: none;
+            border-color: #38bdf8;
+        }
+
+        .prop-check {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.74rem;
+            color: #e2e8f0;
+            margin-top: 5px;
+            cursor: pointer;
+        }
+
+        /* COLUMNA 3: MÓVIL SIMULADO INTERACTIVO + CÓDIGO ANDROID STUDIO */
+        .right-preview-col {
+            position: sticky;
+            top: 64px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .preview-box, .code-box {
+            background-color: var(--bg-card);
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+        }
+
+        .phone-shell {
+            width: 100%;
+            max-width: 395px;
+            min-height: 380px;
+            max-height: 450px;
+            overflow-y: auto;
+            margin: 8px auto 0 auto;
+            background-color: #ffffff;
+            color: #0f172a;
+            border: 7px solid #181a20;
+            border-radius: 24px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .phone-bar {
+            background-color: #e2e8f0;
+            color: #334155;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 4px 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .phone-viewport {
+            flex: 1;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Roboto', 'Segoe UI', sans-serif;
+            font-size: 13px;
+        }
+
+        /* Elementos clicables dentro del móvil para seleccionarlos y editarlos */
+        .sim-interactive {
+            cursor: pointer;
+            transition: outline 0.1s ease;
+            border-radius: 4px;
+        }
+
+        .sim-interactive:hover {
+            outline: 2px dashed #38bdf8;
+            outline-offset: 1px;
+        }
+
+        .sim-interactive.sim-selected {
+            outline: 2px solid #2563eb;
+            outline-offset: 1px;
+        }
+
+        .code-box pre {
+            margin-top: 8px;
+            padding: 12px;
+            max-height: 360px;
+            overflow: auto;
+            font-size: 0.79rem;
+            line-height: 1.46;
+        }
+
+        .btn-copy-as {
+            background-color: #10b981;
+            color: #052e16;
+            border: none;
+            border-radius: 7px;
+            padding: 6px 11px;
+            font-weight: 900;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+
+        .presets-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+            padding: 10px 12px;
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8);
+            align-items: center;
+        }
+
+        .strip-btn {
+            background-color: #161922;
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .strip-btn:hover {
+            background-color: #38bdf8;
+            color: #050507;
+        }
+    </style>
+    <script src="recursos_kotlin/buscador_total.js"></script>
+    <script src="recursos_kotlin/android_studio_theme.js"></script>
+</head>
+<body>
+
+    <header class="top-nav">
+        <div class="top-nav-inner">
+            <a href="index.html" class="nav-pill">🏠 Índice Principal</a>
+            <div class="nav-links">
+                <a href="pagina1_estructura_mvvm.html" class="nav-pill">1. MVVM</a>
+                <a href="pagina2_columns_lazycolumns.html" class="nav-pill">2. Columns/Lazy</a>
+                <a href="pagina3_items_complejos.html" class="nav-pill">3. Items 3+</a>
+                <a href="pagina4_grids.html" class="nav-pill">4. Grids</a>
+                <a href="pagina5_restaurante_practica.html" class="nav-pill">5. Restaurante</a>
+                <a href="pagina6_colecciones_set.html" class="nav-pill">6. Sets</a>
+                <a href="pagina7_componentes_iconos_dropdown.html" class="nav-pill">7. Componentes</a>
+                <a href="pagina8_ejercicios_clase.html" class="nav-pill">8. Ejercicios Hechos</a>
+                <a href="pagina9_analizador_enunciados.html" class="nav-pill">9. Analizador</a>
+                <a href="pagina10_constructor_ui.html" class="nav-pill active">🧲 10. Constructor Arrastrable</a>
+                <a href="pagina11_combinaciones_pantallas_y_plantillas.html" class="nav-pill">🧬 11. Plantillas + Combos</a>
+                <a href="pagina12_guia_definitiva_paso_a_paso.html" class="nav-pill">🧭 12. Guía Paso a Paso</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 class="page-title">🧲 CONSTRUCTOR ARRASTRABLE + EDICIÓN RÁPIDA EN LÍNEA</h1>
+        <p class="page-subtitle">
+            <strong>1) Arrastra</strong> bloques desde la izquierda (o usa los botones rápidos <code>+</code> dentro de cada caja). <strong>2) Edita directamente en la barra de cada bloque</strong> (escribe textos, marca cabecera, centra o cambia colores con 1 clic sin abrir menús, o pulsa <code>⚙️ Más Atributos</code>). <strong>3) Pulsa cualquier elemento del móvil simulado</strong> para seleccionarlo y editarlo al instante.
+        </p>
+
+        <!-- BUSCADOR TOTAL INTEGRADO -->
+        <div style="width:100%; margin:0 0 12px 0; background:#0e1015; border-radius:12px; padding:11px 15px; box-shadow:0 8px 24px rgba(0,0,0,0.8);">
+            <input type="text" id="inpBuscadorP10" oninput="ejecutarBusquedaTotal(this.value, 'resBuscadorP10')" placeholder="🔍 Buscador rápido de dudas ('cabecera centrada', 'color', 'misma altura', 'diferentes listas', 'mover de lista', 'when', 'foco'...)..." style="width:100%; background:#000000; color:#f8fafc; border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:8px 12px; font-size:0.86rem;">
+            <div id="resBuscadorP10" style="display:none; margin-top:10px;"></div>
+        </div>
+
+        <!-- BARRA DE PLANTILLAS PREMONTADAS -->
+        <div class="presets-strip">
+            <span style="font-size:0.76rem; font-weight:900; color:#38bdf8;">⚡ Plantillas rápidas:</span>
+            <button class="strip-btn" onclick="cargarPresetArbol('practica_restaurante_2cols')" style="border-color:#a78bfa; color:#ddd6fe;">🍔🍕 Restaurante (2 Columnas + VerticalDivider + Desplegables ▲/▼)</button>
+            <button class="strip-btn" onclick="cargarPresetArbol('dos_listas_cols')" style="border-color:#34d399; color:#a7f3d0;">📑 2 Listas Paralelas (Urgentes | Normales)</button>
+            <button class="strip-btn" onclick="cargarPresetArbol('ejemplo_usuario')">📐 Column ➔ Cabecera + Subtítulo + Row(2 Imgs)</button>
+            <button class="strip-btn" onclick="cargarPresetArbol('hibrido_practica')">⭐ App Híbrida (Escritos + Elegidos + 3 Botones + Lista)</button>
+            <button class="strip-btn" onclick="cargarPresetArbol('card_compleja')">🗂️ Card (Imagen + Column + Checkbox)</button>
+            <button class="strip-btn" style="color:#fca5a5;" onclick="cargarPresetArbol('limpiar')">🧹 Limpiar `Column`</button>
+        </div>
+
+        <div class="studio-layout">
+            <!-- =========================================================================
+                 COLUMNA 1: PALETA DE COMPONENTES PARA ARRASTRAR Y SOLTAR
+                 ========================================================================= -->
+            <aside class="palette-panel">
+                <div style="font-size:0.88rem; font-weight:900; color:#34d399; margin-bottom:3px;">🧰 1. Paleta Arrastrable 👉</div>
+                <p style="font-size:0.71rem; color:#94a3b8; margin-bottom:8px;">
+                    Arrastra al lienzo o pulsa <b>+</b> para añadir dentro del contenedor azul seleccionado.
+                </p>
+
+                <div class="palette-group-title">📦 Contenedores (Admiten hijos)</div>
+
+                <div class="palette-item" draggable="true" ondragstart="iniciarDragNuevo(event, 'Column')">
+                    <div class="palette-item-info">
+                        <span class="palette-item-name">⬇️ Column</span>
+                        <span class="palette-item-desc">Uno debajo de otro (Vertical)</span>
+                    </div>
+                    <button class="palette-quick-add" title="Añadir al contenedor seleccionado" onclick="anadirRapido('Column')">+</button>
+                </div>
+
+                <div class="palette-item" draggable="true" ondragstart="iniciarDragNuevo(event, 'Row')">
+                    <div class="palette-item-info">
+                        <span class="palette-item-name">➡️ Row (Misma altura)</span>
+                        <span class="palette-item-desc">Uno al lado del otro (Horizontal)</span>
+                    </div>
+                    <button class="palette-quick-add" title="Añadir al contenedor seleccionado" onclick="anadirRapido('Row')">+</button>
+                </div>
+
+                <div class="palette-item" draggable="true" ondragstart="iniciarDragNuevo(event, 'Card')">
+                    <div class="palette-item-info">
+                        <span class="palette-item-name">🗂️ Card (Tarjeta)</span>
+                        <span class="palette-item-desc">Tarjeta con fondo y clic opcional</span>
+                    </div>
+                    <button class="palette-quick-add" title="Añadir al contenedor seleccionado" onclick="anadirRapido('Card')">+</button>
+                </div>
+
+                <div class="palette-item" draggable="true" ondragstart="iniciarDragNuevo(event, 'LazyColumn')">
+                    <div class="palette-item-info">
+                        <span class="palette-item-name">📜 LazyColumn (Lista)</span>
+                        <span class="palette-item-desc">Lista scrollable con items(...)</span>
+                    </div>
+                    <button class="palette-quick-add" title="Añadir al contenedor seleccionado" onclick="anadirRapido('LazyColumn')">+</button>
+                </div>
+
+                <div class="palette-item" draggable="true" ondragstart="iniciarDragNuevo(event, 'LazyVerticalGrid')">
+                    <div class="palette-item-info">
+                        <span class="palette-item-name">🏁 LazyVerticalGrid</span>
+                        <span class="palette-item-desc">Cuadrícula de N columnas</span>
+                    </div>
+                    <button class="palette-quick-add" title="Añadir al contenedor seleccionado" onclick="anadirRapido('LazyVerticalGrid')">+</button>
+                </div>
+
+                <div class="palette-item" draggable="true" ondragstart="iniciarDragNuevo(event, 'WhenBlock')">
+                    <div class="palette-item-info">
+                        <span class="palette-item-name">🔀 Bloque when (Con hijos)</span>
+                        <span class="palette-item-desc">Muestra distintos bloques según tipo</span>
+                    </div>
+                    <button class="palette-quick-add" title="Añadir al contenedor seleccionado" onclick="anadirRapido('WhenBlock')">+</button>
+                </div>
+
+                <div class="palette-item" draggable="true" ondragstart="iniciarDragNuevo(event, 'CollapsibleBox')">
+                    <div class="palette-item-info">
+                        <span class="palette-item-name">🔽 Desplegable Inline (▲/▼)</span>
+                        <span class="palette-item-desc">Zona clickable que abre/cierra hijos</span>
+                    </div>
+                    <button class="palette-quick-add" title="Añadir al contenedor seleccionado" onclick="anadirRapido('CollapsibleBox')">+</button>
+                </div>
+
+                <div class="palette-group-title">🧩 Elementos y Controles</div>
+
+                <div class="palette-item" draggable="true" ondragstart="iniciarDragNuevo(event, 'Text')">
+                    <div class="palette-item-info">
+                        <span class="palette-item-name">🔤 Text (Cabecera / Texto)</span>
+                        <span class="palette-item-desc">Título, subtítulo, centrado, color</span>
+                    </div>
+                    <button class="palette-quick-add" onclick="anadirRapido('Text')">+</button>
+                </div>
+
+                <div class="palette-item" draggable="true" ondragstart="iniciarDragNuevo(event, 'Image')">
+                    <div class="palette-item-info">
+                        <span class="palette-item-name">🖼️ Image (Foto)</span>
+                        <span class="palette-item-desc">Imagen R.drawable con tamaño dp</span>
+                    </div>
+                    <button class="palette-quick-add" onclick="anadirRapido('Image')">+</button>
+                </div>
+
+                <div class="palette-item" draggable="true" ondragstart="iniciarDragNuevo(event, 'OutlinedTextField')">
+                    <div class="palette-item-info">
+                        <span class="palette-item-name">✏️ OutlinedTextField</span>
+                        <span class="palette-item-desc">Caja para escribir + Focus/Teclado</span>
+                    </div>
+                    <button class="palette-quick-add" onclick="anadirRapido('OutlinedTextField')">+</button>
+                </div>
+
+                <div class="palette-item" draggable="true" ondragstart="iniciarDragNuevo(event, 'Checkbox')">
+                    <div class="palette-item-info">
+                        <span class="palette-item-name">☑️ Checkbox</span>
+                        <span class="palette-item-desc">Casilla Sí/No con texto al lado</span>
+                    </div>
+                    <button class="palette-quick-add" onclick="anadirRapido('Checkbox')">+</button>
+                </div>
+
+                <div class="palette-item" draggable="true" ondragstart="iniciarDragNuevo(event, 'Switch')">
+                    <div class="palette-item-info">
+                        <span class="palette-item-name">🎚️ Switch (Interruptor)</span>
+                        <span class="palette-item-desc">Interruptor (Ej: ¿Es Urgente?)</span>
+                    </div>
+                    <button class="palette-quick-add" onclick="anadirRapido('Switch')">+</button>
+                </div>
+
+                <div class="palette-item" draggable="true" ondragstart="iniciarDragNuevo(event, 'RadioGroup')">
+                    <div class="palette-item-info">
+                        <span class="palette-item-name">⭕ RadioButtons</span>
+                        <span class="palette-item-desc">Elegir 1 opción entre varias</span>
+                    </div>
+                    <button class="palette-quick-add" onclick="anadirRapido('RadioGroup')">+</button>
+                </div>
+
+                <div class="palette-item" draggable="true" ondragstart="iniciarDragNuevo(event, 'Button')">
+                    <div class="palette-item-info">
+                        <span class="palette-item-name">🔘 Button (Botón)</span>
+                        <span class="palette-item-desc">Normal, Outlined o Rojo Borrar</span>
+                    </div>
+                    <button class="palette-quick-add" onclick="anadirRapido('Button')">+</button>
+                </div>
+
+                <div class="palette-item" draggable="true" ondragstart="iniciarDragNuevo(event, 'DropdownMenuBox')">
+                    <div class="palette-item-info">
+                        <span class="palette-item-name">▾ DropdownMenu</span>
+                        <span class="palette-item-desc">Desplegable completo dentro de Box</span>
+                    </div>
+                    <button class="palette-quick-add" onclick="anadirRapido('DropdownMenuBox')">+</button>
+                </div>
+
+                <div class="palette-item" draggable="true" ondragstart="iniciarDragNuevo(event, 'Spacer')">
+                    <div class="palette-item-info">
+                        <span class="palette-item-name">↔️ Spacer (Muelle / Hueco)</span>
+                        <span class="palette-item-desc">weight(1f) o tamaño en dp</span>
+                    </div>
+                    <button class="palette-quick-add" onclick="anadirRapido('Spacer')">+</button>
+                </div>
+
+                <div class="palette-item" draggable="true" ondragstart="iniciarDragNuevo(event, 'HorizontalDivider')">
+                    <div class="palette-item-info">
+                        <span class="palette-item-name">➖ HorizontalDivider</span>
+                        <span class="palette-item-desc">Línea separadora horizontal</span>
+                    </div>
+                    <button class="palette-quick-add" onclick="anadirRapido('HorizontalDivider')">+</button>
+                </div>
+
+                <div class="palette-item" draggable="true" ondragstart="iniciarDragNuevo(event, 'VerticalDivider')">
+                    <div class="palette-item-info">
+                        <span class="palette-item-name">❘ VerticalDivider</span>
+                        <span class="palette-item-desc">Línea separadora entre 2 columnas</span>
+                    </div>
+                    <button class="palette-quick-add" onclick="anadirRapido('VerticalDivider')">+</button>
+                </div>
+
+                <div class="palette-group-title">⚡ Combos Listos para Usar</div>
+
+                <div class="palette-item" draggable="true" ondragstart="iniciarDragNuevo(event, 'COMBO_IMG_TEXT')">
+                    <div class="palette-item-info">
+                        <span class="palette-item-name">🖼️+🔤 Imagen + Texto al lado</span>
+                        <span class="palette-item-desc">Row con Image y Text nivelados</span>
+                    </div>
+                    <button class="palette-quick-add" onclick="anadirRapido('COMBO_IMG_TEXT')">+</button>
+                </div>
+
+                <div class="palette-item" draggable="true" ondragstart="iniciarDragNuevo(event, 'COMBO_ROW_2IMGS')">
+                    <div class="palette-item-info">
+                        <span class="palette-item-name">🖼️⬇️🖼️ Row con 2 Imgs en Column</span>
+                        <span class="palette-item-desc">Row ➔ Column(2 Image) + Text</span>
+                    </div>
+                    <button class="palette-quick-add" onclick="anadirRapido('COMBO_ROW_2IMGS')">+</button>
+                </div>
+
+                <div class="palette-item" draggable="true" ondragstart="iniciarDragNuevo(event, 'COMBO_3BOTONES')">
+                    <div class="palette-item-info">
+                        <span class="palette-item-name">🔘🔘🔘 3 Botones Filtro</span>
+                        <span class="palette-item-desc">Row con Todos / Urgentes / Normales</span>
+                    </div>
+                    <button class="palette-quick-add" onclick="anadirRapido('COMBO_3BOTONES')">+</button>
+                </div>
+            </aside>
+
+            <!-- =========================================================================
+                 COLUMNA 2: LIENZO DE CONSTRUCCIÓN Y EDICIÓN EN LÍNEA
+                 ========================================================================= -->
+            <section class="canvas-panel">
+                <div class="canvas-toolbar">
+                    <div>
+                        <h2 style="font-size:1.02rem; color:#38bdf8;">🧱 2. Lienzo Editable (Edita textos y estilos directamente o arrastra desde <code>⠿</code>)</h2>
+                        <div style="font-size:0.74rem; color:#94a3b8;">
+                            Contenedor activo para añadir con <code>+</code>: <strong id="lblContenedorActivo" style="color:#34d399;">Column Principal</strong>
+                        </div>
+                    </div>
+                    <div class="toolbar-btn-group">
+                        <button type="button" class="node-action-btn" onclick="deshacerCambio()" title="Deshacer último cambio (Ctrl+Z)">↩️ Deshacer</button>
+                        <button type="button" class="node-action-btn" onclick="rehacerCambio()" title="Rehacer cambio (Ctrl+Y)">↪️ Rehacer</button>
+                        <button type="button" class="node-action-btn" onclick="expandirContraerTodos(true)">📂 Abrir Todos ⚙️
+
+                        </button>
+                        <button type="button" class="node-action-btn" onclick="expandirContraerTodos(false)">📁 Cerrar Todos ⚙️</button>
+                    </div>
+                </div>
+
+                <div id="canvasTreeRoot"></div>
+            </section>
+
+            <!-- =========================================================================
+                 COLUMNA 3: SIMULACIÓN DEL MÓVIL INTERACTIVA + CÓDIGO ANDROID STUDIO
+                 ========================================================================= -->
+            <aside class="right-preview-col">
+                <div class="preview-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
+                        <h3 style="font-size:0.95rem; color:#34d399;">📱 3. Móvil en Vivo (¡Pulsa cualquier pieza!)</h3>
+                        <span style="font-size:0.7rem; color:#94a3b8;">Clic en el móvil = Editar ese bloque</span>
+                    </div>
+                    <div class="phone-shell">
+                        <div class="phone-bar">
+                            <span>9:41</span>
+                            <span>Vista Previa Interactiva</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div id="livePhoneViewport" class="phone-viewport"></div>
+                    </div>
+                </div>
+
+                <div class="code-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                            <h3 style="font-size:0.94rem; color:#38bdf8;">💻 4. Código Kotlin</h3>
+                            <label style="font-size:0.72rem; color:#cbd5e1; display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+                                <input type="checkbox" id="chkIncluirImports" onchange="actualizarSimulacionYCodigo()">
+                                Incluir <code>imports</code> y <code>Scaffold</code>
+                            </label>
+                        </div>
+                        <button type="button" class="btn-copy-as" onclick="copiarCodigoFinal(this)">📋 Copiar Código</button>
+                    </div>
+                    <pre><code id="liveKotlinOutput" contenteditable="true" spellcheck="false" title="Puedes retocar cualquier línea aquí mismo antes de copiar"></code></pre>
+                    <div style="font-size:0.68rem; color:#64748b; margin-top:4px;">
+                        💡 El bloque de código también es <b>editable con el teclado</b> por si quieres cambiar algún nombre antes de copiar.
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        let nextNodeId = 1;
+        let rootNode = null;
+        let activeContainerId = 1;
+        let selectedNodeId = 1;
+        const expandedProps = {};
+
+        // Historial Deshacer / Rehacer
+        const historyStack = [];
+        let historyIndex = -1;
+
+        function guardarSnapshot() {
+            if (!rootNode) return;
+            const snap = JSON.stringify({ rootNode, nextNodeId, activeContainerId, selectedNodeId });
+            if (historyIndex >= 0 && historyStack[historyIndex] === snap) return;
+            historyStack.splice(historyIndex + 1);
+            historyStack.push(snap);
+            if (historyStack.length > 35) historyStack.shift();
+            historyIndex = historyStack.length - 1;
+            try {
+                localStorage.setItem('agy_ui_builder_tree_v2', snap);
+            } catch (e) {}
+        }
+
+        function deshacerCambio() {
+            if (historyIndex > 0) {
+                historyIndex--;
+                restaurarSnapshot(historyStack[historyIndex]);
+            }
+        }
+
+        function rehacerCambio() {
+            if (historyIndex < historyStack.length - 1) {
+                historyIndex++;
+                restaurarSnapshot(historyStack[historyIndex]);
+            }
+        }
+
+        function restaurarSnapshot(snapStr) {
+            try {
+                const data = JSON.parse(snapStr);
+                rootNode = data.rootNode;
+                nextNodeId = data.nextNodeId || 100;
+                activeContainerId = data.activeContainerId || rootNode.id;
+                selectedNodeId = data.selectedNodeId || rootNode.id;
+                renderTodo(false);
+            } catch (e) {}
+        }
+
+        document.addEventListener('keydown', (ev) => {
+            if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && !ev.shiftKey) {
+                if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                ev.preventDefault();
+                deshacerCambio();
+            } else if ((ev.ctrlKey || ev.metaKey) && (ev.key.toLowerCase() === 'y' || (ev.shiftKey && ev.key.toLowerCase() === 'z'))) {
+                if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                ev.preventDefault();
+                rehacerCambio();
+            }
+        });
+
+        // Estado del Drag & Drop
+        let dragState = {
+            mode: null,       // 'new' o 'move'
+            tipoNuevo: null,
+            nodeId: null
+        };
+
+        const CONTAINER_TYPES = ['Column', 'Row', 'Card', 'LazyColumn', 'LazyVerticalGrid', 'WhenBlock', 'CollapsibleBox'];
+
+        function esContenedor(tipo) {
+            return CONTAINER_TYPES.includes(tipo);
+        }
+
+        function clonarNodoConNuevosIds(nodoOriginal) {
+            const copia = JSON.parse(JSON.stringify(nodoOriginal));
+            function reasignar(n) {
+                n.id = nextNodeId++;
+                (n.children || []).forEach(reasignar);
+            }
+            reasignar(copia);
+            return copia;
+        }
+
+        function fabricarNodo(tipo) {
+            if (tipo === 'COMBO_IMG_TEXT') {
+                const row = fabricarNodo('Row');
+                const img = fabricarNodo('Image');
+                img.drawable = 'foto_producto';
+                img.sizeDp = 52;
+                const txt = fabricarNodo('Text');
+                txt.texto = 'Texto a la misma altura que la imagen';
+                txt.tamano = 'titleMedium';
+                txt.negrita = true;
+                txt.alineacion = 'Start';
+                txt.fillMaxWidth = false;
+                row.children.push(img, txt);
+                return row;
+            }
+            if (tipo === 'COMBO_ROW_2IMGS') {
+                const row = fabricarNodo('Row');
+                const col = fabricarNodo('Column');
+                col.fillMaxWidth = false;
+                col.horizontalAlignment = 'CenterHorizontally';
+                col.paddingDp = 4;
+                const i1 = fabricarNodo('Image');
+                i1.drawable = 'foto_arriba';
+                i1.sizeDp = 46;
+                const i2 = fabricarNodo('Image');
+                i2.drawable = 'foto_abajo';
+                i2.sizeDp = 46;
+                col.children.push(i1, i2);
+
+                const txt = fabricarNodo('Text');
+                txt.texto = 'Texto al lado en el Row';
+                txt.tamano = 'titleMedium';
+                txt.negrita = true;
+                txt.alineacion = 'Start';
+                txt.fillMaxWidth = false;
+                row.children.push(col, txt);
+                return row;
+            }
+            if (tipo === 'COMBO_3BOTONES') {
+                const row = fabricarNodo('Row');
+                row.horizontalArrangement = 'spacedBy';
+                ['Todos', 'Urgentes', 'Normales'].forEach(nombre => {
+                    const b = fabricarNodo('Button');
+                    b.texto = nombre;
+                    b.weight1f = true;
+                    b.fillMaxWidth = false;
+                    b.onClick = `vm.cambiarFiltro(FiltroLista.${nombre.toUpperCase()})`;
+                    row.children.push(b);
+                });
+                return row;
+            }
+
+            const id = nextNodeId++;
+            const n = {
+                id,
+                tipo,
+                fillMaxWidth: (tipo === 'Column' || tipo === 'Row' || tipo === 'Card' || tipo === 'OutlinedTextField' || tipo === 'LazyColumn' || tipo === 'LazyVerticalGrid' || tipo === 'Text' || tipo === 'WhenBlock'),
+                weight1f: (tipo === 'LazyColumn' || tipo === 'LazyVerticalGrid' || tipo === 'Spacer'),
+                paddingDp: (tipo === 'Card' || tipo === 'Column') ? 10 : 4,
+                children: []
+            };
+
+            if (tipo === 'Column') {
+                n.horizontalAlignment = 'Start';
+                n.verticalArrangement = 'Top';
+                n.spacedByDp = 8;
+            } else if (tipo === 'Row') {
+                n.verticalAlignment = 'CenterVertically';
+                n.horizontalArrangement = 'Start';
+                n.spacedByDp = 8;
+            } else if (tipo === 'Card') {
+                n.cardColor = 'condicionalUrgente';
+                n.elevationDp = 4;
+                n.borde = false;
+                n.clickable = false;
+                n.onClickCard = 'vm.cambiarEstadoItem(item)';
+                const innerCol = {
+                    id: nextNodeId++,
+                    tipo: 'Column',
+                    fillMaxWidth: true,
+                    weight1f: false,
+                    paddingDp: 10,
+                    horizontalAlignment: 'Start',
+                    verticalArrangement: 'Top',
+                    spacedByDp: 6,
+                    children: []
+                };
+                n.children.push(innerCol);
+            } else if (tipo === 'LazyColumn' || tipo === 'LazyVerticalGrid') {
+                n.listaVar = 'listaMostrada';
+                n.itemVar = 'item';
+                n.columnas = 2;
+                const sampleCard = fabricarNodo('Card');
+                const t1 = fabricarNodo('Text');
+                t1.texto = '${item.nombreEscrito} — ${item.item.tipoNombre}';
+                t1.tamano = 'titleMedium';
+                t1.negrita = true;
+                t1.alineacion = 'Start';
+                t1.color = 'normal';
+                sampleCard.children[0].children.push(t1);
+                n.children.push(sampleCard);
+            } else if (tipo === 'WhenBlock') {
+                n.stateVar = 'state.tipoElegido';
+                n.tipo1 = 'Hamburguesa';
+                n.tipo2 = 'Pizza';
+                const r1 = fabricarNodo('RadioGroup');
+                r1.opciones = 'Ternera, Pollo, Vegana';
+                r1.stateVar = 'state.opcionHija1';
+                r1.vmFunc = 'vm.cambiarOpcionHija1';
+                const c1 = fabricarNodo('Checkbox');
+                c1.texto = 'Con queso extra (+1.50€)';
+                n.children.push(r1, c1);
+            } else if (tipo === 'CollapsibleBox') {
+                n.titulo = 'Hamburguesa';
+                n.varAbierta = 'hamburguesaAbierta';
+                n.fillMaxWidth = true;
+                const rImg = fabricarNodo('Row');
+                const img1 = fabricarNodo('Image');
+                img1.drawable = 'burguer';
+                img1.sizeDp = 50;
+                const img2 = fabricarNodo('Image');
+                img2.drawable = 'eeuu';
+                img2.sizeDp = 30;
+                rImg.children.push(img1, img2);
+                n.children.push(rImg);
+            } else if (tipo === 'Text') {
+                n.texto = 'Título o Texto';
+                n.tamano = 'headlineMedium';
+                n.negrita = true;
+                n.cursiva = false;
+                n.alineacion = 'Center';
+                n.color = 'primary';
+                n.fondo = 'ninguno';
+            } else if (tipo === 'Image') {
+                n.drawable = 'mi_imagen';
+                n.sizeDp = 56;
+                n.redondeada = true;
+                n.fillMaxWidth = false;
+            } else if (tipo === 'OutlinedTextField') {
+                n.label = 'Cliente / Cantidad';
+                n.stateVar = 'state.nombreEscrito';
+                n.vmFunc = 'vm.cambiarNombreEscrito(it)';
+                n.esNumero = false;
+                n.conFocusRequester = false;
+            } else if (tipo === 'Checkbox') {
+                n.texto = 'Con queso extra';
+                n.stateVar = 'state.extraHija1';
+                n.vmFunc = 'vm.cambiarExtraHija1(it)';
+                n.fillMaxWidth = false;
+            } else if (tipo === 'Switch') {
+                n.texto = '¿Es Urgente?';
+                n.stateVar = 'state.esUrgente';
+                n.vmFunc = 'vm.cambiarUrgente(it)';
+                n.fillMaxWidth = false;
+            } else if (tipo === 'RadioGroup') {
+                n.opciones = 'Hamburguesa, Pizza';
+                n.stateVar = 'state.tipoElegido';
+                n.vmFunc = 'vm.cambiarTipo';
+            } else if (tipo === 'Button') {
+                n.texto = 'Guardar en Lista';
+                n.onClick = 'vm.insertarPedido()';
+                n.variante = 'normal'; // normal | outlined | danger
+            } else if (tipo === 'DropdownMenuBox') {
+                n.opciones = 'Todas, Hamburguesa, Pizza';
+                n.stateVar = 'state.tipoElegido';
+                n.vmFunc = 'vm.cambiarTipo';
+            } else if (tipo === 'Spacer') {
+                n.fillMaxWidth = false;
+                n.weight1f = true;
+                n.altoDp = 12;
+            }
+
+            return n;
+        }
+
+        function buscarNodo(idBuscado, actual = rootNode, padre = null) {
+            if (!actual) return null;
+            if (actual.id === idBuscado) return { nodo: actual, padre };
+            for (const h of (actual.children || [])) {
+                const res = buscarNodo(idBuscado, h, actual);
+                if (res) return res;
+            }
+            return null;
+        }
+
+        function contieneId(subTreeNode, targetId) {
+            if (!subTreeNode) return false;
+            if (subTreeNode.id === targetId) return true;
+            return (subTreeNode.children || []).some(h => contieneId(h, targetId));
+        }
+
+        // =========================================================================
+        // ACTIVAR ARRASTRE SOLO DESDE EL ASA "⠿" PARA NO BLOQUEAR INPUTS DE TEXTO
+        // =========================================================================
+        function armarDragEnNodo(handleEl, nodeId) {
+            const cardEl = handleEl.closest('.canvas-node');
+            if (cardEl && nodeId !== rootNode.id) {
+                cardEl.setAttribute('draggable', 'true');
+            }
+        }
+
+        function desarmarDragEnNodo(cardEl) {
+            if (cardEl) {
+                cardEl.removeAttribute('draggable');
+            }
+        }
+
+        function iniciarDragNuevo(ev, tipo) {
+            dragState = { mode: 'new', tipoNuevo: tipo, nodeId: null };
+            ev.dataTransfer.effectAllowed = 'copy';
+            ev.dataTransfer.setData('text/plain', tipo);
+        }
+
+        function iniciarDragExistente(ev, nodeId) {
+            ev.stopPropagation();
+            dragState = { mode: 'move', tipoNuevo: null, nodeId };
+            ev.dataTransfer.effectAllowed = 'move';
+            ev.dataTransfer.setData('text/plain', String(nodeId));
+        }
+
+        function permitirDropEnContenedor(ev, containerId) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            ev.currentTarget.classList.add('drag-over');
+        }
+
+        function salirDropContenedor(ev) {
+            ev.stopPropagation();
+            ev.currentTarget.classList.remove('drag-over');
+        }
+
+        function soltarEnContenedor(ev, containerId) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            ev.currentTarget.classList.remove('drag-over');
+
+            const destinoInfo = buscarNodo(containerId);
+            if (!destinoInfo || !esContenedor(destinoInfo.nodo.tipo)) return;
+
+            if (dragState.mode === 'new' && dragState.tipoNuevo) {
+                const nuevo = fabricarNodo(dragState.tipoNuevo);
+                destinoInfo.nodo.children.push(nuevo);
+                selectedNodeId = nuevo.id;
+                activeContainerId = containerId;
+                renderTodo();
+            } else if (dragState.mode === 'move' && dragState.nodeId) {
+                if (dragState.nodeId === rootNode.id) return;
+                const origenInfo = buscarNodo(dragState.nodeId);
+                if (!origenInfo || !origenInfo.padre) return;
+                if (contieneId(origenInfo.nodo, containerId)) return;
+
+                origenInfo.padre.children = origenInfo.padre.children.filter(h => h.id !== dragState.nodeId);
+                destinoInfo.nodo.children.push(origenInfo.nodo);
+                selectedNodeId = origenInfo.nodo.id;
+                activeContainerId = containerId;
+                renderTodo();
+            }
+
+            dragState = { mode: null, tipoNuevo: null, nodeId: null };
+        }
+
+        function permitirDropAntesDeNodo(ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            ev.currentTarget.classList.add('drop-before-highlight');
+        }
+
+        function salirDropAntesDeNodo(ev) {
+            ev.stopPropagation();
+            ev.currentTarget.classList.remove('drop-before-highlight');
+        }
+
+        function soltarAntesDeNodo(ev, targetNodeId) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            ev.currentTarget.classList.remove('drop-before-highlight');
+            if (targetNodeId === rootNode.id) return;
+
+            const targetInfo = buscarNodo(targetNodeId);
+            if (!targetInfo || !targetInfo.padre) return;
+            const hermanos = targetInfo.padre.children;
+            const idxDestino = hermanos.findIndex(h => h.id === targetNodeId);
+
+            if (dragState.mode === 'new' && dragState.tipoNuevo) {
+                const nuevo = fabricarNodo(dragState.tipoNuevo);
+                hermanos.splice(idxDestino, 0, nuevo);
+                selectedNodeId = nuevo.id;
+                renderTodo();
+            } else if (dragState.mode === 'move' && dragState.nodeId && dragState.nodeId !== targetNodeId) {
+                const origenInfo = buscarNodo(dragState.nodeId);
+                if (!origenInfo || !origenInfo.padre) return;
+                if (contieneId(origenInfo.nodo, targetInfo.padre.id)) return;
+
+                origenInfo.padre.children = origenInfo.padre.children.filter(h => h.id !== dragState.nodeId);
+                const nuevoIdx = targetInfo.padre.children.findIndex(h => h.id === targetNodeId);
+                targetInfo.padre.children.splice(nuevoIdx, 0, origenInfo.nodo);
+                selectedNodeId = origenInfo.nodo.id;
+                renderTodo();
+            }
+
+            dragState = { mode: null, tipoNuevo: null, nodeId: null };
+        }
+
+        // =========================================================================
+        // ACCIONES DE EDICIÓN: AÑADIR, DUPLICAR, ENVOLVER EN ROW/CARD, MOVER, BORRAR
+        // =========================================================================
+        function anadirRapido(tipo, forzarContainerId = null) {
+            const targetId = forzarContainerId || activeContainerId;
+            let destino = buscarNodo(targetId);
+            if (!destino || !esContenedor(destino.nodo.tipo)) {
+                destino = { nodo: rootNode };
+            }
+            // Si el contenedor seleccionado es una Card y tiene su Column interna en children[0], añadimos dentro de la Column interna
+            let contenedorReal = destino.nodo;
+            if (contenedorReal.tipo === 'Card' && contenedorReal.children.length > 0 && contenedorReal.children[0].tipo === 'Column') {
+                contenedorReal = contenedorReal.children[0];
+            }
+            const nuevo = fabricarNodo(tipo);
+            contenedorReal.children.push(nuevo);
+            selectedNodeId = nuevo.id;
+            renderTodo();
+        }
+
+        function duplicarNodo(id) {
+            const info = buscarNodo(id);
+            if (!info || !info.padre) return;
+            const clon = clonarNodoConNuevosIds(info.nodo);
+            const idx = info.padre.children.findIndex(x => x.id === id);
+            info.padre.children.splice(idx + 1, 0, clon);
+            selectedNodeId = clon.id;
+            renderTodo();
+        }
+
+        // Envuelve cualquier nodo existente dentro de un Row, Column o Card con 1 clic
+        function envolverNodoEn(id, tipoContenedor) {
+            const info = buscarNodo(id);
+            if (!info || !info.padre) return;
+            const idx = info.padre.children.findIndex(x => x.id === id);
+            if (idx < 0) return;
+
+            const envoltorio = fabricarNodo(tipoContenedor);
+            if (tipoContenedor === 'Card' && envoltorio.children[0]) {
+                envoltorio.children[0].children.push(info.nodo);
+            } else {
+                envoltorio.children.push(info.nodo);
+            }
+            info.padre.children[idx] = envoltorio;
+            selectedNodeId = envoltorio.id;
+            activeContainerId = envoltorio.id;
+            renderTodo();
+        }
+
+        function moverArribaAbajo(id, delta) {
+            const info = buscarNodo(id);
+            if (!info || !info.padre) return;
+            const arr = info.padre.children;
+            const i = arr.findIndex(x => x.id === id);
+            const j = i + delta;
+            if (i < 0 || j < 0 || j >= arr.length) return;
+            const tmp = arr[i];
+            arr[i] = arr[j];
+            arr[j] = tmp;
+            renderTodo();
+        }
+
+        function borrarNodo(id) {
+            const info = buscarNodo(id);
+            if (!info || !info.padre) return;
+            info.padre.children = info.padre.children.filter(x => x.id !== id);
+            if (activeContainerId === id) activeContainerId = rootNode.id;
+            if (selectedNodeId === id) selectedNodeId = rootNode.id;
+            renderTodo();
+        }
+
+        function toggleAtributos(id) {
+            expandedProps[id] = !expandedProps[id];
+            selectedNodeId = id;
+            const info = buscarNodo(id);
+            if (info && esContenedor(info.nodo.tipo)) {
+                activeContainerId = id;
+            }
+            renderTodo(false);
+        }
+
+        function expandirContraerTodos(abrir) {
+            function recorrer(n) {
+                if (!n) return;
+                expandedProps[n.id] = abrir;
+                (n.children || []).forEach(recorrer);
+            }
+            recorrer(rootNode);
+            renderTodo(false);
+        }
+
+        function seleccionarDesdeLienzoOMovil(id, abrirDrawer = false, hacerScroll = false, ev = null) {
+            if (ev) ev.stopPropagation();
+            const info = buscarNodo(id);
+            if (!info) return;
+            selectedNodeId = id;
+            if (esContenedor(info.nodo.tipo)) {
+                activeContainerId = id;
+            } else if (info.padre && esContenedor(info.padre.tipo)) {
+                activeContainerId = info.padre.id;
+            }
+            if (abrirDrawer) {
+                expandedProps[id] = true;
+            }
+            renderTodo(false);
+            if (hacerScroll) {
+                const el = document.getElementById('canvas-node-' + id);
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        // Cambia una propiedad sin perder el foco del input de texto si estamos escribiendo
+        function cambiarPropTextoEnVivo(id, prop, val) {
+            const info = buscarNodo(id);
+            if (!info) return;
+            info.nodo[prop] = val;
+            // Sincronizar también otro input gemelo (ej: barra rápida vs cajón de atributos)
+            document.querySelectorAll(`[data-bind-node="${id}"][data-bind-prop="${prop}"]`).forEach(inp => {
+                if (inp !== document.activeElement) {
+                    inp.value = val;
+                }
+            });
+            actualizarSimulacionYCodigo();
+            guardarSnapshot();
+        }
+
+        // Cambia una propiedad de botón/select/checkbox y refresca también los chips visuales
+        function cambiarPropYRefrescar(id, prop, val) {
+            const info = buscarNodo(id);
+            if (!info) return;
+            info.nodo[prop] = val;
+            renderTodo();
+        }
+
+        function aplicarPresetTextoRapido(id, preset) {
+            const info = buscarNodo(id);
+            if (!info || info.nodo.tipo !== 'Text') return;
+            const n = info.nodo;
+            if (preset === 'cabecera') {
+                n.tamano = 'headlineLarge';
+                n.negrita = true;
+                n.alineacion = 'Center';
+                n.fillMaxWidth = true;
+                n.color = 'primary';
+            } else if (preset === 'subtitulo') {
+                n.tamano = 'titleMedium';
+                n.negrita = true;
+                n.alineacion = 'Center';
+                n.fillMaxWidth = true;
+                n.color = 'secondary';
+            } else if (preset === 'normal') {
+                n.tamano = 'bodyLarge';
+                n.negrita = false;
+                n.alineacion = 'Start';
+                n.fillMaxWidth = false;
+                n.color = 'normal';
+            }
+            renderTodo();
+        }
+
+        // =========================================================================
+        // BARRA DE EDICIÓN RÁPIDA EN LÍNEA (SIN ABRIR EL CAJÓN DE ATRIBUTOS)
+        // =========================================================================
+        function renderBarraEdicionRapida(n) {
+            const esc = (s) => String(s ?? '').replace(/"/g, '&quot;');
+
+            if (n.tipo === 'Text') {
+                const colores = [
+                    { k: 'primary', hex: '#2563eb', t: 'Primary (Tema)' },
+                    { k: 'secondary', hex: '#7c3aed', t: 'Secondary' },
+                    { k: 'red', hex: '#dc2626', t: 'Color.Red' },
+                    { k: 'blue', hex: '#0284c7', t: 'Color.Blue' },
+                    { k: 'darkgray', hex: '#4b5563', t: 'Color.DarkGray' },
+                    { k: 'normal', hex: '#0f172a', t: 'Negro normal' }
+                ];
+                return `
+                    <div class="inline-edit-bar" onclick="event.stopPropagation()">
+                        <input type="text" class="inline-input" data-bind-node="${n.id}" data-bind-prop="texto"
+                               value="${esc(n.texto)}" placeholder="Escribe el texto o \${variable}..."
+                               oninput="cambiarPropTextoEnVivo(${n.id}, 'texto', this.value)">
+                        <button type="button" class="quick-chip ${n.tamano === 'headlineLarge' ? 'active' : ''}" title="Cabecera Grande" onclick="cambiarPropYRefrescar(${n.id}, 'tamano', 'headlineLarge')">H1 Cabecera</button>
+                        <button type="button" class="quick-chip ${n.tamano === 'titleMedium' ? 'active' : ''}" title="Subtítulo" onclick="cambiarPropYRefrescar(${n.id}, 'tamano', 'titleMedium')">Subtítulo</button>
+                        <button type="button" class="quick-chip ${n.tamano === 'bodyLarge' ? 'active' : ''}" title="Texto normal" onclick="cambiarPropYRefrescar(${n.id}, 'tamano', 'bodyLarge')">Normal</button>
+                        <button type="button" class="quick-chip ${n.negrita ? 'active' : ''}" title="Negrita (FontWeight.Bold)" onclick="cambiarPropYRefrescar(${n.id}, 'negrita', !${n.negrita})"><b>B</b></button>
+                        <button type="button" class="quick-chip ${n.alineacion === 'Start' ? 'active' : ''}" title="Alinear Izquierda" onclick="cambiarPropYRefrescar(${n.id}, 'alineacion', 'Start')">⬅️</button>
+                        <button type="button" class="quick-chip ${n.alineacion === 'Center' ? 'active' : ''}" title="Centrar Texto" onclick="cambiarPropYRefrescar(${n.id}, 'alineacion', 'Center')">🎯 Centro</button>
+                        <button type="button" class="quick-chip ${n.alineacion === 'End' ? 'active' : ''}" title="Alinear Derecha" onclick="cambiarPropYRefrescar(${n.id}, 'alineacion', 'End')">➡️</button>
+                        <span style="display:inline-flex; align-items:center; gap:4px; margin-left:2px;">
+                            ${colores.map(c => `<span class="color-dot ${n.color === c.k ? 'active' : ''}" style="background:${c.hex};" title="Color: ${c.t}" onclick="cambiarPropYRefrescar(${n.id}, 'color', '${c.k}')"></span>`).join('')}
+                        </span>
+                    </div>
+                `;
+            }
+
+            if (n.tipo === 'Image') {
+                return `
+                    <div class="inline-edit-bar" onclick="event.stopPropagation()">
+                        <span style="font-size:0.73rem; color:#94a3b8;">R.drawable.</span>
+                        <input type="text" class="inline-input" data-bind-node="${n.id}" data-bind-prop="drawable"
+                               value="${esc(n.drawable)}" placeholder="nombre_foto"
+                               oninput="cambiarPropTextoEnVivo(${n.id}, 'drawable', this.value)">
+                        <span style="font-size:0.73rem; color:#94a3b8;">Tamaño:</span>
+                        <input type="number" class="inline-input" style="max-width:72px;" data-bind-node="${n.id}" data-bind-prop="sizeDp"
+                               value="${n.sizeDp || 56}" oninput="cambiarPropTextoEnVivo(${n.id}, 'sizeDp', parseInt(this.value || '56', 10))">
+                        <span style="font-size:0.72rem; color:#94a3b8;">dp</span>
+                        <button type="button" class="quick-chip ${n.redondeada ? 'active' : ''}" onclick="cambiarPropYRefrescar(${n.id}, 'redondeada', !${n.redondeada})">⭕ Redondeada</button>
+                    </div>
+                `;
+            }
+
+            if (n.tipo === 'OutlinedTextField') {
+                return `
+                    <div class="inline-edit-bar" onclick="event.stopPropagation()">
+                        <span style="font-size:0.72rem; color:#94a3b8;">Label:</span>
+                        <input type="text" class="inline-input" data-bind-node="${n.id}" data-bind-prop="label"
+                               value="${esc(n.label)}" oninput="cambiarPropTextoEnVivo(${n.id}, 'label', this.value)">
+                        <span style="font-size:0.72rem; color:#94a3b8;">value:</span>
+                        <input type="text" class="inline-input" data-bind-node="${n.id}" data-bind-prop="stateVar"
+                               value="${esc(n.stateVar)}" oninput="cambiarPropTextoEnVivo(${n.id}, 'stateVar', this.value)">
+                        <button type="button" class="quick-chip ${n.esNumero ? 'active' : ''}" onclick="cambiarPropYRefrescar(${n.id}, 'esNumero', !${n.esNumero})">🔢 Teclado Numérico</button>
+                        <button type="button" class="quick-chip ${n.conFocusRequester ? 'active' : ''}" onclick="cambiarPropYRefrescar(${n.id}, 'conFocusRequester', !${n.conFocusRequester})">🎯 FocusRequester</button>
+                    </div>
+                `;
+            }
+
+            if (n.tipo === 'Checkbox' || n.tipo === 'Switch') {
+                return `
+                    <div class="inline-edit-bar" onclick="event.stopPropagation()">
+                        <span style="font-size:0.72rem; color:#94a3b8;">Texto:</span>
+                        <input type="text" class="inline-input" data-bind-node="${n.id}" data-bind-prop="texto"
+                               value="${esc(n.texto)}" oninput="cambiarPropTextoEnVivo(${n.id}, 'texto', this.value)">
+                        <span style="font-size:0.72rem; color:#94a3b8;">checked:</span>
+                        <input type="text" class="inline-input" data-bind-node="${n.id}" data-bind-prop="stateVar"
+                               value="${esc(n.stateVar)}" oninput="cambiarPropTextoEnVivo(${n.id}, 'stateVar', this.value)">
+                    </div>
+                `;
+            }
+
+            if (n.tipo === 'RadioGroup' || n.tipo === 'DropdownMenuBox') {
+                return `
+                    <div class="inline-edit-bar" onclick="event.stopPropagation()">
+                        <span style="font-size:0.72rem; color:#94a3b8;">Opciones (coma):</span>
+                        <input type="text" class="inline-input" data-bind-node="${n.id}" data-bind-prop="opciones"
+                               value="${esc(n.opciones)}" oninput="cambiarPropTextoEnVivo(${n.id}, 'opciones', this.value)">
+                        <span style="font-size:0.72rem; color:#94a3b8;">Variable:</span>
+                        <input type="text" class="inline-input" style="max-width:155px;" data-bind-node="${n.id}" data-bind-prop="stateVar"
+                               value="${esc(n.stateVar)}" oninput="cambiarPropTextoEnVivo(${n.id}, 'stateVar', this.value)">
+                    </div>
+                `;
+            }
+
+            if (n.tipo === 'Button') {
+                return `
+                    <div class="inline-edit-bar" onclick="event.stopPropagation()">
+                        <span style="font-size:0.72rem; color:#94a3b8;">Texto:</span>
+                        <input type="text" class="inline-input" data-bind-node="${n.id}" data-bind-prop="texto"
+                               value="${esc(n.texto)}" oninput="cambiarPropTextoEnVivo(${n.id}, 'texto', this.value)">
+                        <span style="font-size:0.72rem; color:#94a3b8;">onClick:</span>
+                        <input type="text" class="inline-input" data-bind-node="${n.id}" data-bind-prop="onClick"
+                               value="${esc(n.onClick)}" oninput="cambiarPropTextoEnVivo(${n.id}, 'onClick', this.value)">
+                        <button type="button" class="quick-chip ${n.variante === 'danger' ? 'active' : ''}" onclick="cambiarPropYRefrescar(${n.id}, 'variante', '${n.variante === 'danger' ? 'normal' : 'danger'}')">🔴 Botón Rojo</button>
+                        <button type="button" class="quick-chip ${n.weight1f ? 'active' : ''}" onclick="cambiarPropYRefrescar(${n.id}, 'weight1f', !${n.weight1f})">↔️ weight(1f)</button>
+                    </div>
+                `;
+            }
+
+            if (n.tipo === 'Column') {
+                return `
+                    <div class="inline-edit-bar" onclick="event.stopPropagation()">
+                        <span style="font-size:0.72rem; color:#94a3b8;">Alinear hijos:</span>
+                        <button type="button" class="quick-chip ${n.horizontalAlignment === 'Start' ? 'active' : ''}" onclick="cambiarPropYRefrescar(${n.id}, 'horizontalAlignment', 'Start')">⬅️ Izquierda</button>
+                        <button type="button" class="quick-chip ${n.horizontalAlignment === 'CenterHorizontally' ? 'active' : ''}" onclick="cambiarPropYRefrescar(${n.id}, 'horizontalAlignment', 'CenterHorizontally')">🎯 Centrados</button>
+                        <button type="button" class="quick-chip ${n.horizontalAlignment === 'End' ? 'active' : ''}" onclick="cambiarPropYRefrescar(${n.id}, 'horizontalAlignment', 'End')">➡️ Derecha</button>
+                        <button type="button" class="quick-chip ${n.verticalArrangement === 'spacedBy' ? 'active' : ''}" onclick="cambiarPropYRefrescar(${n.id}, 'verticalArrangement', '${n.verticalArrangement === 'spacedBy' ? 'Top' : 'spacedBy'}')">↕️ Separar 8.dp</button>
+                    </div>
+                `;
+            }
+
+            if (n.tipo === 'Row') {
+                return `
+                    <div class="inline-edit-bar" onclick="event.stopPropagation()">
+                        <span style="font-size:0.72rem; color:#94a3b8;">Reparto fila:</span>
+                        <button type="button" class="quick-chip ${n.horizontalArrangement === 'Start' ? 'active' : ''}" onclick="cambiarPropYRefrescar(${n.id}, 'horizontalArrangement', 'Start')">⬅️ Juntos</button>
+                        <button type="button" class="quick-chip ${n.horizontalArrangement === 'spacedBy' ? 'active' : ''}" onclick="cambiarPropYRefrescar(${n.id}, 'horizontalArrangement', 'spacedBy')">↔️ spacedBy(8.dp)</button>
+                        <button type="button" class="quick-chip ${n.horizontalArrangement === 'SpaceBetween' ? 'active' : ''}" onclick="cambiarPropYRefrescar(${n.id}, 'horizontalArrangement', 'SpaceBetween')">⏮️ Extremos ⏭️</button>
+                        <button type="button" class="quick-chip ${n.horizontalArrangement === 'SpaceEvenly' ? 'active' : ''}" onclick="cambiarPropYRefrescar(${n.id}, 'horizontalArrangement', 'SpaceEvenly')">⚖️ SpaceEvenly</button>
+                    </div>
+                `;
+            }
+
+            if (n.tipo === 'CollapsibleBox') {
+                return `
+                    <div class="inline-edit-bar" onclick="event.stopPropagation()">
+                        <span style="font-size:0.72rem; color:#94a3b8;">Título desplegable:</span>
+                        <input type="text" class="inline-input" data-bind-node="${n.id}" data-bind-prop="titulo"
+                               value="${esc(n.titulo)}" oninput="cambiarPropTextoEnVivo(${n.id}, 'titulo', this.value)">
+                        <span style="font-size:0.72rem; color:#94a3b8;">Variable Boolean:</span>
+                        <input type="text" class="inline-input" style="max-width:165px;" data-bind-node="${n.id}" data-bind-prop="varAbierta"
+                               value="${esc(n.varAbierta)}" oninput="cambiarPropTextoEnVivo(${n.id}, 'varAbierta', this.value)">
+                    </div>
+                `;
+            }
+
+            if (n.tipo === 'Card') {
+                return `
+                    <div class="inline-edit-bar" onclick="event.stopPropagation()">
+                        <span style="font-size:0.72rem; color:#94a3b8;">Fondo Card:</span>
+                        <button type="button" class="quick-chip ${n.cardColor === 'condicionalUrgente' ? 'active' : ''}" onclick="cambiarPropYRefrescar(${n.id}, 'cardColor', 'condicionalUrgente')">🔴/🟢 Según Urgente</button>
+                        <button type="button" class="quick-chip ${n.cardColor === 'secondaryContainer' ? 'active' : ''}" onclick="cambiarPropYRefrescar(${n.id}, 'cardColor', 'secondaryContainer')">🔵 SecondaryContainer</button>
+                        <button type="button" class="quick-chip ${n.cardColor === 'default' ? 'active' : ''}" onclick="cambiarPropYRefrescar(${n.id}, 'cardColor', 'default')">⚪ Normal</button>
+                        <button type="button" class="quick-chip ${n.clickable ? 'active' : ''}" onclick="cambiarPropYRefrescar(${n.id}, 'clickable', !${n.clickable})">👆 Clickable (Mover de lista)</button>
+                    </div>
+                `;
+            }
+
+            return '';
+        }
+
+        // =========================================================================
+        // CAJÓN DE ATRIBUTOS AVANZADOS DE CADA NODO
+        // =========================================================================
+        function renderDrawerAtributos(n) {
+            if (!expandedProps[n.id]) return '';
+            const esc = (s) => String(s ?? '').replace(/"/g, '&quot;');
+            let html = `<div class="node-props-drawer" onclick="event.stopPropagation()">`;
+
+            if (n.tipo === 'Text') {
+                html += `
+                    <div class="prop-box">
+                        <label>⚡ Presets de Texto</label>
+                        <small>Configura 4 atributos de golpe</small>
+                        <div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:4px;">
+                            <button type="button" class="quick-chip" onclick="aplicarPresetTextoRapido(${n.id}, 'cabecera')">🔥 Cabecera Centrada</button>
+                            <button type="button" class="quick-chip" onclick="aplicarPresetTextoRapido(${n.id}, 'subtitulo')">📌 Subtítulo</button>
+                            <button type="button" class="quick-chip" onclick="aplicarPresetTextoRapido(${n.id}, 'normal')">📝 Normal</button>
+                        </div>
+                    </div>
+                    <div class="prop-box">
+                        <label>🔠 Tamaño (\`MaterialTheme.typography\`)</label>
+                        <small>Jerarquía visual del texto</small>
+                        <select onchange="cambiarPropYRefrescar(${n.id}, 'tamano', this.value)">
+                            <option value="headlineLarge" ${n.tamano === 'headlineLarge' ? 'selected' : ''}>headlineLarge (Cabecera Grande)</option>
+                            <option value="headlineMedium" ${n.tamano === 'headlineMedium' ? 'selected' : ''}>headlineMedium (Cabecera Mediana)</option>
+                            <option value="titleLarge" ${n.tamano === 'titleLarge' ? 'selected' : ''}>titleLarge (Título Tarjeta)</option>
+                            <option value="titleMedium" ${n.tamano === 'titleMedium' ? 'selected' : ''}>titleMedium (Subtítulo)</option>
+                            <option value="bodyLarge" ${n.tamano === 'bodyLarge' ? 'selected' : ''}>bodyLarge (Cuerpo normal)</option>
+                        </select>
+                        <label class="prop-check">
+                            <input type="checkbox" ${n.cursiva ? 'checked' : ''} onchange="cambiarPropYRefrescar(${n.id}, 'cursiva', this.checked)">
+                            Cursiva (<code>FontStyle.Italic</code>)
+                        </label>
+                    </div>
+                    <div class="prop-box">
+                        <label>🎨 Fondo de Cabecera (\`background\`)</label>
+                        <small>Franja de color detrás del texto</small>
+                        <select onchange="cambiarPropYRefrescar(${n.id}, 'fondo', this.value)">
+                            <option value="ninguno" ${n.fondo === 'ninguno' ? 'selected' : ''}>Sin fondo</option>
+                            <option value="primaryContainer" ${n.fondo === 'primaryContainer' ? 'selected' : ''}>colorScheme.primaryContainer</option>
+                            <option value="secondaryContainer" ${n.fondo === 'secondaryContainer' ? 'selected' : ''}>colorScheme.secondaryContainer</option>
+                        </select>
+                        <label class="prop-check">
+                            <input type="checkbox" ${n.fillMaxWidth ? 'checked' : ''} onchange="cambiarPropYRefrescar(${n.id}, 'fillMaxWidth', this.checked)">
+                            Ocupar todo el ancho (<code>fillMaxWidth()</code>)
+                        </label>
+                    </div>
+                `;
+            } else if (n.tipo === 'OutlinedTextField') {
+                html += `
+                    <div class="prop-box">
+                        <label>⚡ Acción \`onValueChange\`</label>
+                        <small>Función del ViewModel al escribir</small>
+                        <input type="text" data-bind-node="${n.id}" data-bind-prop="vmFunc" value="${esc(n.vmFunc)}" oninput="cambiarPropTextoEnVivo(${n.id}, 'vmFunc', this.value)">
+                    </div>
+                `;
+            } else if (n.tipo === 'Checkbox' || n.tipo === 'Switch') {
+                html += `
+                    <div class="prop-box">
+                        <label>⚡ Acción \`onCheckedChange\`</label>
+                        <small>Función del ViewModel al marcar</small>
+                        <input type="text" data-bind-node="${n.id}" data-bind-prop="vmFunc" value="${esc(n.vmFunc)}" oninput="cambiarPropTextoEnVivo(${n.id}, 'vmFunc', this.value)">
+                    </div>
+                `;
+            } else if (n.tipo === 'RadioGroup' || n.tipo === 'DropdownMenuBox') {
+                html += `
+                    <div class="prop-box">
+                        <label>⚡ Función del ViewModel al elegir</label>
+                        <small>Se llamará pasando la opción elegida</small>
+                        <input type="text" data-bind-node="${n.id}" data-bind-prop="vmFunc" value="${esc(n.vmFunc)}" oninput="cambiarPropTextoEnVivo(${n.id}, 'vmFunc', this.value)">
+                    </div>
+                `;
+            } else if (n.tipo === 'LazyColumn' || n.tipo === 'LazyVerticalGrid') {
+                html += `
+                    <div class="prop-box">
+                        <label>📜 Lista que recorre \`items(...)\`</label>
+                        <small>Variable de lista en la pantalla</small>
+                        <input type="text" data-bind-node="${n.id}" data-bind-prop="listaVar" value="${esc(n.listaVar)}" oninput="cambiarPropTextoEnVivo(${n.id}, 'listaVar', this.value)">
+                    </div>
+                    <div class="prop-box">
+                        <label>🏷️ Nombre de cada elemento</label>
+                        <small>Ej: <code>item -></code> o <code>pedido -></code></small>
+                        <input type="text" data-bind-node="${n.id}" data-bind-prop="itemVar" value="${esc(n.itemVar)}" oninput="cambiarPropTextoEnVivo(${n.id}, 'itemVar', this.value)">
+                    </div>
+                `;
+                if (n.tipo === 'LazyVerticalGrid') {
+                    html += `
+                        <div class="prop-box">
+                            <label>🏁 Número de Columnas</label>
+                            <small><code>GridCells.Fixed(N)</code></small>
+                            <input type="number" min="1" max="5" value="${n.columnas || 2}" oninput="cambiarPropTextoEnVivo(${n.id}, 'columnas', parseInt(this.value || '2', 10))">
+                        </div>
+                    `;
+                }
+            } else if (n.tipo === 'WhenBlock') {
+                html += `
+                    <div class="prop-box">
+                        <label>🔀 Variable evaluada en \`when (...)\`</label>
+                        <small>Ej: <code>state.tipoElegido</code></small>
+                        <input type="text" data-bind-node="${n.id}" data-bind-prop="stateVar" value="${esc(n.stateVar)}" oninput="cambiarPropTextoEnVivo(${n.id}, 'stateVar', this.value)">
+                    </div>
+                    <div class="prop-box">
+                        <label>Caso 1 / Caso 2</label>
+                        <small>Nombres de las ramas del when</small>
+                        <div style="display:flex; gap:4px;">
+                            <input type="text" value="${esc(n.tipo1)}" oninput="cambiarPropTextoEnVivo(${n.id}, 'tipo1', this.value)">
+                            <input type="text" value="${esc(n.tipo2)}" oninput="cambiarPropTextoEnVivo(${n.id}, 'tipo2', this.value)">
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Opciones comunes de Modifier y Envoltura rápida
+            html += `
+                <div class="prop-box">
+                    <label>📐 Margen \`padding(dp)\` y Peso</label>
+                    <small>Espacio alrededor del componente</small>
+                    <input type="number" min="0" max="48" value="${n.paddingDp || 0}" oninput="cambiarPropTextoEnVivo(${n.id}, 'paddingDp', parseInt(this.value || '0', 10))">
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <label class="prop-check">
+                            <input type="checkbox" ${n.fillMaxWidth ? 'checked' : ''} onchange="cambiarPropYRefrescar(${n.id}, 'fillMaxWidth', this.checked)">
+                            <code>fillMaxWidth()</code>
+                        </label>
+                        <label class="prop-check">
+                            <input type="checkbox" ${n.weight1f ? 'checked' : ''} onchange="cambiarPropYRefrescar(${n.id}, 'weight1f', this.checked)">
+                            <code>weight(1f)</code>
+                        </label>
+                    </div>
+                </div>
+            `;
+
+            if (n.id !== rootNode.id) {
+                html += `
+                    <div class="prop-box">
+                        <label>🎁 Envolver este bloque dentro de...</label>
+                        <small>Mete este elemento dentro de una caja</small>
+                        <div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:4px;">
+                            <button type="button" class="quick-chip" onclick="envolverNodoEn(${n.id}, 'Row')">➡️ Meter en Row</button>
+                            <button type="button" class="quick-chip" onclick="envolverNodoEn(${n.id}, 'Column')">⬇️ Meter en Column</button>
+                            <button type="button" class="quick-chip" onclick="envolverNodoEn(${n.id}, 'Card')">🗂️ Meter en Card</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += `</div>`;
+            return html;
+        }
+
+        function renderNodoLienzo(n, esRaiz = false) {
+            const esCont = esContenedor(n.tipo);
+            const esSeleccionado = (selectedNodeId === n.id);
+            const esContActivo = (activeContainerId === n.id);
+
+            let html = `
+                <div id="canvas-node-${n.id}"
+                     class="canvas-node ${esSeleccionado ? 'selected-node' : ''}"
+                     ${!esRaiz ? `ondragstart="iniciarDragExistente(event, ${n.id})" ondragend="desarmarDragEnNodo(this)" ondragover="permitirDropAntesDeNodo(event)" ondragleave="salirDropAntesDeNodo(event)" ondrop="soltarAntesDeNodo(event, ${n.id})"` : ''}
+                     onclick="seleccionarDesdeLienzoOMovil(${n.id}, false, false, event)">
+                    <div class="node-top-bar">
+                        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+                            <span class="drag-handle"
+                                  onmousedown="armarDragEnNodo(this, ${n.id})"
+                                  onmouseup="desarmarDragEnNodo(this.closest('.canvas-node'))"
+                                  title="Mantén pulsado aquí para arrastrar y mover este bloque">
+                                ⠿ ${esCont ? '📦' : '🔹'} <code>${n.tipo}</code>
+                            </span>
+                            ${esContActivo ? `<span class="node-summary-tag" style="color:#34d399; font-weight:800;">● Contenedor Activo (+)</span>` : ''}
+                        </div>
+                        <div class="node-btn-group">
+                            <button type="button" class="node-action-btn ${expandedProps[n.id] ? 'active-drawer' : ''}" onclick="event.stopPropagation(); toggleAtributos(${n.id})">⚙️ Más Atributos ${expandedProps[n.id] ? '▴' : '▾'}</button>
+                            ${!esRaiz ? `
+                                <button type="button" class="node-action-btn" title="Duplicar este bloque" onclick="event.stopPropagation(); duplicarNodo(${n.id})">📄 Duplicar</button>
+                                <button type="button" class="node-action-btn" title="Subir" onclick="event.stopPropagation(); moverArribaAbajo(${n.id}, -1)">⬆️</button>
+                                <button type="button" class="node-action-btn" title="Bajar" onclick="event.stopPropagation(); moverArribaAbajo(${n.id}, 1)">⬇️</button>
+                                <button type="button" class="node-action-btn del" title="Borrar bloque" onclick="event.stopPropagation(); borrarNodo(${n.id})">🗑️</button>
+                            ` : `<span class="node-summary-tag">Raíz de la Pantalla</span>`}
+                        </div>
+                    </div>
+
+                    ${renderBarraEdicionRapida(n)}
+                    ${renderDrawerAtributos(n)}
+            `;
+
+            if (esCont) {
+                const hijosHTML = (n.children || []).map(h => renderNodoLienzo(h, false)).join('');
+                html += `
+                    <div class="drop-zone-container"
+                         ondragover="permitirDropEnContenedor(event, ${n.id})"
+                         ondragleave="salirDropContenedor(event)"
+                         ondrop="soltarEnContenedor(event, ${n.id})">
+                        ${hijosHTML}
+                        <div class="drop-footer-bar" onclick="event.stopPropagation()">
+                            <span class="drop-hint">📥 Suelta aquí o inserta en este <b>${n.tipo}</b>:</span>
+                            <div class="mini-insert-bar">
+                                <button type="button" class="mini-insert-btn" onclick="anadirRapido('Text', ${n.id})">+ Text</button>
+                                <button type="button" class="mini-insert-btn" onclick="anadirRapido('Image', ${n.id})">+ Image</button>
+                                <button type="button" class="mini-insert-btn" onclick="anadirRapido('Row', ${n.id})">+ Row</button>
+                                <button type="button" class="mini-insert-btn" onclick="anadirRapido('Column', ${n.id})">+ Column</button>
+                                <button type="button" class="mini-insert-btn" onclick="anadirRapido('Card', ${n.id})">+ Card</button>
+                                <button type="button" class="mini-insert-btn" onclick="anadirRapido('OutlinedTextField', ${n.id})">+ Input</button>
+                                <button type="button" class="mini-insert-btn" onclick="anadirRapido('Checkbox', ${n.id})">+ Check</button>
+                                <button type="button" class="mini-insert-btn" onclick="anadirRapido('Button', ${n.id})">+ Button</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += `</div>`;
+            return html;
+        }
+
+        // =========================================================================
+        // SIMULACIÓN EN EL MÓVIL EN TIEMPO REAL (CLICABLE PARA SELECCIONAR Y EDITAR)
+        // =========================================================================
+        function renderSimNodo(n) {
+            const pad = n.paddingDp ? `padding:${n.paddingDp}px;` : '';
+            const w = n.fillMaxWidth ? 'width:100%;' : '';
+            const flx = n.weight1f ? 'flex:1;' : '';
+            const selClass = (selectedNodeId === n.id) ? 'sim-selected' : '';
+            const clickAttr = `onclick="seleccionarDesdeLienzoOMovil(${n.id}, true, true, event)" title="Clic para editar este ${n.tipo} en el lienzo"`;
+
+            if (n.tipo === 'Column') {
+                const alignMap = { Start: 'flex-start', CenterHorizontally: 'center', End: 'flex-end' };
+                const hijos = (n.children || []).map(renderSimNodo).join('');
+                return `<div class="sim-interactive ${selClass}" ${clickAttr} style="display:flex; flex-direction:column; gap:${n.spacedByDp || 6}px; align-items:${alignMap[n.horizontalAlignment] || 'flex-start'}; ${w}${flx}${pad} border:1px dashed #cbd5e1; border-radius:6px;">${hijos || '<span style="font-size:10px;color:#94a3b8;">(Column vacía)</span>'}</div>`;
+            }
+            if (n.tipo === 'Row') {
+                const vMap = { CenterVertically: 'center', Top: 'flex-start', Bottom: 'flex-end' };
+                const hMap = { Start: 'flex-start', SpaceBetween: 'space-between', SpaceEvenly: 'space-evenly', spacedBy: 'flex-start' };
+                const hijos = (n.children || []).map(renderSimNodo).join('');
+                return `<div class="sim-interactive ${selClass}" ${clickAttr} style="display:flex; flex-direction:row; flex-wrap:wrap; gap:${n.spacedByDp || 8}px; align-items:${vMap[n.verticalAlignment] || 'center'}; justify-content:${hMap[n.horizontalArrangement] || 'flex-start'}; ${w}${flx}${pad} border:1px dashed #c084fc; border-radius:6px;">${hijos || '<span style="font-size:10px;color:#94a3b8;">(Row vacía)</span>'}</div>`;
+            }
+
+            if (n.tipo === 'Card') {
+                const bg = n.cardColor === 'condicionalUrgente' ? 'linear-gradient(90deg, #fecdd3 0%, #bbf7d0 100%)' : (n.cardColor === 'secondaryContainer' ? '#dbeafe' : '#f1f5f9');
+                const hijos = (n.children || []).map(renderSimNodo).join('');
+                return `<div class="sim-interactive ${selClass}" ${clickAttr} style="background:${bg}; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.14); ${w}${flx}${pad}">${hijos}</div>`;
+            }
+            if (n.tipo === 'LazyColumn') {
+                const hijos = (n.children || []).map(renderSimNodo).join('');
+                return `<div class="sim-interactive ${selClass}" ${clickAttr} style="border:2px solid #10b981; border-radius:8px; padding:6px; background:#f8fafc; ${w}${flx}">
+                    <div style="font-size:10px; font-weight:800; color:#047857; margin-bottom:4px;">📜 LazyColumn (${n.listaVar}):</div>
+                    ${hijos}
+                </div>`;
+            }
+            if (n.tipo === 'LazyVerticalGrid') {
+                const cols = n.columnas || 2;
+                const hijos = (n.children || []).map(renderSimNodo).join('');
+                return `<div class="sim-interactive ${selClass}" ${clickAttr} style="border:2px solid #10b981; border-radius:8px; padding:6px; background:#f8fafc; ${w}${flx}">
+                    <div style="font-size:10px; font-weight:800; color:#047857; margin-bottom:4px;">🏁 LazyVerticalGrid (${cols} cols):</div>
+                    <div style="display:grid; grid-template-columns:repeat(${cols}, 1fr); gap:6px;"><div>${hijos}</div><div style="opacity:0.75;">${hijos}</div></div>
+                </div>`;
+            }
+            if (n.tipo === 'WhenBlock') {
+                const hijos = (n.children || []).map(renderSimNodo).join('');
+                return `<div class="sim-interactive ${selClass}" ${clickAttr} style="width:100%; background:#fef3c7; border:1px dashed #d97706; border-radius:6px; padding:6px; font-size:11px;">
+                    <div style="font-weight:800; color:#92400e; margin-bottom:4px;">🔀 when (${n.stateVar}): "${n.tipo1}" | "${n.tipo2}"</div>
+                    ${hijos}
+                </div>`;
+            }
+            if (n.tipo === 'CollapsibleBox') {
+                const hijos = (n.children || []).map(renderSimNodo).join('');
+                return `<div class="sim-interactive ${selClass}" ${clickAttr} style="width:100%; border:1px dashed #38bdf8; border-radius:6px; padding:5px; background:rgba(241,245,249,0.75);">
+                    <div style="font-weight:800; font-size:12px; color:#0f172a; margin-bottom:4px;">${n.titulo} ▲</div>
+                    ${hijos}
+                </div>`;
+            }
+            if (n.tipo === 'Text') {
+                const szMap = { headlineLarge: '20px', headlineMedium: '17px', titleLarge: '15px', titleMedium: '14px', bodyLarge: '13px' };
+                const colMap = { primary: '#2563eb', secondary: '#7c3aed', blue: '#0284c7', red: '#dc2626', darkgray: '#4b5563', normal: '#0f172a' };
+                const alMap = { Center: 'center', Start: 'left', End: 'right' };
+                const bgMap = { ninguno: 'transparent', primaryContainer: '#dbeafe', secondaryContainer: '#ede9fe' };
+                return `<div class="sim-interactive ${selClass}" ${clickAttr} style="${w}${pad} background:${bgMap[n.fondo] || 'transparent'}; border-radius:5px; text-align:${alMap[n.alineacion] || 'left'}; font-size:${szMap[n.tamano] || '14px'}; color:${colMap[n.color] || '#0f172a'}; font-weight:${n.negrita ? '800' : '400'}; font-style:${n.cursiva ? 'italic' : 'normal'};">${n.texto}</div>`;
+            }
+            if (n.tipo === 'Image') {
+                const s = n.sizeDp || 52;
+                const rad = n.redondeada ? '10px' : '2px';
+                return `<div class="sim-interactive ${selClass}" ${clickAttr} style="width:${s}px; height:${s}px; background:#e0f2fe; border:2px solid #0284c7; border-radius:${rad}; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:800; color:#0369a1; text-align:center; flex-shrink:0;">🖼️<br>${n.drawable}</div>`;
+            }
+            if (n.tipo === 'OutlinedTextField') {
+                return `<div class="sim-interactive ${selClass}" ${clickAttr} style="${w} border:2px solid #64748b; border-radius:6px; padding:4px 8px; background:#fff;">
+                    <div style="font-size:9px; font-weight:700; color:#475569;">${n.label} ${n.esNumero ? '(123)' : ''}</div>
+                    <div style="font-size:11px; color:#94a3b8;">${n.stateVar}</div>
+                </div>`;
+            }
+            if (n.tipo === 'Checkbox') {
+                return `<div class="sim-interactive ${selClass}" ${clickAttr} style="display:flex; align-items:center; gap:5px; font-size:12px;">☑️ <span>${n.texto}</span></div>`;
+            }
+            if (n.tipo === 'Switch') {
+                return `<div class="sim-interactive ${selClass}" ${clickAttr} style="display:flex; align-items:center; gap:6px; font-size:12px;"><span>${n.texto}</span> <span style="background:#2563eb;color:#fff;padding:1px 6px;border-radius:99px;font-size:10px;">ON</span></div>`;
+            }
+            if (n.tipo === 'RadioGroup') {
+                const ops = (n.opciones || 'Op1, Op2').split(',').map(s => s.trim());
+                return `<div class="sim-interactive ${selClass}" ${clickAttr} style="display:flex; gap:8px; flex-wrap:wrap; font-size:12px;">${ops.map((o, i) => `<span>${i === 0 ? '🔘' : '⚪'} ${o}</span>`).join('')}</div>`;
+            }
+            if (n.tipo === 'Button') {
+                const bg = n.variante === 'danger' ? '#dc2626' : '#2563eb';
+                return `<div class="sim-interactive ${selClass}" ${clickAttr} style="${w}${flx} background:${bg}; color:#fff; border-radius:999px; padding:6px 12px; text-align:center; font-weight:800; font-size:12px;">${n.texto}</div>`;
+            }
+            if (n.tipo === 'DropdownMenuBox') {
+                return `<div class="sim-interactive ${selClass}" ${clickAttr} style="${w} background:#e2e8f0; border:1px solid #64748b; border-radius:6px; padding:5px 8px; font-weight:700; font-size:11px;">▾ Dropdown (${n.opciones})</div>`;
+            }
+            if (n.tipo === 'Spacer') {
+                return `<div class="sim-interactive ${selClass}" ${clickAttr} style="${n.weight1f ? 'flex:1;' : `height:${n.altoDp || 10}px;`}"></div>`;
+            }
+            if (n.tipo === 'HorizontalDivider') {
+                return `<hr class="sim-interactive ${selClass}" ${clickAttr} style="width:100%; border:none; border-top:1px solid #cbd5e1; margin:4px 0;">`;
+            }
+            if (n.tipo === 'VerticalDivider') {
+                return `<div class="sim-interactive ${selClass}" ${clickAttr} style="width:2px; align-self:stretch; background:#94a3b8; min-height:40px;"></div>`;
+            }
+            return '';
+        }
+
+        // =========================================================================
+        // GENERADOR DE CÓDIGO KOTLIN COMPLETO Y COMENTADO
+        // =========================================================================
+        function generarModifier(n, esRaiz = false) {
+            const parts = [];
+            const base = esRaiz ? 'modifier' : 'Modifier';
+            if (esRaiz) parts.push('fillMaxSize()');
+            else if (n.fillMaxWidth) parts.push('fillMaxWidth()');
+            if (n.weight1f) parts.push('weight(1f)');
+            if (n.tipo === 'Text' && n.fondo && n.fondo !== 'ninguno') {
+                parts.push(`background(MaterialTheme.colorScheme.${n.fondo})`);
+            }
+            if (n.paddingDp && n.paddingDp > 0) parts.push(`padding(${n.paddingDp}.dp)`);
+            if (n.tipo === 'Image' && n.sizeDp) parts.push(`size(${n.sizeDp}.dp)`);
+            if (n.tipo === 'Image' && n.redondeada) parts.push(`clip(RoundedCornerShape(8.dp))`);
+            if (n.tipo === 'Card' && n.clickable) parts.push(`clickable { ${n.onClickCard || 'vm.cambiarEstadoItem(item)'} }`);
+            if (n.tipo === 'OutlinedTextField' && n.conFocusRequester) parts.push(`focusRequester(focusRequester)`);
+            if (parts.length === 0) return '';
+            return `modifier = ${base}.${parts.join('.')}`;
+        }
+
+        function generarKotlinNodo(n, indent = '    ', esRaiz = false) {
+            const mod = generarModifier(n, esRaiz);
+
+            if (n.tipo === 'Column') {
+                const args = [];
+                if (mod) args.push(mod);
+                if (n.horizontalAlignment && n.horizontalAlignment !== 'Start') args.push(`horizontalAlignment = Alignment.${n.horizontalAlignment}`);
+                if (n.verticalArrangement && n.verticalArrangement !== 'Top') {
+                    args.push(n.verticalArrangement === 'spacedBy' ? `verticalArrangement = Arrangement.spacedBy(8.dp)` : `verticalArrangement = Arrangement.${n.verticalArrangement}`);
+                }
+                const head = args.length ? `Column(${args.join(', ')})` : 'Column';
+                const hijos = (n.children || []).map(h => generarKotlinNodo(h, indent + '    ', false)).join('\n');
+                return `${indent}${head} {\n${hijos}\n${indent}} // Aquí termina la Column`;
+            }
+            if (n.tipo === 'Row') {
+                const args = [];
+                if (mod) args.push(mod);
+                if (n.verticalAlignment) args.push(`verticalAlignment = Alignment.${n.verticalAlignment}`);
+                if (n.horizontalArrangement && n.horizontalArrangement !== 'Start') {
+                    args.push(n.horizontalArrangement === 'spacedBy' ? `horizontalArrangement = Arrangement.spacedBy(8.dp)` : `horizontalArrangement = Arrangement.${n.horizontalArrangement}`);
+                }
+                const head = args.length ? `Row(${args.join(', ')})` : 'Row';
+                const hijos = (n.children || []).map(h => generarKotlinNodo(h, indent + '    ', false)).join('\n');
+                return `${indent}${head} {\n${hijos}\n${indent}} // Aquí termina la Row`;
+            }
+
+            if (n.tipo === 'Card') {
+                const args = [];
+                if (mod) args.push(mod);
+                if (n.cardColor === 'condicionalUrgente') {
+                    args.push(`colors = CardDefaults.cardColors(containerColor = if (item.urgente) Color(0xFFFFCDD2) else Color(0xFFC8E6C9))`);
+                } else if (n.cardColor === 'secondaryContainer') {
+                    args.push(`colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)`);
+                }
+                const hijos = (n.children || []).map(h => generarKotlinNodo(h, indent + '    ', false)).join('\n');
+                return `${indent}Card(${args.join(', ')}) {\n${hijos}\n${indent}}`;
+            }
+            if (n.tipo === 'LazyColumn') {
+                const hijos = (n.children || []).map(h => generarKotlinNodo(h, indent + '        ', false)).join('\n');
+                return `${indent}LazyColumn(${mod || 'modifier = Modifier.weight(1f)'}) {\n${indent}    items(${n.listaVar}) { ${n.itemVar} ->\n${hijos}\n${indent}    }\n${indent}}`;
+            }
+            if (n.tipo === 'LazyVerticalGrid') {
+                const args = [`columns = GridCells.Fixed(${n.columnas || 2})`];
+                if (mod) args.push(mod);
+                const hijos = (n.children || []).map(h => generarKotlinNodo(h, indent + '        ', false)).join('\n');
+                return `${indent}LazyVerticalGrid(${args.join(', ')}) {\n${indent}    items(${n.listaVar}) { ${n.itemVar} ->\n${hijos}\n${indent}    }\n${indent}}`;
+            }
+            if (n.tipo === 'WhenBlock') {
+                const hijos = (n.children || []).map(h => generarKotlinNodo(h, indent + '        ', false)).join('\n');
+                return `${indent}when (${n.stateVar || 'state.tipoElegido'}) {\n${indent}    "${n.tipo1}" -> {\n${hijos}\n${indent}    }\n${indent}    "${n.tipo2}" -> {\n${indent}        // Controles específicos de ${n.tipo2}\n${indent}    }\n${indent}}`;
+            }
+            if (n.tipo === 'CollapsibleBox') {
+                const vName = n.varAbierta || 'seccAbierta';
+                const hijos = (n.children || []).map(h => generarKotlinNodo(h, indent + '    ', false)).join('\n');
+                return `${indent}var ${vName} by remember { mutableStateOf(false) }\n${indent}Row(\n${indent}    verticalAlignment = Alignment.CenterVertically,\n${indent}    modifier = Modifier.fillMaxWidth().clickable { ${vName} = !${vName} }\n${indent}) {\n${indent}    Text("${n.titulo}", fontWeight = FontWeight.Bold)\n${indent}    Text(if (${vName}) " ▲" else " ▼")\n${indent}} // Aquí termina la Row\n${indent}if (${vName}) {\n${hijos}\n${indent}}`;
+            }
+            if (n.tipo === 'Text') {
+                const args = [`text = "${n.texto}"`, `style = MaterialTheme.typography.${n.tamano || 'bodyLarge'}`];
+                if (n.negrita) args.push(`fontWeight = FontWeight.Bold`);
+                if (n.cursiva) args.push(`fontStyle = FontStyle.Italic`);
+                if (n.color === 'primary') args.push(`color = MaterialTheme.colorScheme.primary`);
+                else if (n.color === 'secondary') args.push(`color = MaterialTheme.colorScheme.secondary`);
+                else if (n.color === 'blue') args.push(`color = Color.Blue`);
+                else if (n.color === 'red') args.push(`color = Color.Red`);
+                else if (n.color === 'darkgray') args.push(`color = Color.DarkGray`);
+                if (n.alineacion === 'Center') args.push(`textAlign = TextAlign.Center`);
+                else if (n.alineacion === 'End') args.push(`textAlign = TextAlign.End`);
+                if (mod) args.push(mod);
+                return `${indent}Text(\n${indent}    ${args.join(`,\n${indent}    `)}\n${indent})`;
+            }
+            if (n.tipo === 'Image') {
+                const args = [`painter = painterResource(R.drawable.${n.drawable})`, `contentDescription = null`];
+                if (mod) args.push(mod);
+                return `${indent}Image(${args.join(', ')})`;
+            }
+            if (n.tipo === 'OutlinedTextField') {
+                const args = [
+                    `value = ${n.stateVar}`,
+                    `onValueChange = { ${n.vmFunc} }`,
+                    `label = { Text("${n.label}") }`,
+                    `singleLine = true`
+                ];
+                if (n.esNumero) args.push(`keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)`);
+                if (mod) args.push(mod);
+                return `${indent}OutlinedTextField(\n${indent}    ${args.join(`,\n${indent}    `)}\n${indent})`;
+            }
+            if (n.tipo === 'Checkbox') {
+                return `${indent}Row(verticalAlignment = Alignment.CenterVertically) {\n${indent}    Checkbox(checked = ${n.stateVar}, onCheckedChange = { ${n.vmFunc} })\n${indent}    Text("${n.texto}")\n${indent}} // Aquí termina la Row`;
+            }
+            if (n.tipo === 'Switch') {
+                return `${indent}Row(verticalAlignment = Alignment.CenterVertically) {\n${indent}    Text("${n.texto}", modifier = Modifier.padding(end = 8.dp))\n${indent}    Switch(checked = ${n.stateVar}, onCheckedChange = { ${n.vmFunc} })\n${indent}} // Aquí termina la Row`;
+            }
+            if (n.tipo === 'RadioGroup') {
+                const ops = (n.opciones || 'Hamburguesa, Pizza').split(',').map(s => `"${s.trim()}"`).join(', ');
+                return `${indent}Row(verticalAlignment = Alignment.CenterVertically) {\n${indent}    listOf(${ops}).forEach { op ->\n${indent}        RadioButton(selected = (${n.stateVar} == op), onClick = { ${n.vmFunc}(op) })\n${indent}        Text(op, modifier = Modifier.padding(end = 8.dp))\n${indent}    }\n${indent}} // Aquí termina la Row`;
+            }
+            if (n.tipo === 'Button') {
+                const args = [`onClick = { ${n.onClick} }`];
+                if (mod) args.push(mod);
+                if (n.variante === 'danger') {
+                    args.push(`colors = ButtonDefaults.buttonColors(containerColor = Color.Red)`);
+                }
+                return `${indent}Button(${args.join(', ')}) { Text("${n.texto}") }`;
+            }
+            if (n.tipo === 'DropdownMenuBox') {
+                const ops = (n.opciones || 'Todas, Hamburguesa, Pizza').split(',').map(s => `"${s.trim()}"`).join(', ');
+                return `${indent}var menuAbierto by remember { mutableStateOf(false) }\n${indent}Box(modifier = Modifier.fillMaxWidth()) {\n${indent}    Button(onClick = { menuAbierto = true }, modifier = Modifier.fillMaxWidth()) { Text("Elegido: \${${n.stateVar}} ▾") }\n${indent}    DropdownMenu(expanded = menuAbierto, onDismissRequest = { menuAbierto = false }) {\n${indent}        listOf(${ops}).forEach { op ->\n${indent}            DropdownMenuItem(text = { Text(op) }, onClick = { ${n.vmFunc}(op); menuAbierto = false })\n${indent}        }\n${indent}    }\n${indent}}`;
+            }
+            if (n.tipo === 'Spacer') {
+                return n.weight1f
+                    ? `${indent}Spacer(modifier = Modifier.weight(1f))`
+                    : `${indent}Spacer(modifier = Modifier.height(${n.altoDp || 12}.dp))`;
+            }
+            if (n.tipo === 'HorizontalDivider') {
+                return `${indent}HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))`;
+            }
+            if (n.tipo === 'VerticalDivider') {
+                return `${indent}VerticalDivider(modifier = Modifier.padding(vertical = 8.dp), thickness = 1.dp)`;
+            }
+            return '';
+        }
+
+        function actualizarSimulacionYCodigo() {
+            document.getElementById('livePhoneViewport').innerHTML = renderSimNodo(rootNode);
+            const incluirImports = document.getElementById('chkIncluirImports')?.checked;
+            let code = '';
+            if (incluirImports) {
+                code += `import androidx.compose.foundation.Image\nimport androidx.compose.foundation.background\nimport androidx.compose.foundation.clickable\nimport androidx.compose.foundation.layout.*\nimport androidx.compose.foundation.lazy.LazyColumn\nimport androidx.compose.foundation.lazy.items\nimport androidx.compose.foundation.shape.RoundedCornerShape\nimport androidx.compose.foundation.text.KeyboardOptions\nimport androidx.compose.material3.*\nimport androidx.compose.runtime.*\nimport androidx.compose.ui.Alignment\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.draw.clip\nimport androidx.compose.ui.focus.FocusRequester\nimport androidx.compose.ui.focus.focusRequester\nimport androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.res.painterResource\nimport androidx.compose.ui.text.font.FontStyle\nimport androidx.compose.ui.text.font.FontWeight\nimport androidx.compose.ui.text.input.KeyboardType\nimport androidx.compose.ui.text.style.TextAlign\nimport androidx.compose.ui.unit.dp\nimport androidx.lifecycle.viewmodel.compose.viewModel\n\n`;
+            }
+            code += `@Composable\nfun MiPantallaPrincipal(\n    modifier: Modifier = Modifier,\n    vm: MiViewModel = viewModel()\n) {\n    val state by vm.uiState.collectAsState()\n    val focusRequester = remember { FocusRequester() }\n\n${generarKotlinNodo(rootNode, '    ', true)}\n}`;
+            const codeEl = document.getElementById('liveKotlinOutput');
+            codeEl.textContent = code;
+            if (window.aplicarColoresAndroidStudio) window.aplicarColoresAndroidStudio();
+
+            const contInfo = buscarNodo(activeContainerId);
+            const lbl = document.getElementById('lblContenedorActivo');
+            if (lbl && contInfo) {
+                lbl.textContent = `${contInfo.nodo.tipo} (#${contInfo.nodo.id})`;
+            }
+        }
+
+        function renderTodo(guardar = true) {
+            document.getElementById('canvasTreeRoot').innerHTML = renderNodoLienzo(rootNode, true);
+            actualizarSimulacionYCodigo();
+            if (guardar) guardarSnapshot();
+        }
+
+        function copiarCodigoFinal(btn) {
+            navigator.clipboard.writeText(document.getElementById('liveKotlinOutput').textContent);
+            const old = btn.textContent;
+            btn.textContent = '✅ ¡Copiado!';
+            setTimeout(() => btn.textContent = old, 1200);
+        }
+
+        function cargarPresetArbol(clave) {
+            nextNodeId = 1;
+            for (const k in expandedProps) delete expandedProps[k];
+
+            rootNode = fabricarNodo('Column');
+            rootNode.horizontalAlignment = 'CenterHorizontally';
+            rootNode.paddingDp = 14;
+            activeContainerId = rootNode.id;
+            selectedNodeId = rootNode.id;
+
+            if (clave === 'practica_restaurante_2cols') {
+                const cab = fabricarNodo('Text');
+                cab.texto = 'RESTAURANTE DAM';
+                cab.tamano = 'headlineMedium';
+                cab.alineacion = 'Center';
+                cab.color = 'primary';
+
+                const sub = fabricarNodo('Text');
+                sub.texto = 'Realiza tu pedido';
+                sub.tamano = 'titleMedium';
+                sub.alineacion = 'Center';
+                sub.color = 'darkgray';
+
+                const card = fabricarNodo('Card');
+                card.cardColor = 'default';
+                const row2Cols = fabricarNodo('Row');
+                row2Cols.verticalAlignment = 'Top';
+
+                // Columna Izquierda: Hamburguesas con desplegable
+                const colIzq = fabricarNodo('Column');
+                colIzq.fillMaxWidth = false;
+                colIzq.weight1f = true;
+                colIzq.paddingDp = 10;
+                const despBurg = fabricarNodo('CollapsibleBox');
+                despBurg.titulo = 'Hamburguesa';
+                despBurg.varAbierta = 'hamburguesaAbierta';
+                const chkQueso = fabricarNodo('Checkbox');
+                chkQueso.texto = 'Con queso';
+                chkQueso.stateVar = 'restauranteUIState.llevaQueso';
+                chkQueso.vmFunc = 'restauranteViewModel.actualizarQueso(it)';
+                const tfBurg = fabricarNodo('OutlinedTextField');
+                tfBurg.label = 'Cantidad Burg';
+                tfBurg.stateVar = 'restauranteUIState.cantidadHamburguesa.toString()';
+                tfBurg.vmFunc = 'restauranteViewModel.actualizarCantidadHamburguesa(it.toIntOrNull() ?: 0)';
+                tfBurg.esNumero = true;
+                colIzq.children.push(despBurg, chkQueso, tfBurg);
+
+                const vDiv = fabricarNodo('VerticalDivider');
+
+                // Columna Derecha: Pizzas con desplegable
+                const colDer = fabricarNodo('Column');
+                colDer.fillMaxWidth = false;
+                colDer.weight1f = true;
+                colDer.paddingDp = 10;
+                const despPizza = fabricarNodo('CollapsibleBox');
+                despPizza.titulo = 'Pizza';
+                despPizza.varAbierta = 'pizzaAbierta';
+                despPizza.children[0].children[0].drawable = 'pizza';
+                despPizza.children[0].children[1].drawable = 'italia';
+                const tfPizza = fabricarNodo('OutlinedTextField');
+                tfPizza.label = 'Cantidad Pizza';
+                tfPizza.stateVar = 'restauranteUIState.cantidadPizza.toString()';
+                tfPizza.vmFunc = 'restauranteViewModel.actualizarCantidadPizzas(it.toIntOrNull() ?: 0)';
+                tfPizza.esNumero = true;
+                colDer.children.push(despPizza, tfPizza);
+
+                row2Cols.children.push(colIzq, vDiv, colDer);
+                card.children[0].children.push(row2Cols);
+
+                const btnGuardar = fabricarNodo('Button');
+                btnGuardar.texto = 'Guardar Pedido';
+                btnGuardar.onClick = 'restauranteViewModel.guardarPedido()';
+
+                const lista = fabricarNodo('LazyColumn');
+                lista.listaVar = 'state.listaPedidoUrgente + state.listaPedidoNormal';
+                lista.itemVar = 'pedido';
+                selectedNodeId = cab.id;
+                rootNode.children.push(cab, sub, card, btnGuardar, lista);
+            } else if (clave === 'dos_listas_cols') {
+                const cab = fabricarNodo('Text');
+                cab.texto = 'PEDIDOS EN 2 COLUMNAS';
+                cab.tamano = 'headlineMedium';
+                cab.alineacion = 'Center';
+
+                const rowListas = fabricarNodo('Row');
+                rowListas.verticalAlignment = 'Top';
+
+                const colUrg = fabricarNodo('Column');
+                colUrg.fillMaxWidth = false;
+                colUrg.weight1f = true;
+                const tUrg = fabricarNodo('Text');
+                tUrg.texto = '🔥 URGENTES';
+                tUrg.color = 'red';
+                tUrg.tamano = 'titleMedium';
+                const lUrg = fabricarNodo('LazyColumn');
+                lUrg.listaVar = 'state.listaPedidoUrgente';
+                lUrg.itemVar = 'pedido';
+                colUrg.children.push(tUrg, lUrg);
+
+                const vDiv = fabricarNodo('VerticalDivider');
+
+                const colNorm = fabricarNodo('Column');
+                colNorm.fillMaxWidth = false;
+                colNorm.weight1f = true;
+                const tNorm = fabricarNodo('Text');
+                tNorm.texto = '✅ NORMALES';
+                tNorm.color = 'primary';
+                tNorm.tamano = 'titleMedium';
+                const lNorm = fabricarNodo('LazyColumn');
+                lNorm.listaVar = 'state.listaPedidoNormal';
+                lNorm.itemVar = 'pedido';
+                colNorm.children.push(tNorm, lNorm);
+
+                rowListas.children.push(colUrg, vDiv, colNorm);
+                rootNode.children.push(cab, rowListas);
+            } else if (clave === 'ejemplo_usuario') {
+                const cab = fabricarNodo('Text');
+                cab.texto = 'Restaurante DAM (Cabecera Centrada)';
+                cab.tamano = 'headlineLarge';
+                cab.alineacion = 'Center';
+                cab.color = 'primary';
+
+                const sub = fabricarNodo('Text');
+                sub.texto = 'Subtítulo debajo del título';
+                sub.tamano = 'titleMedium';
+                sub.alineacion = 'Center';
+                sub.color = 'secondary';
+
+                const comboRow = fabricarNodo('COMBO_ROW_2IMGS');
+                selectedNodeId = cab.id;
+                rootNode.children.push(cab, sub, comboRow);
+            } else if (clave === 'hibrido_practica') {
+                const cab = fabricarNodo('Text');
+                cab.texto = 'Gestión de Pedidos';
+                const tf = fabricarNodo('OutlinedTextField');
+                const rg = fabricarNodo('RadioGroup');
+                const wh = fabricarNodo('WhenBlock');
+                const sw = fabricarNodo('Switch');
+                const btn = fabricarNodo('Button');
+                const filtros = fabricarNodo('COMBO_3BOTONES');
+                const lista = fabricarNodo('LazyColumn');
+                rootNode.children.push(cab, tf, rg, wh, sw, btn, filtros, lista);
+            } else if (clave === 'card_compleja') {
+                const card = fabricarNodo('Card');
+                const row = fabricarNodo('COMBO_IMG_TEXT');
+                const chk = fabricarNodo('Checkbox');
+                card.children[0].children.push(row, chk);
+                rootNode.children.push(card);
+            }
+
+            renderTodo();
+        }
+
+        // Restaurar último diseño guardado o cargar el ejemplo inicial
+        (function initBuilder() {
+            try {
+                const guardado = localStorage.getItem('agy_ui_builder_tree_v2');
+                if (guardado) {
+                    historyStack.push(guardado);
+                    historyIndex = 0;
+                    restaurarSnapshot(guardado);
+                    return;
+                }
+            } catch (e) {}
+            cargarPresetArbol('ejemplo_usuario');
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8B. Resumen de Ejercicios de Clase + Hoja de Ruta</title>
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-code: #090d16;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --visual-bg: #064e3b;
+            --visual-border: #10b981;
+            --visual-text: #d1fae5;
+            --warn-bg: #451a03;
+            --warn-border: #f59e0b;
+            --warn-text: #fef3c7;
+            --step-bg: #1e1b4b;
+            --step-border: #818cf8;
+            --border-subtle: #334155;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+        .top-nav {
+            background-color: #090d16;
+            border-bottom: 2px solid var(--border-subtle);
+            padding: 14px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .top-nav-inner {
+            max-width: 1150px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-links { display: flex; flex-wrap: wrap; gap: 6px; }
+        .nav-pill {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 8px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+        }
+        .nav-pill:hover, .nav-pill.active {
+            background-color: var(--accent);
+            color: #090d16;
+            border-color: var(--accent);
+        }
+        .container { max-width: 1150px; margin: 0 auto; padding: 30px 20px; }
+        .page-title {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--accent);
+            margin-bottom: 10px;
+            border-bottom: 3px solid var(--accent);
+            padding-bottom: 10px;
+        }
+        .page-subtitle { color: var(--text-muted); margin-bottom: 28px; font-size: 1.05rem; }
+        .variant-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 28px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+        }
+        .step-card {
+            background-color: var(--step-bg);
+            border: 2px solid var(--step-border);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        .variant-badge {
+            display: inline-block;
+            background-color: var(--accent);
+            color: #0f172a;
+            font-weight: 800;
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .step-badge {
+            display: inline-block;
+            background-color: #818cf8;
+            color: #0f172a;
+            font-weight: 900;
+            font-size: 0.85rem;
+            padding: 5px 12px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        h2 { font-size: 1.4rem; margin-bottom: 12px; color: #ffffff; }
+        h3 { font-size: 1.12rem; margin: 16px 0 8px 0; color: #38bdf8; }
+        ul, ol { list-style-position: inside; margin-bottom: 14px; }
+        li { margin-bottom: 6px; }
+        li strong { color: var(--accent); }
+        pre {
+            background-color: var(--bg-code);
+            border: 1px solid #1e293b;
+            border-left: 4px solid var(--accent);
+            border-radius: 8px;
+            padding: 16px;
+            overflow-x: auto;
+            margin: 14px 0;
+        }
+        code {
+            font-family: 'Consolas', 'Fira Code', monospace;
+            font-size: 0.92rem;
+            color: #e2e8f0;
+        }
+        p code, li code {
+            background-color: var(--bg-code);
+            color: #38bdf8;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .visual-box {
+            background-color: var(--visual-bg);
+            border-left: 6px solid var(--visual-border);
+            color: var(--visual-text);
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-top: 14px;
+        }
+        .visual-box strong {
+            display: block;
+            color: #34d399;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .note-box {
+            background-color: var(--warn-bg);
+            border-left: 6px solid var(--warn-border);
+            color: var(--warn-text);
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin: 14px 0;
+        }
+        .motivation-banner {
+            margin-top: 50px;
+            background: linear-gradient(135deg, #0284c7 0%, #1e3a8a 100%);
+            border: 2px solid var(--accent);
+            border-radius: 16px;
+            padding: 32px 20px;
+            text-align: center;
+        }
+        .motivation-banner h2 {
+            font-size: 1.8rem;
+            color: #ffffff;
+            font-weight: 900;
+        }
+    </style>
+    <script src="recursos_kotlin/buscador_total.js"></script>
+    <script src="recursos_kotlin/android_studio_theme.js"></script>
+</head>
+<body>
+
+    <header class="top-nav">
+        <div class="top-nav-inner">
+            <a href="index.html" class="nav-pill">🏠 Índice Principal</a>
+            <div class="nav-links">
+                <a href="pagina1_estructura_mvvm.html" class="nav-pill">1. MVVM</a>
+                <a href="pagina2_columns_lazycolumns.html" class="nav-pill">2. Columns/Lazy</a>
+                <a href="pagina3_items_complejos.html" class="nav-pill">3. Items 3+</a>
+                <a href="pagina4_grids.html" class="nav-pill">4. Grids</a>
+                <a href="pagina5_restaurante_practica.html" class="nav-pill">5. Restaurante</a>
+                <a href="pagina6_colecciones_set.html" class="nav-pill">6. Sets</a>
+                <a href="pagina7_componentes_iconos_dropdown.html" class="nav-pill">7. Componentes</a>
+                <a href="pagina8_resumen_practicas.html" class="nav-pill active">8. Resumen Prácticas</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div style="background:#451a03; border-left:6px solid #f59e0b; border-radius:10px; padding:12px 16px; margin-bottom:18px; color:#fef3c7;">
+            <strong>📌 Nota:</strong> Esta es tu versión resumen original (conservada íntegra). Tienes la versión ampliada y por fases en <a href="pagina8_ejercicios_clase.html" style="color:#38bdf8; font-weight:800;">8. Ejercicios Hechos</a>, <a href="pagina9_analizador_enunciados.html" style="color:#38bdf8; font-weight:800;">9. Analizador + 10 Prácticas</a>, <a href="pagina12_guia_definitiva_paso_a_paso.html" style="color:#38bdf8; font-weight:800;">12. Paso a Paso</a> y <a href="pagina14_practicas_guiadas.html" style="color:#38bdf8; font-weight:800;">14. Prácticas Guiadas</a>.
+        </div>
+        <h1 class="page-title">8B. TODOS TUS EJERCICIOS EXPLICADOS POR PARTES + HOJA DE RUTA KOTLIN</h1>
+        <p class="page-subtitle">Desglose completo de los 8 proyectos que tienes en tus carpetas (Unidades 2, 3 y 4) y hoja de ruta cronológica para construir cualquier app sin bloquearte.</p>
+
+        <!-- PARTE A: EJERCICIOS DE CLASE EXPLICADOS POR PARTES -->
+        <div class="variant-card">
+            <span class="variant-badge">Ejercicio 1 de Clase · Unidad 2 (Ud2_Ejercicio1)</span>
+            <h2>Calculadora de Precio con IVA (Estado Local + RadioButtons + Moneda)</h2>
+            <ul>
+                <li><strong>Objetivo del ejercicio:</strong> Escribir un precio base, elegir un tipo de IVA (21%, 10% o 3%) con <code>RadioButton</code> y calcular el total formateado en euros automáticamente sin botón.</li>
+                <li><strong>Parte 1 (Variables de estado en UI):</strong> Como aún no usaba ViewModel, guarda el texto con <code>var precioInput by remember { mutableStateOf("") }</code> y la opción de RadioButton con <code>var (eleccion, onOpcionElegida) = remember { mutableStateOf(listaIVA[0]) }</code>.</li>
+                <li><strong>Parte 2 (Conversión segura sin crasheos):</strong> Usa <code>precioInput.toDoubleOrNull() ?: 0.0</code>. Si el usuario deja la caja vacía o escribe una coma mal, devuelve <code>0.0</code> y la app no explota.</li>
+                <li><strong>Parte 3 (Grupo de RadioButtons):</strong> Recorre <code>listaIVA.forEach { opcion -> ... }</code> dentro de un <code>Column(Modifier.selectableGroup())</code>.</li>
+                <li><strong>Parte 4 (Formateo en moneda):</strong> La función privada <code>calcularIva()</code> usa <code>NumberFormat.getCurrencyInstance().format(iva)</code>.</li>
+            </ul>
+            <pre><code>val precio = precioInput.toDoubleOrNull() ?: 0.0
+val iva = calcularIva(precio, ivaRadio)
+
+private fun calcularIva(precio: Double, ivaRadio: Double): String {
+    val total = precio + (ivaRadio / 100 * precio)
+    return NumberFormat.getCurrencyInstance().format(total)
+}</code></pre>
+            <div class="visual-box">
+                <strong>📱 QUÉ HACE VISUALMENTE</strong>
+                Muestra una pantalla centrada con una caja numérica para el precio, 3 RadioButtons verticales (21%, 10%, 3%) y debajo un texto grande que cambia en vivo al escribir (ej. "Precio con IVA: 121,00 €").
+            </div>
+        </div>
+
+        <div class="variant-card">
+            <span class="variant-badge">Ejercicios 2, 3 y 4 de Clase · Unidad 3 (Ud3_Ejemplo1, 2 y 3)</span>
+            <h2>Evolución de Listas de Banderas: Básica ➔ Clicable ➔ Desplegable de 3 Campos</h2>
+            <ul>
+                <li><strong>Parte 1 — Modelo (<code>Bandera.kt</code>) y Datos (<code>Datos.kt</code>):</strong> Un <code>data class Bandera(@StringRes val stringResourceId: Int, @DrawableRes val imagenResourceId: Int, @StringRes val capital: Int)</code> y una clase <code>Datos</code> con <code>cargarBanderas(): List&lt;Bandera&gt;</code>.</li>
+                <li><strong>Parte 2 — <code>Ud3_Ejemplo1</code> (Lista Básica):</strong> Usa <code>LazyColumn</code> + <code>items(lista)</code>. Cada ítem es una <code>Card</code> con una <code>Row</code> que tiene <code>Image</code> a la izquierda y <code>Text</code> a la derecha.</li>
+                <li><strong>Parte 3 — <code>Ud3_Ejemplo2</code> (Lista Clicable):</strong> Añade una función intermedia <code>ItemBandera(bandera, onItemClick: (Bandera) -> Unit)</code> con <code>Modifier.clickable { onItemClick(bandera) }</code>.</li>
+                <li><strong>Parte 4 — <code>Ud3_Ejemplo3</code> (Tarjeta Desplegable con 3 campos):</strong> Dentro de <code>TarjetaBandera</code> declara <code>var abierto by remember { mutableStateOf(false) }</code>. Coloca un <code>Spacer(Modifier.weight(1f))</code> entre el nombre del país y el botón de flecha para empujar la flecha al borde derecho. Debajo de la <code>Row</code>, pone <code>if (abierto) { InformacionBandera(bandera.capital) }</code>.</li>
+            </ul>
+            <pre><code>@Composable
+fun TarjetaBandera(bandera: Bandera, modifier: Modifier = Modifier) {
+    var abierto by remember { mutableStateOf(false) }
+
+    Card(modifier = modifier) {
+        Column {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Image(painter = painterResource(bandera.imagenResourceId), contentDescription = null)
+                Text(text = stringResource(bandera.stringResourceId), modifier = Modifier.padding(16.dp))
+                Spacer(modifier = Modifier.weight(1f)) // Empuja el botón a la derecha del todo
+                TarjetaBoton(abierto = abierto, onClick = { abierto = !abierto })
+            }
+            if (abierto) {
+                InformacionBandera(bandera.capital, modifier = Modifier.padding(16.dp))
+            }
+        }
+    }
+}</code></pre>
+            <div class="visual-box">
+                <strong>📱 QUÉ HACE VISUALMENTE</strong>
+                Muestra una lista con scroll de países. Al pulsar el icono de flecha a la derecha de cualquier tarjeta, esa tarjeta se estira suavemente hacia abajo mostrando el título "Capital:" y el nombre de la capital.
+            </div>
+        </div>
+
+        <div class="variant-card">
+            <span class="variant-badge">Ejercicio 5 de Clase · Unidad 4 (Ud4_Ejemplo2)</span>
+            <h2>Calculadora Reactiva con MVVM + Autolimpieza al Hacer Foco (<code>onFocusChanged</code>)</h2>
+            <ul>
+                <li><strong>Parte 1 — <code>OperacionUIState.kt</code>:</strong> Guarda <code>val numero1: String = "0"</code>, <code>val numero2: String = "0"</code> y <code>val resultado: String = "0"</code>.</li>
+                <li><strong>Parte 2 — <code>OperacionViewModel.kt</code>:</strong> Al llamar a <code>actualizarNumero1(num)</code> o <code>actualizarNumero2(num)</code>, actualiza el estado con <code>.update { it.copy(...) }</code> e inmediatamente llama a <code>calcular()</code>.</li>
+                <li><strong>Parte 3 — Truco de clase en <code>MainActivity.kt</code>:</strong> Usa <code>Modifier.weight(1F)</code> en los 4 elementos de la fila (<code>TextField</code>, <code>+</code>, <code>TextField</code>, <code>= resultado</code>) para que midan exactamente 25% cada uno, y añade <code>.onFocusChanged { if (it.isFocused) operacionViewModel.actualizarNumero1("") }</code> para borrar el "0" inicial al tocar la caja.</li>
+            </ul>
+            <pre><code>TextField(
+    value = uIState.numero1,
+    onValueChange = { operacionViewModel.actualizarNumero1(it) },
+    modifier = Modifier
+        .weight(1F)
+        .onFocusChanged { focus ->
+            if (focus.isFocused) operacionViewModel.actualizarNumero1("")
+        }
+)</code></pre>
+            <div class="visual-box">
+                <strong>📱 QUÉ HACE VISUALMENTE</strong>
+                Una fila horizontal dividida en 4 partes iguales: `[Caja 1] + [Caja 2] = Resultado`. Al tocar cualquiera de las cajas, se vacía automáticamente para que escribas cómodo, y la suma se actualiza sola.
+            </div>
+        </div>
+
+        <div class="variant-card">
+            <span class="variant-badge">Ejercicio 6 de Clase · Unidad 4 (Ud4_Ejemplo3)</span>
+            <h2>Juego del Ahorcado con MVVM, <code>Set</code> Aleatorio y <code>AlertDialog</code></h2>
+            <ul>
+                <li><strong>Parte 1 — <code>Datos.kt</code>:</strong> Define <code>const val RONDAS = 5</code>, <code>const val PUNTOS_POR_ACIERTO = 10</code> y <code>val listaPalabras: Set&lt;String&gt; = setOf(...)</code>.</li>
+                <li><strong>Parte 2 — Algoritmo sin repetidos en <code>JuegoViewModel.kt</code>:</strong> Guarda <code>private var palabrasUsadas: MutableSet&lt;String&gt; = mutableSetOf()</code>. La función <code>elegirPalabraAleatoria()</code> saca <code>listaPalabras.random()</code>; si ya está en <code>palabrasUsadas</code>, se llama a sí misma recursivamente; si no, la mete en <code>palabrasUsadas</code> y devuelve <code>"_".repeat(palabraActual.length)</code>.</li>
+                <li><strong>Parte 3 — Comprobación de letras y rondas:</strong> Reemplaza los guiones por la letra acertada. Cuando ya no quedan guiones (<code>!palabraOculta.contains('_')</code>), suma puntos y comprueba si <code>palabrasUsadas.size == RONDAS</code> para activar <code>isFinJuego = true</code>.</li>
+                <li><strong>Parte 4 — <code>PantallaJuego.kt</code>:</strong> Si <code>juegoUIState.isFinJuego</code> es <code>true</code>, muestra un <code>AlertDialog</code> con botón "Salir" (<code>LocalActivity.current?.finish()</code>) y botón "Jugar otra vez" (<code>juegoViewModel.reiniciarJuego()</code>).</li>
+            </ul>
+            <div class="visual-box">
+                <strong>📱 QUÉ HACE VISUALMENTE</strong>
+                Muestra dos tarjetas arriba (Rondas y Puntuación), una tarjeta central con la etiqueta de ronda, la palabra oculta con guiones espaciados (`_ _ _ _ _`) y un `OutlinedTextField` que se pone rojo (`isError`) si fallas la letra. Al completar las 5 rondas salta una ventana emergente con tu puntuación.
+            </div>
+        </div>
+
+        <div class="variant-card">
+            <span class="variant-badge">Ejercicio 7 Estrella · Unidad 4 (Ud4_Ejercicio)</span>
+            <h2>Ejercicio "Restaurante DAM" Explicado Parte por Parte</h2>
+            <ul>
+                <li><strong>Parte 1 — Herencia en el paquete <code>modelo</code>:</strong>
+                    <ul>
+                        <li><code>open class Producto(open val tipo: String)</code>: Clase padre abierta.</li>
+                        <li><code>data class Hamburguesa(val tipoCarne: String, val queso: Boolean) : Producto("Hamburguesa")</code>: Hija 1. Sobrescribe <code>toString()</code> para devolver un texto limpio.</li>
+                        <li><code>data class Pizza(val tamano: String, val tipoPizza: String) : Producto("Pizza")</code>: Hija 2.</li>
+                        <li><code>data class Pedido(val producto: Producto, val cantidad: Int, val fecha: String)</code>: Une el producto polimórfico con la cantidad y la fecha.</li>
+                        <li><code>data class RestauranteUIState(val pedidos: List&lt;Pedido&gt; = emptyList())</code>: Estado con la lista de pedidos.</li>
+                    </ul>
+                </li>
+                <li><strong>Parte 2 — <code>RestauranteViewModel.kt</code>:</strong> Contiene el <code>MutableStateFlow(RestauranteUIState())</code> y la función <code>insertarProducto(pedido: Pedido)</code> que hace <code>estadoActual.copy(pedidos = estadoActual.pedidos + pedido)</code>.</li>
+                <li><strong>Parte 3 — Selector Visual de Producto en <code>MainActivity.kt</code>:</strong> Una <code>Card</code> con una <code>Row(Modifier.selectableGroup())</code> que recorre <code>listOf("Hamburguesa", "Pizza")</code> y pinta la foto (<code>R.drawable.hamburguesa</code> o <code>R.drawable.pizza</code>) + el <code>RadioButton</code> debajo.</li>
+                <li><strong>Parte 4 — Formulario Condicional con <code>when (eleccProducto)</code>:</strong>
+                    <ul>
+                        <li>Si es <code>"Hamburguesa"</code> ➔ Muestra un <code>Checkbox</code> para el Queso y <code>RadioButtons</code> para la Carne (Pollo/Ternera).</li>
+                        <li>Si es <code>"Pizza"</code> ➔ Muestra un <code>Switch</code> para Margarita/Romana y <code>RadioButtons</code> para el Tamaño (Pequeña/Mediana/Grande).</li>
+                    </ul>
+                </li>
+                <li><strong>Parte 5 — Fila Cantidad (30%) + Fecha Automática (60%):</strong> Usa <code>Modifier.weight(0.3f)</code> para Cantidad, <code>Spacer(Modifier.weight(0.1f))</code> y <code>Modifier.weight(0.6f)</code> para Fecha con <code>LocalDate.now().toString()</code> y <code>enabled = false</code>.</li>
+            </ul>
+            <div class="note-box">
+                <strong>⚠️ OJO PARA EL EXAMEN SOBRE ESTE EJERCICIO:</strong> En <code>Ud4_Ejercicio</code> el botón Añadir creaba el objeto <code>Hamburguesa(...)</code> / <code>Pizza(...)</code> en el <code>onClick</code> de la UI y mostraba la lista con un simple <code>Text("${uIState.pedidos}")</code>. En el examen (igual que en el Ejercicio 2 de Tareas), el profesor te pedirá:
+                1) Mostrar los pedidos en un <strong><code>LazyColumn</code> con tarjetas o <code>ListItem</code></strong>, y
+                2) Que la UI <strong>NO cree objetos</strong> con constructores, sino que lo haga el <code>ViewModel</code>. (Tienes esa versión perfecta lista en la <a href="pagina5_restaurante_practica.html" style="color: #38bdf8;">Página 5</a>).
+            </div>
+            <div class="visual-box">
+                <strong>📱 QUÉ HACE VISUALMENTE</strong>
+                Arriba muestra el título "Restaurante DAM", el recuadro morado con los iconos de Hamburguesa y Pizza, debajo los controles que cambian mágicamente según qué plato elijas, la fila de Cantidad y Fecha bloqueada, los botones Añadir/Cancelar y debajo del divisor la lista de pedidos realizados.
+            </div>
+        </div>
+
+        <div class="variant-card">
+            <span class="variant-badge">Ejercicio 8 Estrella · Unidad 4 (Ud4_EjercicioTarea y TareaDeCasa)</span>
+            <h2>Gestor de Tareas Urgentes/Normales: Comparativa de las 2 Versiones de tu Carpeta</h2>
+            <p style="margin-bottom: 10px;">En tu carpeta <code>Unidad04</code> tienes <strong>dos soluciones distintas</strong> para este mismo ejercicio. ¡Entender las dos te da ventaja total!</p>
+            <h3>Versión A: Solución Oficial del Profesor (<code>Ud4_EjercicioTarea-master</code>)</h3>
+            <ul>
+                <li><strong>Cómo modela el <code>TareaUIState</code>:</strong> Guarda un objeto temporal <code>val tarea: Tarea = Tarea()</code> (con atributos <code>var</code> vacíos por defecto) y <code>val listaTareas: List&lt;Tarea&gt; = emptyList()</code>.</li>
+                <li><strong>Cómo actualiza en <code>TareaViewModel</code>:</strong> En cada función (<code>actualizarTitulo</code>, <code>actualizarUrgente</code>...), clona la tarea temporal con <code>val tarea = _tareaUIState.value.tarea.copy()</code>, cambia el campo (<code>tarea.titulo = titulo</code>) y hace <code>.update { it.copy(tarea = tarea) }</code>.</li>
+                <li><strong>Cómo inserta:</strong> <code>insertarTarea()</code> hace <code>estadoActual.copy(tarea = Tarea(), listaTareas = estadoActual.listaTareas + estadoActual.tarea)</code> (mete la tarea en la lista y limpia el formulario reseteando <code>tarea = Tarea()</code>).</li>
+                <li><strong>Detalles Pro en la UI:</strong> Usa <code>FocusRequester</code> para devolver el cursor al campo Título tras pulsar Insertar, y usa <code>ListItem</code> de Material 3 con <code>trailingContent</code> que muestra <code>R.drawable.urgente</code> dentro de un círculo si <code>tarea.urgente == true</code>.</li>
+            </ul>
+            <h3>Versión B: Solución Simplificada de Alumno (<code>TareaDeCasa</code>)</h3>
+            <ul>
+                <li><strong>Cómo modela el <code>TareaUIState</code>:</strong> Guarda los campos sueltos directamente en el <code>UIState</code> (<code>val titulo: String = ""</code>, <code>val descripcion: String = ""</code>, <code>val asignatura: Asignaturas = Asignaturas.AD</code>, <code>val urgente: Boolean = false</code>, <code>val listaDeTareas: List&lt;Tarea&gt; = emptyList()</code>).</li>
+                <li><strong>Por qué es más rápida de programar en el examen:</strong> Actualizar cada campo en el <code>ViewModel</code> ocupa solo 3 líneas (<code>estadoActual.copy(titulo = nuevoTitulo)</code>), y en <code>guardarTarea()</code> creas la <code>Tarea(...)</code> dentro del <code>ViewModel</code>, la sumas a <code>listaDeTareas</code> y reseteas los campos a <code>""</code> y <code>false</code> de una sola vez.</li>
+                <li><strong>Cómo pinta la lista:</strong> Usa un <code>LazyColumn</code> con <code>Card</code> cuyo color de fondo cambia dinámicamente: <code>containerColor = if (tarea.urgente) Color.Red else Color.Green</code>.</li>
+            </ul>
+            <div class="visual-box">
+                <strong>📱 QUÉ HACE VISUALMENTE</strong>
+                Ambas muestran el formulario de Nueva Tarea arriba y la lista dinámica debajo de una línea divisoria. En la del profesor cada tarea es una fila blanca con borde e icono circular de alerta si es urgente; en la de `TareaDeCasa` cada tarea es una tarjeta roja si es urgente o verde si es normal.
+            </div>
+        </div>
+
+        <!-- PARTE B: GUÍA PASO A PASO PARA CONSTRUIR CUALQUIER APP EN ORDEN -->
+        <h1 class="page-title" style="margin-top: 48px;">🎯 GUÍA PASO A PASO: CÓMO CREAR CUALQUIER APP EN ORDEN (SIN BLOQUEARTE)</h1>
+        <p class="page-subtitle">Sigue exactamente estos 7 pasos en cualquier práctica. Si vas en este orden, el código compila desde el primer momento y nunca te saldrán errores en cascada.</p>
+
+        <div class="step-card">
+            <span class="step-badge">Paso 1 (Minutos 0 a 5) · Configuración y Recursos</span>
+            <h2>Prepara Gradle, Iconos y Strings antes de tocar Kotlin</h2>
+            <ol>
+                <li><strong>Añade la dependencia del ViewModel:</strong> Abre <code>build.gradle.kts (Module :app)</code>, pega en <code>dependencies</code> la línea <code>implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")</code> y pulsa <strong>Sync Now</strong> arriba a la derecha.</li>
+                <li><strong>Importa las imágenes e iconos:</strong> Si te dan imágenes o descargas iconos de <code>fonts.google.com/icons</code>, mételos en <code>res/drawable</code> usando <code>Resource Manager ➔ + ➔ Import Drawables</code> con el calificador <strong>Density = No Density</strong>.</li>
+                <li><strong>Crea los paquetes MVVM:</strong> Haz clic derecho en tu paquete principal (`com.example.examen`) ➔ <code>New ➔ Package</code> y crea:
+                    <ul>
+                        <li><code>modelo</code></li>
+                        <li><code>datos</code> (si hay listas fijas o un <code>Set</code> de datos iniciales)</li>
+                        <li><code>ui</code></li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+
+        <div class="step-card">
+            <span class="step-badge">Paso 2 (Minutos 5 a 15) · Paquete `modelo` y `datos`</span>
+            <h2>Crea tus Clases de Datos (De abajo hacia arriba)</h2>
+            <ol>
+                <li><strong>Crea las clases base del negocio en <code>modelo</code>:</strong>
+                    <ul>
+                        <li>Si hay un solo tipo de elemento (ej. <code>Tarea</code> o <code>PedidoSimple</code>): Crea un <code>data class</code> normal.</li>
+                        <li>Si hay varios subtipos (ej. <code>Hamburguesa</code> y <code>Pizza</code> que heredan de <code>Producto</code>): Crea primero <code>open class Producto(open val tipo: String)</code> y luego las hijas <code>data class Hamburguesa(...) : Producto("Hamburguesa")</code>.</li>
+                        <li><strong>Truco clave:</strong> Asegúrate de incluir el campo por el que te van a pedir filtrar (ej. <code>val urgente: Boolean = false</code>).</li>
+                    </ul>
+                </li>
+                <li><strong>Si te piden datos de prueba o aleatorios sin repetir:</strong> En el paquete <code>datos</code>, crea <code>Datos.kt</code> con tu <code>Set</code> o <code>List</code> estática.</li>
+            </ol>
+        </div>
+
+        <div class="step-card">
+            <span class="step-badge">Paso 3 (Minutos 15 a 22) · El `UIState`</span>
+            <h2>Define toda la memoria de la pantalla en `RestauranteUIState.kt`</h2>
+            <p>Usa el patrón de campos planos en tu <code>UIState</code> porque es el más corto, limpio y seguro en un examen:</p>
+            <pre><code>enum class FiltroPedido { TODOS, URGENTES, NORMALES }
+
+data class RestauranteUIState(
+    // 1. Campos temporales del formulario
+    val eleccProducto: String = "Hamburguesa",
+    val cantidad: String = "1",
+    val esUrgente: Boolean = false,
+    // 2. Lista(s) donde se guardan los elementos
+    val listaPedidos: List&lt;Pedido&gt; = emptyList(),
+    // 3. Filtro activo para los 3 botones (Todos / Urgentes / Normales)
+    val filtroActual: FiltroPedido = FiltroPedido.TODOS
+)</code></pre>
+        </div>
+
+        <div class="step-card">
+            <span class="step-badge">Paso 4 (Minutos 22 a 40) · El `ViewModel`</span>
+            <h2>Programa el cerebro (`RestauranteViewModel.kt`)</h2>
+            <ol>
+                <li><strong>Pega las 2 líneas obligatorias del <code>StateFlow</code>:</strong>
+                    <pre><code>private val _uiState = MutableStateFlow(RestauranteUIState())
+val uiState: StateFlow&lt;RestauranteUIState&gt; = _uiState.asStateFlow()</code></pre>
+                </li>
+                <li><strong>Haz una función cortita <code>actualizarX(...)</code> por cada control del formulario:</strong> Todas tienen la misma estructura:
+                    <pre><code>fun actualizarUrgente(valor: Boolean) {
+    _uiState.update { it.copy(esUrgente = valor) }
+}</code></pre>
+                </li>
+                <li><strong>Haz la función <code>insertarPedido()</code> creando el objeto DENTRO del ViewModel:</strong> Recuerda la regla de oro de tu profesor: <em>la UI nunca hace <code>new</code> / nunca llama al constructor de <code>Pedido</code> ni de <code>Tarea</code></em>. Instáncialo aquí dentro y súmalo con <code>+ nuevoPedido</code>.</li>
+                <li><strong>Haz la función de filtrado:</strong> <code>fun cambiarFiltro(nuevo: FiltroPedido) { _uiState.update { it.copy(filtroActual = nuevo) } }</code>.</li>
+            </ol>
+        </div>
+
+        <div class="step-card">
+            <span class="step-badge">Paso 5 (Minutos 40 a 60) · El Item de la Lista (`LazyColumn`)</span>
+            <h2>Diseña primero la tarjeta de 1 pedido (`ItemPedido`)</h2>
+            <ul>
+                <li>Antes de liarte con todo el formulario, crea un <code>@Composable fun ItemPedido(pedido: Pedido)</code> sencillo y limpio.</li>
+                <li>Ponle un <code>Card</code> con color condicional según si es urgente o normal:
+                    <code>colors = CardDefaults.cardColors(containerColor = if (pedido.urgente) Color(0xFFFFEBEE) else Color(0xFFE8F5E9))</code>.</li>
+                <li>Dentro mete una <code>Row</code> con la foto del producto, una <code>Column(Modifier.weight(1f))</code> con los 3 textos y a la derecha el icono de urgente si <code>pedido.urgente == true</code>.</li>
+            </ul>
+        </div>
+
+        <div class="step-card">
+            <span class="step-badge">Paso 6 (Minutos 60 a 80) · Pantalla Principal (Formulario + Botones de Filtro + Lista)</span>
+            <h2>Conecta la UI al ViewModel en `RestauranteUI`</h2>
+            <ol>
+                <li><strong>Primera línea obligatoria de la función Composable:</strong>
+                    <code>val uiState by viewModel.uiState.collectAsState()</code></li>
+                <li><strong>Estructura general:</strong> Una <code>Column(Modifier.fillMaxSize().padding(16.dp))</code> que contiene:
+                    <ul>
+                        <li>Arriba: Los controles del formulario (<code>OutlinedTextField</code>, <code>RadioButton</code>, <code>Switch</code>/<code>Checkbox</code>) y el <code>Button(onClick = { viewModel.insertarPedido() })</code>.</li>
+                        <li>En medio: Un <code>HorizontalDivider()</code> y una <code>Row</code> con los <strong>3 botones de filtro</strong> (<em>Todos</em>, <em>Urgentes</em>, <em>Normales</em>) que llaman a <code>viewModel.cambiarFiltro(...)</code>.</li>
+                        <li>Abajo: El <code>LazyColumn(Modifier.weight(1f))</code> con <code>items(listaFiltrada) { pedido -> ItemPedido(pedido) }</code>.</li>
+                    </ul>
+                </li>
+            </ol>
+            <div class="note-box">
+                <strong>💡 TRUCO VITAL DE LAYOUT:</strong> Si pones un formulario arriba y un <code>LazyColumn</code> debajo dentro de una <code>Column</code>, ponle <code>Modifier.weight(1f)</code> al <code>LazyColumn</code> para que ocupe exactamente el hueco restante de la pantalla y haga scroll sin empujar nada fuera.
+            </div>
+        </div>
+
+        <div class="step-card">
+            <span class="step-badge">Paso 7 (Últimos 10 Minutos) · Repaso de Puntos Fáciles</span>
+            <h2>Checklist Final antes de Entregar</h2>
+            <ul>
+                <li>✅ ¿Has usado <code>toIntOrNull() ?: 1</code> o <code>toDoubleOrNull() ?: 0.0</code> al convertir textos numéricos para que la app no crashee si dan a Añadir con el campo vacío?</li>
+                <li>✅ Si has usado <code>LocalDate.now()</code>, ¿está puesto <code>@RequiresApi(Build.VERSION_CODES.O)</code> encima de las funciones?</li>
+                <li>✅ ¿Se crean todos los objetos (<code>Pedido</code>, <code>Hamburguesa</code>, <code>Pizza</code>, <code>Tarea</code>) dentro del <code>ViewModel</code> y ninguno en la UI?</li>
+                <li>✅ ¿Los textos principales están en <code>res/values/strings.xml</code> y se leen con <code>stringResource(R.string...)</code>?</li>
+                <li>✅ ¿Al girar la pantalla del emulador (Ctrl+F11) los pedidos siguen ahí gracias al <code>ViewModel</code>?</li>
+            </ul>
+        </div>
+
+        <div class="motivation-banner">
+            <h2>¡A SEGUIR TRABAJANDO Y DÁNDOLE DURO A LOS EJERCICIOS!</h2>
+        </div>
+    </div>
+
+</body>
+</html>

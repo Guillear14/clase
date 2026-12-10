@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>13. Razonamiento desde Cero + 14 Conceptos Clave (Formato 7 Puntos) + Navegación</title>
+    <style>
+        :root {
+            --bg-main: #050507;
+            --bg-card: #0e1015;
+            --bg-code: #000000;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-green: #10b981;
+            --accent-amber: #fbbf24;
+            --accent-purple: #a78bfa;
+            --accent-red: #f87171;
+            --border-subtle: rgba(255, 255, 255, 0.07);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: rgba(5, 5, 7, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 10px 18px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
+        }
+        .top-nav-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .nav-links { display: flex; flex-wrap: wrap; gap: 6px; }
+        .nav-pill {
+            text-decoration: none;
+            color: var(--text-main);
+            background-color: #14171f;
+            border: 1px solid var(--border-subtle);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            transition: all 0.15s ease;
+        }
+        .nav-pill:hover, .nav-pill.active {
+            background-color: var(--accent);
+            color: #050507;
+        }
+        .container { max-width: 1180px; margin: 22px auto; padding: 0 18px; }
+        .page-title { font-size: clamp(1.6rem, 3vw, 2.35rem); font-weight: 900; color: #ffffff; margin-bottom: 6px; }
+        .page-subtitle { color: var(--text-muted); font-size: 0.98rem; margin-bottom: 18px; }
+
+        .quick-index {
+            background-color: var(--bg-card);
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+        }
+        .quick-index h4 { color: var(--accent); font-size: 0.9rem; text-transform: uppercase; margin-bottom: 10px; }
+        .quick-index-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+            gap: 8px;
+        }
+        .quick-index-grid a {
+            color: var(--text-main);
+            text-decoration: none;
+            background-color: #090b10;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+            transition: all 0.15s ease;
+        }
+        .quick-index-grid a:hover { background-color: #161c28; color: var(--accent); transform: translateY(-1px); }
+
+        .concept-card {
+            background-color: var(--bg-card);
+            border-radius: 16px;
+            padding: 22px 24px;
+            margin-bottom: 26px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.88);
+        }
+        .concept-card h2 {
+            font-size: 1.38rem;
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+        .badge {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 900;
+        }
+        .b-blue { background: #0284c7; color: #fff; }
+        .b-green { background: #059669; color: #fff; }
+        .b-purple { background: #7c3aed; color: #fff; }
+        .b-amber { background: #d97706; color: #fff; }
+        .b-red { background: #dc2626; color: #fff; }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px;
+            margin: 12px 0;
+        }
+        .info-pill {
+            background-color: #090b10;
+            border-radius: 10px;
+            padding: 12px 14px;
+            box-shadow: inset 0 1px 5px rgba(0, 0, 0, 0.85);
+            border-top: 3px solid var(--accent);
+        }
+        .info-pill.p-green { border-top-color: var(--accent-green); }
+        .info-pill.p-amber { border-top-color: var(--accent-amber); }
+        .info-pill.p-purple { border-top-color: var(--accent-purple); }
+        .info-pill.p-red { border-top-color: var(--accent-red); }
+        .info-pill strong {
+            display: block;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 5px;
+        }
+        .info-pill.p-green strong { color: #34d399; }
+        .info-pill.p-amber strong { color: #fbbf24; }
+        .info-pill.p-purple strong { color: #c4b5fd; }
+        .info-pill.p-red strong { color: #fca5a5; }
+        .info-pill p, .info-pill li { font-size: 0.89rem; color: #e2e8f0; }
+
+        .parts-box, .errors-box, .exercise-box {
+            background-color: #090b10;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-top: 12px;
+            box-shadow: inset 0 1px 6px rgba(0, 0, 0, 0.88);
+        }
+        .parts-box { border-left: 5px solid #38bdf8; }
+        .errors-box { border-left: 5px solid #f87171; }
+        .exercise-box { border-left: 5px solid #10b981; }
+
+        .parts-box h4 { color: #38bdf8; margin-bottom: 6px; font-size: 0.94rem; }
+        .errors-box h4 { color: #fca5a5; margin-bottom: 6px; font-size: 0.94rem; }
+        .exercise-box h4 { color: #34d399; margin-bottom: 6px; font-size: 0.94rem; }
+
+        ul.clean { list-style: disc; margin-left: 20px; font-size: 0.9rem; color: #e2e8f0; }
+        ul.clean li { margin-bottom: 5px; }
+
+        .reveal-btn {
+            background-color: #059669;
+            color: #ffffff;
+            border: none;
+            border-radius: 7px;
+            padding: 6px 13px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .reveal-btn:hover { background-color: #10b981; color: #052e16; }
+        .solucion-oculta { display: none; margin-top: 10px; }
+
+        p code, li code { background-color: #000000; color: #7dd3fc; padding: 2px 6px; border-radius: 5px; font-size: 0.88em; }
+        pre { padding: 14px; overflow-x: auto; font-size: 0.84rem; line-height: 1.5; margin: 10px 0; }
+    </style>
+    <script src="recursos_kotlin/buscador_total.js"></script>
+    <script src="recursos_kotlin/android_studio_theme.js"></script>
+</head>
+<body>
+
+    <header class="top-nav">
+        <div class="top-nav-inner">
+            <a href="index.html" class="nav-pill">🏠 Índice Principal</a>
+            <div class="nav-links">
+                <a href="pagina1_estructura_mvvm.html" class="nav-pill">1. MVVM</a>
+                <a href="pagina12_guia_definitiva_paso_a_paso.html" class="nav-pill">🧭 12. Paso a Paso</a>
+                <a href="pagina13_razonamiento_conceptos_clave.html" class="nav-pill active">🧠 13. Razonamiento + Conceptos</a>
+                <a href="pagina14_practicas_guiadas.html" class="nav-pill">📝 14. Prácticas Guiadas</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1 class="page-title">🧠 13. APRENDER A RAZONAR DESDE CERO + 14 CONCEPTOS CLAVE</h1>
+        <p class="page-subtitle">
+            Sin memorizar a ciegas: primero entrenamos <strong>cómo pensar leyendo un enunciado real</strong> para sacar tú solo las clases, enums, estados y funciones; después tienes los <strong>14 conceptos esenciales</strong> explicados con el mismo método de 7 apartados (incluyendo <code>LazyRow</code> y <strong>Navegación entre pantallas</strong>).
+        </p>
+
+        <!-- BUSCADOR TOTAL -->
+        <div style="width:100%; margin:0 0 18px 0; background:#0e1015; border-radius:12px; padding:12px 16px; box-shadow:0 8px 24px rgba(0,0,0,0.85);">
+            <input type="text" id="inpBuscadorP13" oninput="ejecutarBusquedaTotal(this.value, 'resBuscadorP13')" placeholder="🔍 Buscar concepto o duda ('enum', 'dataclass', 'stateflow', 'lazyrow', 'navegacion', 'dropdown', 'set', 'filtros')..." style="width:100%; background:#000000; color:#f8fafc; border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:9px 12px; font-size:0.88rem;">
+            <div id="resBuscadorP13" style="display:none; margin-top:10px;"></div>
+        </div>
+
+        <div class="quick-index">
+            <h4>⚡ Saltar directamente a:</h4>
+            <div class="quick-index-grid">
+                <a href="#razonamiento">🧠 Laboratorio: Cómo razonar un enunciado desde 0</a>
+                <a href="#c1">1. <code>data class</code> (y <code>open class</code>)</a>
+                <a href="#c2">2. <code>enum class</code></a>
+                <a href="#c3">3. Estado de Interfaz (<code>UIState</code>) vs <code>remember</code></a>
+                <a href="#c4">4. <code>ViewModel</code> + <code>MutableStateFlow</code> + <code>StateFlow</code></a>
+                <a href="#c5">5. Funciones del <code>ViewModel</code> y Eventos</a>
+                <a href="#c6">6. Layouts: <code>Column</code>, <code>Row</code> y <code>Box</code></a>
+                <a href="#c7">7. <code>LazyColumn</code>, <code>LazyRow</code> y Listas de Objetos</a>
+                <a href="#c8">8. <code>Card</code> (Tarjetas y Colores Dinámicos)</a>
+                <a href="#c9">9. <code>Checkbox</code>, <code>Switch</code> y <code>RadioButton</code></a>
+                <a href="#c10">10. <code>DropdownMenu</code> (Menú Desplegable)</a>
+                <a href="#c11">11. <code>Set</code> y <code>MutableSet</code></a>
+                <a href="#c12">12. Filtros y Búsqueda en Listas</a>
+                <a href="#c13">13. Botones, Lambdas y <code>OutlinedTextField</code></a>
+                <a href="#c14">14. Navegación entre Pantallas (<code>when</code> vs <code>NavHost</code>)</a>
+            </div>
+        </div>
+
+        <!-- =========================================================================
+             LABORATORIO DE RAZONAMIENTO (EJEMPLO HAMBURGUESAS PASO A PASO)
+             ========================================================================= -->
+        <section class="concept-card" id="razonamiento" style="border: 1px solid rgba(56, 189, 248, 0.35);">
+            <h2><span class="badge b-purple">Aprender a Pensar</span> De Enunciado a Código sin Memorizar (Ejemplo Paso a Paso)</h2>
+            <p style="color:#e2e8f0; margin-bottom:10px;">
+                Imagina que abres el examen y lees exactamente este enunciado:
+            </p>
+            <div style="background:#000; padding:14px 16px; border-radius:10px; border-left:5px solid #38bdf8; font-style:italic; color:#bae6fd; margin-bottom:14px;">
+                "Una aplicación de restaurante permite realizar pedidos de hamburguesas. Cada pedido tiene una cantidad, un tipo de carne, puede llevar queso y puede ser urgente o normal."
+            </div>
+
+            <p style="color:#cbd5e1; margin-bottom:10px;">
+                Antes de escribir una sola línea en Android Studio, hazte siempre estas <strong>7 preguntas en orden</strong>:
+            </p>
+
+            <div class="grid-3">
+                <div class="info-pill">
+                    <strong>1. ¿Qué objeto se repite en la lista? (➔ Clase principal)</strong>
+                    <p>El enunciado dice: <em>"realizar <strong>pedidos</strong>... Cada pedido tiene..."</em>.<br>
+                    Si vas a guardar varios pedidos y mostrarlos abajo, necesitas un molde llamado <code>data class Pedido</code> (o <code>PedidoHamburguesa</code>).</p>
+                </div>
+                <div class="info-pill p-amber">
+                    <strong>2. ¿Qué propiedades tiene esa clase?</strong>
+                    <p>Lee el resto de la frase palabra a palabra:<br>
+                    • <em>"una cantidad"</em> ➔ <code>val cantidad: Int</code><br>
+                    • <em>"un tipo de carne"</em> ➔ <code>val tipoCarne: TipoCarne</code><br>
+                    • <em>"puede llevar queso"</em> ➔ <code>val llevaQueso: Boolean</code><br>
+                    • <em>"urgente o normal"</em> ➔ <code>val prioridad: Prioridad</code> (o <code>urgente: Boolean</code>)</p>
+                </div>
+                <div class="info-pill p-purple">
+                    <strong>3. ¿Cuándo necesito un <code>enum class</code>?</strong>
+                    <p>Cuando un dato solo puede tomar <strong>pocas opciones fijas y cerradas</strong> que no inventa el usuario:<br>
+                    • Carne ➔ <code>enum class TipoCarne { POLLO, TERNERA }</code><br>
+                    • Prioridad ➔ <code>enum class Prioridad { URGENTE, NORMAL }</code><br>
+                    <em>¿Por qué no un String?</em> Porque un String admite fallos al escribir `"polloo"` y un Enum te da `TipoCarne.entries` gratis.</p>
+                </div>
+                <div class="info-pill p-green">
+                    <strong>4. ¿Qué guarda el <code>UIState</code>?</strong>
+                    <p>El <code>UIState</code> guarda <strong>todo lo que puede cambiar en pantalla</strong>:<br>
+                    • Lo que estás rellenando AHORA en el formulario: <code>cantidadTexto: String</code> (o `Int`), <code>tipoCarne: TipoCarne</code>, <code>llevaQueso: Boolean</code>, <code>prioridad: Prioridad</code>.<br>
+                    • Lo que ya guardaste: las listas.<br>
+                    • Si hay botones de filtro: <code>filtroActual: Filtro</code>.</p>
+                </div>
+                <div class="info-pill p-green">
+                    <strong>5. ¿Cuántas listas necesito?</strong>
+                    <p>Dos formas igualmente válidas según pida el examen:<br>
+                    • <strong>Si piden clasificar en listas separadas:</strong> <code>listaUrgentes: List&lt;Pedido&gt;</code> y <code>listaNormales: List&lt;Pedido&gt;</code>.<br>
+                    • <strong>Si piden 1 sola lista y filtrar después:</strong> <code>listaPedidos: List&lt;Pedido&gt;</code> y luego `.filter { ... }`.</p>
+                </div>
+                <div class="info-pill">
+                    <strong>6. ¿Qué funciones necesita el <code>ViewModel</code>?</strong>
+                    <p>Regla matemática exacta:<br>
+                    • <strong>1 función <code>actualizarX(...)</code> por cada dato</strong> que el usuario pueda cambiar (`actualizarCantidad`, `actualizarCarne`, `actualizarQueso`, `actualizarPrioridad`).<br>
+                    • <strong>1 función de acción por cada botón:</strong> `guardarPedido()` (crea el `Pedido`, lo añade a su lista y resetea el formulario) y `cambiarFiltro()` si hay filtro.</p>
+                </div>
+            </div>
+
+            <div class="parts-box" style="margin-top:12px;">
+                <h4>7. ¿Qué componentes visuales necesito en la Interfaz según cada dato?</h4>
+                <ul class="clean">
+                    <li>Para <strong>Cantidad</strong> (usuario escribe número) ➔ <code>OutlinedTextField</code> con <code>KeyboardType.Number</code>.</li>
+                    <li>Para <strong>Tipo de carne</strong> (elegir 1 entre opciones fijas del `enum`) ➔ <code>RadioButton</code>s en `Row` (o `DropdownMenu` si hubiera muchas).</li>
+                    <li>Para <strong>Lleva queso</strong> (Sí/No) ➔ <code>Checkbox</code> (o `Switch`).</li>
+                    <li>Para <strong>Urgente o Normal</strong> ➔ <code>Checkbox</code> / `Switch` o 2 `RadioButton`s.</li>
+                    <li>Para <strong>Confirmar</strong> ➔ <code>Button</code> llamando a `vm.guardarPedido()`.</li>
+                    <li>Para <strong>Ver los pedidos guardados</strong> ➔ `LazyColumn(Modifier.weight(1f))` + `Card` coloreada según urgente/normal.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             CONCEPTO 1: DATA CLASS (+ OPEN CLASS)
+             ========================================================================= -->
+        <section class="concept-card" id="c1">
+            <h2><span class="badge b-blue">Concepto 1</span> <code>data class</code> (y cuándo añadir <code>open class</code>)</h2>
+            <div class="grid-3">
+                <div class="info-pill"><strong>¿Qué es?</strong><p>Un molde o ficha en Kotlin pensada específicamente para guardar datos (como la ficha de un Pedido, una Tarea o una Persona).</p></div>
+                <div class="info-pill p-green"><strong>¿Para qué sirve?</strong><p>Te regala gratis utilidades esenciales en Android: <code>.copy(...)</code> (vital para editar copias en StateFlow), <code>toString()</code> legible y comparación <code>==</code> por contenido (necesaria para borrar con <code>lista - item</code>).</p></div>
+                <div class="info-pill p-amber"><strong>¿Cuándo la uso en examen?</strong><p>SIEMPRE que guardes elementos en una lista (<code>Pedido</code>, <code>Tarea</code>) y SIEMPRE para tu <code>UIState</code>. Si hay varios productos distintos bajo una misma lista, añade una <code>open class</code> padre.</p></div>
+            </div>
+            <pre><code>// Molde de datos con valores por defecto (muy práctico porque permite hacer Pedido() o copiar campos)
+data class PedidoHamburguesa(
+    val id: Int,                      // Identificador único
+    val cantidad: Int = 1,            // Número entero
+    val tipoCarne: String = "Pollo",  // Texto o Enum
+    val llevaQueso: Boolean = false,  // Sí/No
+    val esUrgente: Boolean = false    // Prioridad
+)
+
+// Si hay 2 productos distintos que van a la misma List<Producto>, el padre debe llevar 'open class':
+open class Producto(open val nombre: String)
+data class Hamburguesa(val queso: Boolean) : Producto("Hamburguesa")</code></pre>
+            <div class="parts-box">
+                <h4>¿Qué significa cada parte?</h4>
+                <ul class="clean">
+                    <li><code>data class</code>: Le dice a Kotlin que esta clase es de datos y genere `.copy()` y `equals()` automáticamente.</li>
+                    <li><code>val</code>: Recomendado en Compose/MVVM para que los datos sean <strong>inmutables</strong> (cuando algo cambia, creamos copia con `.copy(...)` y Compose detecta el cambio al instante).</li>
+                    <li><code>= 1</code>, <code>= false</code>: Valores por defecto; permiten crear el objeto sin pasar todos los parámetros.</li>
+                </ul>
+            </div>
+            <div class="errors-box">
+                <h4>Errores habituales</h4>
+                <ul class="clean">
+                    <li>❌ Olvidar la palabra <code>data</code> y escribir solo <code>class MiUIState</code> ➔ Luego <code>estadoActual.copy(...)</code> dará error en rojo y no compilará.</li>
+                    <li>❌ Olvidar <code>open</code> en la clase padre (`class Producto`) ➔ Kotlin cierra las clases por defecto y no dejará heredar a `Hamburguesa : Producto(...)`.</li>
+                </ul>
+            </div>
+            <div class="exercise-box">
+                <h4>✏️ Ejercicio pequeño</h4>
+                <p>Escribe en tu cabeza o papel una <code>data class</code> para una app de <strong>Biblioteca</strong> donde cada préstamo guarda: un código numérico, título del libro y si está devuelto (por defecto falso).</p>
+                <button type="button" class="reveal-btn" onclick="toggleSol(this)">👁️ Ver respuesta</button>
+                <div class="solucion-oculta">
+<pre><code>data class Prestamo(
+    val codigo: Int,
+    val tituloLibro: String,
+    val devuelto: Boolean = false
+)</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             CONCEPTO 2: ENUM CLASS
+             ========================================================================= -->
+        <section class="concept-card" id="c2">
+            <h2><span class="badge b-purple">Concepto 2</span> <code>enum class</code></h2>
+            <div class="grid-3">
+                <div class="info-pill"><strong>¿Qué es?</strong><p>Un tipo especial que define una <strong>lista cerrada y fija de constantes posibles</strong> (solo puede valer una de las opciones que escribas dentro).</p></div>
+                <div class="info-pill p-green"><strong>¿Para qué sirve?</strong><p>Evita errores de escritura (<code>"Urgente"</code> vs <code>"urgente"</code>), hace que el <code>when</code> te obligue a cubrir todos los casos y te da <code>MiEnum.entries</code> para generar botones o RadioButtons en bucle.</p></div>
+                <div class="info-pill p-amber"><strong>¿Cuándo lo uso en examen?</strong><p>Siempre que el enunciado diga: <em>"puede ser de tipo X o Y"</em>, <em>"tamaño Pequeña, Mediana o Grande"</em>, <em>"prioridad Urgente o Normal"</em> o <em>"filtrar por Todos, Urgentes, Normales"</em>.</p></div>
+            </div>
+            <pre><code>// 1. Enum sencillo con 3 opciones
+enum class TamanoPizza {
+    PEQUENA,
+    MEDIANA,
+    GRANDE
+}
+
+// 2. Cómo recorrer sus 3 opciones automáticamente en Jetpack Compose:
+Row(verticalAlignment = Alignment.CenterVertically) {
+    TamanoPizza.entries.forEach { tamano ->
+        RadioButton(
+            selected = (state.tamano == tamano),
+            onClick = { vm.cambiarTamano(tamano) }
+        )
+        Text(text = tamano.name)
+    }
+} // Aquí termina la Row</code></pre>
+            <div class="parts-box">
+                <h4>¿Qué significa cada parte?</h4>
+                <ul class="clean">
+                    <li><code>TamanoPizza.entries</code>: Devuelve la lista de todas las opciones del enum (`[PEQUENA, MEDIANA, GRANDE]`).</li>
+                    <li><code>tamano.name</code>: Convierte el valor del enum en texto (`"PEQUENA"`) para pintarlo en un `Text` (si quieres multi-idioma, añade `@StringRes val textoRes: Int` al enum).</li>
+                </ul>
+            </div>
+            <div class="errors-box">
+                <h4>Errores habituales</h4>
+                <ul class="clean">
+                    <li>❌ Escribir un <code>String</code> distinto en la UI y en el ViewModel (`"Urgente"` vs `"URGENTE"`) haciendo que el filtro falle silenciosamente. Con un <code>enum</code> es imposible equivocarse porque el compilador avisa.</li>
+                </ul>
+            </div>
+            <div class="exercise-box">
+                <h4>✏️ Ejercicio pequeño</h4>
+                <p>Si el profesor pide filtrar una lista de tareas por <em>Todas</em>, <em>Pendientes</em> o <em>Completadas</em>, ¿qué <code>enum class</code> crearías?</p>
+                <button type="button" class="reveal-btn" onclick="toggleSol(this)">👁️ Ver respuesta</button>
+                <div class="solucion-oculta">
+<pre><code>enum class FiltroTareas { TODAS, PENDIENTES, COMPLETADAS }</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             CONCEPTO 3: UISTATE
+             ========================================================================= -->
+        <section class="concept-card" id="c3">
+            <h2><span class="badge b-green">Concepto 3</span> Estado de Interfaz (<code>UIState</code>) vs Estado Local (<code>remember</code>)</h2>
+            <div class="grid-3">
+                <div class="info-pill"><strong>¿Qué es?</strong><p>Jetpack Compose no actualiza la pantalla cambiando variables sueltas a mano: dibuja siempre en función de una "foto de los datos actuales" llamada <strong>estado</strong>.</p></div>
+                <div class="info-pill p-green"><strong>¿Para qué sirve?</strong><p>El <code>UIState</code> (una <code>data class</code> en el ViewModel) guarda todos los datos de negocio y sobrevive al giro de pantalla. El <code>remember</code> local guarda detallitos visuales momentáneos (si un menú desplegable está abierto o cerrado).</p></div>
+                <div class="info-pill p-amber"><strong>¿Cuándo lo uso en examen?</strong><p>SIEMPRE. Cada caja de texto, checkbox, radio, filtro o lista que vaya a guardar/procesar datos va como propiedad en el <code>UIState</code>. Solo cosas puramente visuales como <code>menuAbierto</code> van en <code>remember</code> en la UI.</p></div>
+            </div>
+            <pre><code>data class HamburguesaUIState(
+    // 1. Qué está escribiendo/marcando ahora el usuario en pantalla:
+    val cantidad: String = "1",
+    val carne: TipoCarne = TipoCarne.POLLO,
+    val llevaQueso: Boolean = false,
+    val esUrgente: Boolean = false,
+    // 2. Qué listas de resultados tenemos guardadas:
+    val listaUrgentes: List&lt;PedidoHamburguesa&gt; = emptyList(),
+    val listaNormales: List&lt;PedidoHamburguesa&gt; = emptyList(),
+    // 3. Qué filtro está seleccionado para ver:
+    val filtro: FiltroLista = FiltroLista.TODOS
+)</code></pre>
+            <div class="parts-box">
+                <h4>¿Qué significa cada parte?</h4>
+                <ul class="clean">
+                    <li><code>emptyList()</code> (o <code>listOf()</code>): Lista vacía inicial; evita errores `NullPointerException` al arrancar la app.</li>
+                    <li><code>cantidad: String = "1"</code> vs <code>Int = 1</code>: Guardar el texto del `OutlinedTextField` como `String` permite que el usuario borre todos los dígitos cómodamente sin que salte un `"0"` molesto, convirtiendo a `Int` con `.toIntOrNull() ?: 1` al pulsar Guardar.</li>
+                </ul>
+            </div>
+            <div class="errors-box">
+                <h4>Errores habituales</h4>
+                <ul class="clean">
+                    <li>❌ Guardar la lista de pedidos con `remember { mutableStateListOf() }` dentro del `@Composable`: en cuanto gires el móvil (`Ctrl+F11`), ¡se borran todos los pedidos!</li>
+                    <li>❌ Usar `MutableList` dentro de un `UIState`: Compose NO detecta cambios hechos con `.add()`. Usa siempre `List` inmutable + suma con `+`.</li>
+                </ul>
+            </div>
+            <div class="exercise-box">
+                <h4>✏️ Ejercicio pequeño</h4>
+                <p>Una pantalla tiene un campo de nombre de mascota, un Switch de "¿Vacunada?", y guarda las citas en una sola lista. ¿Qué 3 propiedades van en tu <code>CitaUIState</code>?</p>
+                <button type="button" class="reveal-btn" onclick="toggleSol(this)">👁️ Ver respuesta</button>
+                <div class="solucion-oculta">
+<pre><code>data class CitaUIState(
+    val nombreMascota: String = "",
+    val vacunada: Boolean = false,
+    val listaCitas: List&lt;Cita&gt; = emptyList()
+)</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             CONCEPTO 4: VIEWMODEL + STATEFLOW + MUTABLESTATEFLOW
+             ========================================================================= -->
+        <section class="concept-card" id="c4">
+            <h2><span class="badge b-blue">Concepto 4</span> <code>ViewModel</code>, <code>MutableStateFlow</code> y <code>StateFlow</code></h2>
+            <div class="grid-3">
+                <div class="info-pill"><strong>¿Qué es?</strong><p><code>ViewModel</code> es el cerebro donde vive la lógica de la app. <code>MutableStateFlow</code> es la caja privada donde el ViewModel escribe nuevos estados, y <code>StateFlow</code> es el cristal transparente por donde la UI solo puede mirar.</p></div>
+                <div class="info-pill p-green"><strong>¿Para qué sirve?</strong><p>Separa el diseño visual de la lógica (arquitectura MVVM), conserva los datos si rotas la pantalla y avisa automáticamente a Compose cada vez que cambias el estado.</p></div>
+                <div class="info-pill p-amber"><strong>¿Cuándo lo uso en examen?</strong><p>EN TODOS los exámenes prácticos con lista, formularios o validaciones. Además en clase prohíben instanciar objetos del modelo (`Pedido(...)`) desde la UI: debe hacerse aquí.</p></div>
+            </div>
+            <pre><code>class PedidoViewModel : ViewModel() {
+
+    // 1. Flujo PRIVADO (con '_') que SÍ se puede modificar desde dentro del ViewModel
+    private val _uiState = MutableStateFlow(HamburguesaUIState())
+
+    // 2. Flujo PÚBLICO (sin '_') de solo lectura que observa la pantalla
+    val uiState: StateFlow&lt;HamburguesaUIState&gt; = _uiState.asStateFlow()
+
+    // 3. Modificación segura del estado usando .update y .copy
+    fun cambiarQueso(marcado: Boolean) {
+        _uiState.update { estadoActual -&gt;
+            estadoActual.copy(llevaQueso = marcado)
+        }
+    }
+}</code></pre>
+            <div class="parts-box">
+                <h4>¿Qué significa cada parte?</h4>
+                <ul class="clean">
+                    <li><code>_uiState</code> privado + <code>uiState</code> público (<code>.asStateFlow()</code>): Patrón de encapsulación; la pantalla nunca puede corromper el estado por su cuenta, solo pedir cambios llamando a funciones del ViewModel.</li>
+                    <li><code>_uiState.update { estadoActual -> estadoActual.copy(...) }</code>: Lee la última foto fiable (`estadoActual`), crea una copia modificando solo lo indicado y la emite a la pantalla.</li>
+                </ul>
+            </div>
+            <div class="errors-box">
+                <h4>Errores habituales</h4>
+                <ul class="clean">
+                    <li>❌ Olvidar heredar de `: ViewModel()` en la clase ➔ Luego `viewModel()` en la pantalla da error.</li>
+                    <li>❌ Exponer directamente el `MutableStateFlow` sin `.asStateFlow()`.</li>
+                    <li>❌ Olvidar la dependencia `androidx.lifecycle:lifecycle-viewmodel-compose` en `build.gradle.kts` (`Module :app`).</li>
+                </ul>
+            </div>
+            <div class="exercise-box">
+                <h4>✏️ Ejercicio pequeño</h4>
+                <p>En la pantalla, ¿con qué línea lees ese `uiState` del `PedidoViewModel` para que la pantalla se redibuje automáticamente al cambiar?</p>
+                <button type="button" class="reveal-btn" onclick="toggleSol(this)">👁️ Ver respuesta</button>
+                <div class="solucion-oculta">
+<pre><code>val state by pedidoViewModel.uiState.collectAsState()
+// (Requiere importar androidx.compose.runtime.collectAsState y getValue)</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             CONCEPTO 5: FUNCIONES DEL VIEWMODEL (CREAR, GUARDAR, RESETEAR)
+             ========================================================================= -->
+        <section class="concept-card" id="c5">
+            <h2><span class="badge b-purple">Concepto 5</span> Funciones del <code>ViewModel</code> (Actualizar, Guardar en Listas y Resetear)</h2>
+            <div class="grid-3">
+                <div class="info-pill"><strong>¿Qué es?</strong><p>Las acciones que ofrece el ViewModel a la interfaz: funciones pequeñas para cada campo que edita el usuario, y funciones principales para guardar, filtrar o borrar.</p></div>
+                <div class="info-pill p-green"><strong>¿Para qué sirve?</strong><p>Mantiene la UI limpia ("tonta"): los botones y cajas solo llaman a una función del ViewModel sin contener lógica ni cálculos ni constructores.</p></div>
+                <div class="info-pill p-amber"><strong>¿Cuándo lo uso en examen?</strong><p>En todo formulario con botón Guardar/Añadir, botones de filtro, botones de borrar o al mover tarjetas de una lista a otra.</p></div>
+            </div>
+            <pre><code>private var contadorId = 1
+
+fun guardarPedido() {
+    _uiState.update { actual -&gt;
+        // 1. Conversión segura de texto a número (si falla o está vacío, vale 1)
+        val cant = actual.cantidad.toIntOrNull() ?: 1
+
+        // 2. Creamos el objeto DENTRO del ViewModel (nunca en el onClick de la UI)
+        val nuevo = PedidoHamburguesa(
+            id = contadorId++,
+            cantidad = cant,
+            tipoCarne = actual.carne.name,
+            llevaQueso = actual.llevaQueso,
+            esUrgente = actual.esUrgente
+        )
+
+        // 3. Añadimos a la lista correspondiente con '+' y limpiamos el formulario
+        actual.copy(
+            listaUrgentes = if (nuevo.esUrgente) actual.listaUrgentes + nuevo else actual.listaUrgentes,
+            listaNormales = if (!nuevo.esUrgente) actual.listaNormales + nuevo else actual.listaNormales,
+            cantidad = "1",
+            carne = TipoCarne.POLLO,
+            llevaQueso = false,
+            esUrgente = false
+        )
+    }
+}</code></pre>
+            <div class="parts-box">
+                <h4>¿Qué significa cada parte?</h4>
+                <ul class="clean">
+                    <li><code>toIntOrNull() ?: 1</code>: Si el usuario borró el texto o metió algo no numérico, evita que la app explote usando `1`.</li>
+                    <li><code>actual.listaUrgentes + nuevo</code>: Crea una lista nueva con todos los elementos anteriores más `nuevo` al final.</li>
+                    <li>Resetear `cantidad = "1"`, `llevaQueso = false` dentro del mismo `.copy(...)`: Limpia el formulario justo después de guardar.</li>
+                </ul>
+            </div>
+            <div class="errors-box">
+                <h4>Errores habituales</h4>
+                <ul class="clean">
+                    <li>❌ Hacer `toInt()` a secas ➔ Lanza `NumberFormatException` y cierra la app si el campo está vacío.</li>
+                    <li>❌ Crear `Pedido(...)` dentro del `Button(onClick = { ... })` en `MainActivity` ➔ Penaliza en examen porque la UI no debe instanciar modelos.</li>
+                </ul>
+            </div>
+            <div class="exercise-box">
+                <h4>✏️ Ejercicio pequeño</h4>
+                <p>¿Cómo escribirías la función `borrarPedido(pedido: PedidoHamburguesa)` cuando tienes 2 listas (`listaUrgentes` y `listaNormales`)?</p>
+                <button type="button" class="reveal-btn" onclick="toggleSol(this)">👁️ Ver respuesta</button>
+                <div class="solucion-oculta">
+<pre><code>fun borrarPedido(pedido: PedidoHamburguesa) {
+    _uiState.update { actual -&gt;
+        actual.copy(
+            listaUrgentes = actual.listaUrgentes - pedido,
+            listaNormales = actual.listaNormales - pedido
+        )
+    }
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             CONCEPTO 6: COLUMN, ROW Y BOX
+             ========================================================================= -->
+        <section class="concept-card" id="c6">
+            <h2><span class="badge b-blue">Concepto 6</span> Contenedores Básicos: <code>Column</code>, <code>Row</code> y <code>Box</code></h2>
+            <div class="grid-3">
+                <div class="info-pill"><strong>¿Qué es?</strong><p>Las 3 cajas que colocan cosas en pantalla: <code>Column</code> apila en vertical (uno debajo de otro), <code>Row</code> alinea en horizontal (uno al lado de otro), y <code>Box</code> superpone elementos uno encima de otro.</p></div>
+                <div class="info-pill p-green"><strong>¿Para qué sirve?</strong><p>Sin ellos, Compose dibuja todo amontonado en la esquina superior izquierda.</p></div>
+                <div class="info-pill p-amber"><strong>¿Cuándo lo uso en examen?</strong><p><code>Column</code> para toda la pantalla y los bloques verticales; <code>Row</code> para poner imagen+texto o 2 botones a la misma altura; <code>Box</code> para envolver un <code>DropdownMenu</code> o poner una chapa encima de una foto.</p></div>
+            </div>
+            <pre><code>Column(
+    modifier = Modifier.fillMaxSize().padding(16.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),     // Aire vertical entre hijos
+    horizontalAlignment = Alignment.CenterHorizontally    // Centra hijos a lo ancho
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,   // Nivela imagen y texto a la misma altura
+        horizontalArrangement = Arrangement.SpaceBetween  // Separa primero a izq y último a der
+    ) {
+        Text("Izquierda")
+        Text("Derecha")
+    } // Aquí termina la Row
+
+    Box(modifier = Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+        Image(painterResource(R.drawable.pizza), contentDescription = null)
+        Text("2x", modifier = Modifier.align(Alignment.TopEnd), fontWeight = FontWeight.Bold)
+    }
+} // Aquí termina la Column</code></pre>
+            <div class="parts-box">
+                <h4>Regla mnemotécnica infalible</h4>
+                <ul class="clean">
+                    <li>En <code>Column</code>: el eje principal es vertical (<code>verticalArrangement</code>) y el cruzado horizontal (<code>horizontalAlignment</code>).</li>
+                    <li>En <code>Row</code>: el eje principal es horizontal (<code>horizontalArrangement</code>) y el cruzado vertical (<code>verticalAlignment</code>).</li>
+                    <li>En <code>Box</code>: los hijos usan <code>Modifier.align(Alignment....)</code>.</li>
+                </ul>
+            </div>
+            <div class="errors-box">
+                <h4>Errores habituales</h4>
+                <ul class="clean">
+                    <li>❌ Poner `TextAlign.Center` en un `Text` corto sin `Modifier.fillMaxWidth()`: el texto no se ve centrado porque su caja mide solo lo que ocupan sus letras.</li>
+                    <li>❌ Intentar usar `verticalAlignment` en una `Column` (no existe; es `horizontalAlignment`).</li>
+                </ul>
+            </div>
+            <div class="exercise-box">
+                <h4>✏️ Ejercicio pequeño</h4>
+                <p>Quieres poner un botón "Guardar" y un botón "Limpiar" uno al lado del otro ocupando mitad y mitad de pantalla. ¿Qué contenedor y qué modificador en cada botón usas?</p>
+                <button type="button" class="reveal-btn" onclick="toggleSol(this)">👁️ Ver respuesta</button>
+                <div class="solucion-oculta">
+<pre><code>Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Button(onClick = { ... }, modifier = Modifier.weight(1f)) { Text("Guardar") }
+    OutlinedButton(onClick = { ... }, modifier = Modifier.weight(1f)) { Text("Limpiar") }
+} // Aquí termina la Row</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             CONCEPTO 7: LAZYCOLUMN, LAZYROW Y LISTAS DE OBJETOS
+             ========================================================================= -->
+        <section class="concept-card" id="c7">
+            <h2><span class="badge b-green">Concepto 7</span> <code>LazyColumn</code>, <code>LazyRow</code> y Listas de Objetos</h2>
+            <div class="grid-3">
+                <div class="info-pill"><strong>¿Qué es?</strong><p>Listas con scroll eficiente que solo dibujan los elementos que caben en pantalla: <code>LazyColumn</code> desliza arriba/abajo y <code>LazyRow</code> desliza izquierda/derecha.</p></div>
+                <div class="info-pill p-green"><strong>¿Para qué sirve?</strong><p>Para mostrar listas dinámicas de objetos (<code>List&lt;Pedido&gt;</code>) cuyo tamaño crece o cambia en ejecución sin bloquear el móvil.</p></div>
+                <div class="info-pill p-amber"><strong>¿Cuándo lo uso en examen?</strong><p><code>LazyColumn</code> casi siempre en la mitad inferior para pintar los pedidos/tareas. <code>LazyRow</code> cuando piden una tira horizontal deslizable de categorías, tarjetas o fotos.</p></div>
+            </div>
+            <pre><code>import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items // ¡OJO! Importar el items(List<T>), NO el de Int
+
+// 1. Tira horizontal deslizable (LazyRow)
+LazyRow(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(8.dp)
+) {
+    items(listOf("Todos", "Urgentes", "Normales")) { categoria -&gt;
+        OutlinedButton(onClick = { /* filtrar */ }) { Text(categoria) }
+    }
+}
+
+// 2. Lista vertical dinámica ocupando el resto de la pantalla (weight(1f))
+LazyColumn(
+    modifier = Modifier.weight(1f),
+    verticalArrangement = Arrangement.spacedBy(8.dp)
+) {
+    items(state.listaPedidos) { pedido -&gt;
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Text("Pedido #${pedido.id} x${pedido.cantidad}", modifier = Modifier.padding(12.dp))
+        }
+    }
+}</code></pre>
+            <div class="parts-box">
+                <h4>¿Qué significa cada parte?</h4>
+                <ul class="clean">
+                    <li><code>items(lista) { item -> ... }</code>: Recorre tu `List<T>` y dibuja una tarjeta por cada objeto.</li>
+                    <li><code>Modifier.weight(1f)</code> en `LazyColumn`: Obligatorio dentro de una `Column` con formulario arriba para que ocupe el espacio sobrante sin echar otros botones fuera.</li>
+                </ul>
+            </div>
+            <div class="errors-box">
+                <h4>Errores habituales</h4>
+                <ul class="clean">
+                    <li>❌ Meter un `LazyColumn` dentro de una `Column` que tenga `.verticalScroll(...)` ➔ ¡Crashea nada más abrir la pantalla con error de altura infinita!</li>
+                    <li>❌ Importar `items(count: Int)` en lugar de `items(items: List<T>)` ➔ Dice `Type mismatch: List cannot be converted to Int`. Solución: añade a mano `import androidx.compose.foundation.lazy.items`.</li>
+                </ul>
+            </div>
+            <div class="exercise-box">
+                <h4>✏️ Ejercicio pequeño</h4>
+                <p>Tienes un formulario arriba de un `Column` y abajo un `LazyColumn` que no te deja hacer scroll o empuja todo. ¿Qué le falta al `Column` o al `LazyColumn`?</p>
+                <button type="button" class="reveal-btn" onclick="toggleSol(this)">👁️ Ver respuesta</button>
+                <div class="solucion-oculta">
+                    <p style="font-size:0.9rem; color:#d1fae5;">Quitar cualquier <code>verticalScroll</code> del <code>Column</code> padre y poner <code>modifier = Modifier.weight(1f)</code> al <code>LazyColumn</code>.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             CONCEPTO 8: CARD
+             ========================================================================= -->
+        <section class="concept-card" id="c8">
+            <h2><span class="badge b-amber">Concepto 8</span> <code>Card</code> (Tarjetas con Color Dinámico y Click)</h2>
+            <div class="grid-3">
+                <div class="info-pill"><strong>¿Qué es?</strong><p>Un contenedor con esquinas redondeadas, fondo diferenciable y elevación (sombra) para agrupar los datos de un mismo elemento.</p></div>
+                <div class="info-pill p-green"><strong>¿Para qué sirve?</strong><p>Hace que cada pedido/tarea de una `LazyColumn` se vea como una tarjeta limpia y permite cambiarle el color según urgencia o estado.</p></div>
+                <div class="info-pill p-amber"><strong>¿Cuándo lo uso en examen?</strong><p>Dentro de cada `items(...)` del `LazyColumn`/`LazyVerticalGrid`, y también para enmarcar el bloque del formulario.</p></div>
+            </div>
+            <pre><code>Card(
+    modifier = Modifier
+        .fillMaxWidth()
+        .clickable { vm.pulsarTarjeta(pedido) }, // Opcional: hacerla clickable
+    colors = CardDefaults.cardColors(
+        // Rojo suave si es urgente, verde suave si es normal (¡recuerda el 0xFF delante!)
+        containerColor = if (pedido.esUrgente) Color(0xFFFFCDD2) else Color(0xFFC8E6C9)
+    ),
+    border = BorderStroke(1.dp, if (pedido.esUrgente) Color.Red else Color(0xFF16A34A))
+) {
+    Column(modifier = Modifier.padding(12.dp)) {
+        Text("Pedido #${pedido.id}", fontWeight = FontWeight.Bold, color = Color.Black)
+        Text("Carne: ${pedido.tipoCarne}", color = Color.DarkGray)
+    } // Aquí termina la Column
+}</code></pre>
+            <div class="parts-box">
+                <h4>¿Qué significa cada parte?</h4>
+                <ul class="clean">
+                    <li><code>CardDefaults.cardColors(containerColor = ...)</code>: Cambia el color de fondo de la tarjeta.</li>
+                    <li><code>Color(0xFFFFCDD2)</code>: Los dos primeros hex (`FF`) son la opacidad (100% visible); los 6 siguientes el color RGB.</li>
+                </ul>
+            </div>
+            <div class="errors-box">
+                <h4>Errores habituales</h4>
+                <ul class="clean">
+                    <li>❌ Escribir `Color(0xFFCDD2)` con 6 dígitos en vez de 8 (`0xFFFFCDD2`) ➔ Sale transparente o color erróneo.</li>
+                    <li>❌ Poner un fondo pastel muy claro sin fijar `color = Color.Black` en los `Text` de dentro ➔ Si el emulador está en Modo Oscuro, los `Text` se dibujan blancos sobre fondo pastel y no se leen.</li>
+                </ul>
+            </div>
+            <div class="exercise-box">
+                <h4>✏️ Ejercicio pequeño</h4>
+                <p>¿Por qué debemos envolver varios `Text` dentro de una `Column` cuando están dentro de una `Card`?</p>
+                <button type="button" class="reveal-btn" onclick="toggleSol(this)">👁️ Ver respuesta</button>
+                <div class="solucion-oculta">
+                    <p style="font-size:0.9rem; color:#d1fae5;">Porque el interior de `Card` por defecto coloca los hijos uno encima del otro (como un `Box`). Con `Column` dentro se apilan verticalmente sin taparse.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             CONCEPTO 9: CHECKBOX, SWITCH Y RADIOBUTTON
+             ========================================================================= -->
+        <section class="concept-card" id="c9">
+            <h2><span class="badge b-blue">Concepto 9</span> <code>Checkbox</code>, <code>Switch</code> y <code>RadioButton</code></h2>
+            <div class="grid-3">
+                <div class="info-pill"><strong>¿Qué es?</strong><p>Controles de selección: <code>Checkbox</code> (casilla de marcar) y <code>Switch</code> (interruptor) representan estados Sí/No (<code>Boolean</code>); <code>RadioButton</code> sirve para elegir 1 opción entre varias excluyentes.</p></div>
+                <div class="info-pill p-green"><strong>¿Para qué sirve?</strong><p>Recogen opciones elegidas sin que el usuario tenga que teclear texto.</p></div>
+                <div class="info-pill p-amber"><strong>¿Cuándo lo uso en examen?</strong><p><code>Checkbox</code>/<code>Switch</code> para extras ("¿Con queso?", "¿Urgente?") o múltiples opciones con <code>Set</code>. <code>RadioButton</code> para elegir 1 entre 2–4 valores fijos.</p></div>
+            </div>
+            <pre><code>// Checkbox con toda la Row clickable para pulsar cómodo
+Row(
+    verticalAlignment = Alignment.CenterVertically,
+    modifier = Modifier.clickable { vm.cambiarQueso(!state.llevaQueso) }
+) {
+    Checkbox(
+        checked = state.llevaQueso,
+        onCheckedChange = { marcado -&gt; vm.cambiarQueso(marcado) }
+    )
+    Text("Con queso extra")
+} // Aquí termina la Row
+
+// Switch para Urgente / Normal
+Row(verticalAlignment = Alignment.CenterVertically) {
+    Text("¿Pedido urgente?")
+    Spacer(Modifier.width(8.dp))
+    Switch(checked = state.esUrgente, onCheckedChange = { vm.cambiarUrgente(it) })
+} // Aquí termina la Row</code></pre>
+            <div class="parts-box">
+                <h4>¿Qué significa cada parte?</h4>
+                <ul class="clean">
+                    <li><code>checked</code> / <code>selected</code>: Lee del `state` si está marcado ahora mismo.</li>
+                    <li><code>onCheckedChange</code> / <code>onClick</code>: Avisa al ViewModel cuando el usuario lo toca (el `Checkbox` NO cambia solo de estado si no actualizas el `UIState`!).</li>
+                </ul>
+            </div>
+            <div class="errors-box">
+                <h4>Errores habituales</h4>
+                <ul class="clean">
+                    <li>❌ Dejar `onCheckedChange = {}` vacío ➔ El usuario pulsa la casilla y parece "congelada" porque el `state` nunca cambia.</li>
+                </ul>
+            </div>
+            <div class="exercise-box">
+                <h4>✏️ Ejercicio pequeño</h4>
+                <p>Si el enunciado dice *"El usuario puede marcar a la vez Bacon, Queso y Cebolla"*, ¿usarías `RadioButton` o `Checkbox` + `Set`?</p>
+                <button type="button" class="reveal-btn" onclick="toggleSol(this)">👁️ Ver respuesta</button>
+                <div class="solucion-oculta">
+                    <p style="font-size:0.9rem; color:#d1fae5;"><code>Checkbox</code> (porque se pueden marcar varios a la vez, no es excluyente) guardado en un <code>Set&lt;Ingrediente&gt;</code> o 3 <code>Boolean</code>.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             CONCEPTO 10: DROPDOWNMENU
+             ========================================================================= -->
+        <section class="concept-card" id="c10">
+            <h2><span class="badge b-purple">Concepto 10</span> <code>DropdownMenu</code> (Menú Desplegable Flotante)</h2>
+            <div class="grid-3">
+                <div class="info-pill"><strong>¿Qué es?</strong><p>Un menú flotante que aparece anclado encima de un botón o caja cuando lo pulsas, mostrando una lista de opciones (<code>DropdownMenuItem</code>).</p></div>
+                <div class="info-pill p-green"><strong>¿Para qué sirve?</strong><p>Para elegir 1 opción entre muchas sin ocupar espacio en la pantalla con 5–10 RadioButtons.</p></div>
+                <div class="info-pill p-amber"><strong>¿Cuándo lo uso en examen?</strong><p>Cuando el enunciado mencione "desplegable", "selector" o haya muchas opciones fijas (categorías, tamaños, países, filtro).</p></div>
+            </div>
+            <pre><code>var menuAbierto by remember { mutableStateOf(false) } // Estado puramente visual
+
+Box(modifier = Modifier.fillMaxWidth()) { // Box obligatorio para anclar el menú al botón
+    OutlinedButton(
+        onClick = { menuAbierto = true },
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text("Carne: ${state.carne.name} ▾")
+    }
+
+    DropdownMenu(
+        expanded = menuAbierto,
+        onDismissRequest = { menuAbierto = false } // Se cierra si tocas fuera
+    ) {
+        TipoCarne.entries.forEach { opcion -&gt;
+            DropdownMenuItem(
+                text = { Text(opcion.name) },
+                onClick = {
+                    vm.cambiarCarne(opcion) // 1. Avisas al ViewModel
+                    menuAbierto = false     // 2. Cierras el desplegable
+                }
+            )
+        }
+    }
+}</code></pre>
+            <div class="parts-box">
+                <h4>¿Qué significa cada parte?</h4>
+                <ul class="clean">
+                    <li>El `Box` envolvente ancla la posición exacta donde saldrá flotando el `DropdownMenu`.</li>
+                    <li>`onDismissRequest`: Obligatorio para cerrar el menú al pulsar atrás o tocar fuera de él.</li>
+                </ul>
+            </div>
+            <div class="errors-box">
+                <h4>Errores habituales</h4>
+                <ul class="clean">
+                    <li>❌ Olvidar `menuAbierto = false` dentro del `onClick` de `DropdownMenuItem` ➔ El menú se queda abierto después de elegir.</li>
+                    <li>❌ Olvidar envolver botón y `DropdownMenu` dentro del mismo `Box`.</li>
+                </ul>
+            </div>
+            <div class="exercise-box">
+                <h4>✏️ Ejercicio pequeño</h4>
+                <p>¿La variable `menuAbierto` es mejor ponerla con `remember` en el Composable o dentro del `PedidoUIState`?</p>
+                <button type="button" class="reveal-btn" onclick="toggleSol(this)">👁️ Ver respuesta</button>
+                <div class="solucion-oculta">
+                    <p style="font-size:0.9rem; color:#d1fae5;">En el <code>@Composable</code> con <code>remember { mutableStateOf(false) }</code> porque es solo un estado visual momentáneo.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             CONCEPTO 11: SET Y MUTABLESET
+             ========================================================================= -->
+        <section class="concept-card" id="c11">
+            <h2><span class="badge b-green">Concepto 11</span> <code>Set</code> y <code>MutableSet</code> (Sin Duplicados)</h2>
+            <div class="grid-3">
+                <div class="info-pill"><strong>¿Qué es?</strong><p>Una colección parecida a `List`, pero que <strong>prohíbe elementos repetidos</strong>. `Set` es de solo lectura (en Compose creamos copias con `+` / `-`), y `MutableSet` permite `.add()` / `.remove()` en memoria.</p></div>
+                <div class="info-pill p-green"><strong>¿Para qué sirve?</strong><p>Dos usos estrella en examen: 1) Guardar múltiples checkboxes elegidos sin repetir el mismo extra; 2) Sortear elementos aleatorios sin repetir (`palabrasUsadas` en clase).</p></div>
+                <div class="info-pill p-amber"><strong>¿Cuándo lo uso en examen?</strong><p>Cuando hay selección múltiple ("elige varios ingredientes") o sorteos sin repetición (`.random()` comprobando `if (elegido !in usados)`).</p></div>
+            </div>
+            <pre><code>// USO 1: Set inmutable dentro de UIState para selección múltiple (Checkboxes)
+val extrasMarcados: Set&lt;String&gt; = emptySet()
+
+fun alternarExtra(extra: String) {
+    _uiState.update { actual -&gt;
+        val nuevoSet = if (extra in actual.extrasMarcados) {
+            actual.extrasMarcados - extra // Si ya estaba, lo quita
+        } else {
+            actual.extrasMarcados + extra // Si no estaba, lo añade
+        }
+        actual.copy(extrasMarcados = nuevoSet)
+    }
+}
+
+// USO 2: MutableSet en ViewModel para apuntar qué elementos ya salieron al azar
+private val yaSalidos: MutableSet&lt;String&gt; = mutableSetOf()</code></pre>
+            <div class="parts-box">
+                <h4>¿Qué significa cada parte?</h4>
+                <ul class="clean">
+                    <li>`extra in actual.extrasMarcados`: Igual que `.contains(extra)`, devuelve `true` si ya está marcado.</li>
+                    <li>En el `UIState` siempre usamos `Set` (inmutable) + operadores `+` y `-` para que Compose redibuje los Checkboxes al instante.</li>
+                </ul>
+            </div>
+            <div class="errors-box">
+                <h4>Errores habituales</h4>
+                <ul class="clean">
+                    <li>❌ Intentar acceder por índice `miSet[0]` ➔ Un `Set` no tiene posiciones por número (usa `.elementAt(0)`, `.random()`, o `forEach`).</li>
+                </ul>
+            </div>
+            <div class="exercise-box">
+                <h4>✏️ Ejercicio pequeño</h4>
+                <p>¿Qué devuelve <code>setOf("Queso", "Queso", "Bacon").size</code>?</p>
+                <button type="button" class="reveal-btn" onclick="toggleSol(this)">👁️ Ver respuesta</button>
+                <div class="solucion-oculta">
+                    <p style="font-size:0.9rem; color:#d1fae5;">Devuelve <code>2</code>, porque <code>Set</code> descarta automáticamente el segundo <code>"Queso"</code> duplicado.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             CONCEPTO 12: FILTROS EN LISTAS
+             ========================================================================= -->
+        <section class="concept-card" id="c12">
+            <h2><span class="badge b-amber">Concepto 12</span> Filtros y Búsqueda en Listas</h2>
+            <div class="grid-3">
+                <div class="info-pill"><strong>¿Qué es?</strong><p>Decidir qué subconjunto de elementos se entrega al <code>LazyColumn</code> según un criterio (botón pulsado, checkbox o buscador de texto).</p></div>
+                <div class="info-pill p-green"><strong>¿Para qué sirve?</strong><p>Permite mostrar <em>Todos</em>, solo <em>Urgentes</em> o solo <em>Normales</em> sin perder ninguno de los elementos guardados.</p></div>
+                <div class="info-pill p-amber"><strong>¿Cuándo lo uso en examen?</strong><p>Casi siempre: 3 botones arriba de la lista (`Todos`, `Urgentes`, `Normales`) o una caja `OutlinedTextField` de búsqueda.</p></div>
+            </div>
+            <pre><code>// Método A (Cuando guardas 2 listas separadas en UIState):
+val listaMostrada = when (state.filtro) {
+    FiltroLista.TODOS    -&gt; state.listaUrgentes + state.listaNormales // '+' une ambas
+    FiltroLista.URGENTES -&gt; state.listaUrgentes
+    FiltroLista.NORMALES -&gt; state.listaNormales
+}
+
+// Método B (Cuando guardas 1 única lista + filtro o buscador):
+val listaFiltrada = state.listaPedidos.filter { pedido -&gt;
+    val coincideFiltro = when (state.filtro) {
+        FiltroLista.TODOS    -&gt; true
+        FiltroLista.URGENTES -&gt; pedido.esUrgente
+        FiltroLista.NORMALES -&gt; !pedido.esUrgente
+    }
+    val coincideTexto = pedido.cliente.contains(state.textoBusqueda, ignoreCase = true)
+    coincideFiltro &amp;&amp; coincideTexto
+}</code></pre>
+            <div class="parts-box">
+                <h4>¿Qué significa cada parte?</h4>
+                <ul class="clean">
+                    <li>En ambos métodos los datos originales (`listaUrgentes`/`listaNormales` o `listaPedidos`) <strong>no se borran</strong> al filtrar; solo cambia `listaMostrada`, que es la que lee `items(...)`.</li>
+                    <li>`contains(texto, ignoreCase = true)`: Busca sin distinguir mayúsculas/minúsculas.</li>
+                </ul>
+            </div>
+            <div class="errors-box">
+                <h4>Errores habituales</h4>
+                <ul class="clean">
+                    <li>❌ Sobrescribir la lista original `listaPedidos = listaPedidos.filter { ... }` ➔ Al pulsar después "Todos", ¡has borrado los demás pedidos para siempre!</li>
+                </ul>
+            </div>
+            <div class="exercise-box">
+                <h4>✏️ Ejercicio pequeño</h4>
+                <p>Si tienes `listaUrgentes` y `listaNormales` por separado, ¿cómo consigues verlas todas juntas al pulsar el botón "Todos"?</p>
+                <button type="button" class="reveal-btn" onclick="toggleSol(this)">👁️ Ver respuesta</button>
+                <div class="solucion-oculta">
+<pre><code>state.listaUrgentes + state.listaNormales</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             CONCEPTO 13: BOTONES, EVENTOS Y OUTLINEDTEXTFIELD
+             ========================================================================= -->
+        <section class="concept-card" id="c13">
+            <h2><span class="badge b-blue">Concepto 13</span> Botones, Eventos (Lambdas) y <code>OutlinedTextField</code></h2>
+            <div class="grid-3">
+                <div class="info-pill"><strong>¿Qué es?</strong><p>Los componentes que escuchan acciones del usuario: `onClick = { ... }` en botones o tarjetas, y `onValueChange = { nuevoTexto -> ... }` en cajas de texto.</p></div>
+                <div class="info-pill p-green"><strong>¿Para qué sirve?</strong><p>Forma el flujo completo de MVVM: la UI emite un evento ➔ el ViewModel actualiza `_uiState` ➔ Compose redibuja la pantalla con los nuevos datos.</p></div>
+                <div class="info-pill p-amber"><strong>¿Cuándo lo uso en examen?</strong><p>En todo formulario (`OutlinedTextField` + `Button`) y cuando creas tarjetas reutilizables `@Composable fun ItemPedido(pedido: Pedido, onBorrarClick: () -> Unit)`.</p></div>
+            </div>
+            <pre><code>// Caja numérica segura con OutlinedTextField:
+OutlinedTextField(
+    value = state.cantidad,
+    onValueChange = { textoEscrito -&gt; vm.actualizarCantidad(textoEscrito) },
+    label = { Text("Cantidad") },
+    singleLine = true,
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+    modifier = Modifier.fillMaxWidth()
+)
+
+// Botón que solo avisa al ViewModel (desactivado si la cantidad no es > 0):
+Button(
+    onClick = { vm.guardarPedido() },
+    enabled = (state.cantidad.toIntOrNull() ?: 0) &gt; 0,
+    modifier = Modifier.fillMaxWidth()
+) {
+    Text("Guardar Pedido")
+}</code></pre>
+            <div class="parts-box">
+                <h4>¿Qué significa cada parte?</h4>
+                <ul class="clean">
+                    <li>Flujo unidireccional (`value` baja del ViewModel ➔ `onValueChange` sube al ViewModel).</li>
+                    <li>`enabled = ...`: Si da `false`, el botón se vuelve gris y no deja pulsarse (protege contra entradas vacías).</li>
+                </ul>
+            </div>
+            <div class="errors-box">
+                <h4>Errores habituales</h4>
+                <ul class="clean">
+                    <li>❌ Escribir `Button(onClick = vm.guardarPedido())` SIN llaves `{}` ➔ Ejecuta `guardarPedido()` en bucle infinito cada vez que se dibuja la pantalla en lugar de al pulsar! Siempre con llaves: `onClick = { vm.guardarPedido() }`.</li>
+                </ul>
+            </div>
+            <div class="exercise-box">
+                <h4>✏️ Ejercicio pequeño</h4>
+                <p>¿Por qué falla <code>Button(onClick = vm.guardar())</code> si `guardar()` devuelve `Unit`?</p>
+                <button type="button" class="reveal-btn" onclick="toggleSol(this)">👁️ Ver respuesta</button>
+                <div class="solucion-oculta">
+                    <p style="font-size:0.9rem; color:#d1fae5;">Porque <code>onClick</code> espera una función lambda <code>() -> Unit</code>, es decir, entre llaves <code>{ vm.guardar() }</code>, no el resultado de ejecutarla ya.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             CONCEPTO 14: NAVEGACIÓN ENTRE PANTALLAS (2 FORMAS)
+             ========================================================================= -->
+        <section class="concept-card" id="c14" style="border: 1px solid rgba(167, 139, 250, 0.35);">
+            <h2><span class="badge b-purple">Concepto 14</span> Navegación entre Pantallas (Dos Formas: Por Estado vs <code>NavHost</code>)</h2>
+            <div class="grid-3">
+                <div class="info-pill"><strong>¿Qué es?</strong><p>Cambiar de una pantalla a otra (por ejemplo: <em>Pantalla 1 Formulario</em> ➔ <em>Pantalla 2 Listado/Detalle</em>) manteniendo <strong>el mismo ViewModel</strong> para no perder los datos.</p></div>
+                <div class="info-pill p-green"><strong>¿Para qué sirve?</strong><p>Cuando el enunciado pide separar la introducción de datos del resumen o detalle en pantallas distintas.</p></div>
+                <div class="info-pill p-amber"><strong>¿Cuándo uso cada forma?</strong><p><strong>Forma A (con <code>enum + when</code>):</strong> cero librerías extra, rapidísima en examen si no exigen `NavHost`.<br><strong>Forma B (<code>NavHost</code>):</strong> si piden Navigation Compose oficial o botón Atrás del sistema.</p></div>
+            </div>
+
+            <pre><code>// ==================== FORMA A (SIN LIBRERÍAS EXTRA — SÚPER RÁPIDA EN EXAMEN) ====================
+enum class RutaPantalla { FORMULARIO, LISTA }
+// En tu UIState añades: val pantallaActual: RutaPantalla = RutaPantalla.FORMULARIO
+// En tu ViewModel añades: fun navegarA(ruta: RutaPantalla) = _uiState.update { it.copy(pantallaActual = ruta) }
+
+@Composable
+fun AppConDosPantallas(modifier: Modifier = Modifier, vm: PedidoViewModel = viewModel()) {
+    val state by vm.uiState.collectAsState()
+
+    when (state.pantallaActual) {
+        RutaPantalla.FORMULARIO -&gt; PantallaFormulario(
+            modifier = modifier,
+            state = state,
+            vm = vm,
+            onIrALista = { vm.navegarA(RutaPantalla.LISTA) }
+        )
+        RutaPantalla.LISTA -&gt; PantallaListaPedidos(
+            modifier = modifier,
+            state = state,
+            onVolver = { vm.navegarA(RutaPantalla.FORMULARIO) }
+        )
+    }
+}
+
+// ==================== FORMA B (JETPACK NAVIGATION OFICIAL: NavHost + NavController) ====================
+// Requiere en build.gradle.kts: implementation("androidx.navigation:navigation-compose:2.8.5")
+@Composable
+fun AppConNavHost(modifier: Modifier = Modifier, vm: PedidoViewModel = viewModel()) {
+    val navController = rememberNavController()
+    val state by vm.uiState.collectAsState() // ¡Importante! El vm se crea ARRIBA del NavHost para compartirlo
+
+    NavHost(navController = navController, startDestination = "formulario", modifier = modifier) {
+        composable("formulario") {
+            PantallaFormulario(
+                state = state,
+                vm = vm,
+                onIrALista = { navController.navigate("lista") }
+            )
+        }
+        composable("lista") {
+            PantallaListaPedidos(
+                state = state,
+                onVolver = { navController.popBackStack() } // Vuelve atrás sin duplicar pantallas
+            )
+        }
+    }
+}</code></pre>
+            <div class="parts-box">
+                <h4>¿Qué significa cada parte?</h4>
+                <ul class="clean">
+                    <li><strong>¡Regla de oro compartida!</strong> Tanto en Forma A como en Forma B, crea el `vm: PedidoViewModel = viewModel()` <strong>en la función padre</strong> y pásaselo a ambas pantallas.</li>
+                    <li>`navController.navigate("lista")`: Abre la pantalla `"lista"`.</li>
+                    <li>`navController.popBackStack()`: Cierra la pantalla actual y regresa a la anterior.</li>
+                </ul>
+            </div>
+            <div class="errors-box">
+                <h4>Errores habituales</h4>
+                <ul class="clean">
+                    <li>❌ Poner `vm: PedidoViewModel = viewModel()` diferente dentro de cada destino sin subirlo al padre cuando se usa distinto ámbito de `NavBackStackEntry` ➔ Cada pantalla tendría su propia lista vacía y no verías los pedidos guardados en la otra.</li>
+                    <li>❌ Volver haciendo `navController.navigate("formulario")` una y otra vez en lugar de `popBackStack()` ➔ Apila decenas de pantallas repetidas.</li>
+                </ul>
+            </div>
+            <div class="exercise-box">
+                <h4>✏️ Ejercicio pequeño</h4>
+                <p>Si en `AppConNavHost` pasas `vm` creado arriba del `NavHost` a `PantallaFormulario` y a `PantallaListaPedidos`, ¿comparten la misma lista de pedidos?</p>
+                <button type="button" class="reveal-btn" onclick="toggleSol(this)">👁️ Ver respuesta</button>
+                <div class="solucion-oculta">
+                    <p style="font-size:0.9rem; color:#d1fae5;">Sí, exactamente. Al instanciar <code>viewModel()</code> una sola vez en el padre y pasarlo como parámetro, ambas pantallas observan el mismo <code>StateFlow</code> y la misma lista.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function toggleSol(btn) {
+            const box = btn.nextElementSibling;
+            const visible = box.style.display === 'block';
+            box.style.display = visible ? 'none' : 'block';
+            btn.textContent = visible ? '👁️ Ver respuesta' : '🙈 Ocultar respuesta';
+        }
+    </script>
+</body>
+</html>
