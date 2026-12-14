@@ -41,6 +41,8 @@ fun PantallaInicio(
             modifier = modifier.fillMaxWidth()
         )
         is TrabajadorUIState.CrearExito -> onTrabajadoresObtenidos()
+        is TrabajadorUIState.ActualizarDepartamentoExito -> {}
+        is TrabajadorUIState.ObtenerDepartamentoExito -> {}
         is TrabajadorUIState.ActualizarExito -> onTrabajadoresObtenidos()
         is TrabajadorUIState.EliminarExito -> onTrabajadoresObtenidos()
     }

@@ -11,6 +11,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.ud6_ejemplo3.TrabajadorAplicacion
 import com.example.ud6_ejemplo3.datos.TrabajadorRepositorio
+import com.example.ud6_ejemplo3.modelo.Departamento
 import com.example.ud6_ejemplo3.modelo.Trabajador
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
@@ -22,6 +23,9 @@ sealed interface TrabajadorUIState {
     data class ActualizarExito(val trabajador: Trabajador) : TrabajadorUIState
     data class EliminarExito(val id: String) : TrabajadorUIState
 
+    data class ObtenerDepartamentoExito(val departamento: Departamento) : TrabajadorUIState
+
+    data class ActualizarDepartamentoExito(val departamento: Departamento) : TrabajadorUIState
     object Error : TrabajadorUIState
     object Cargando : TrabajadorUIState
 }
@@ -92,6 +96,37 @@ class TrabajadorViewModel(private val trabajadorRepositorio: TrabajadorRepositor
             trabajadorUIState = try {
                 trabajadorRepositorio.eliminarTrabajador(id)
                 TrabajadorUIState.EliminarExito(id)
+            } catch (e: IOException){
+                TrabajadorUIState.Error
+            } catch (e: HttpException){
+                TrabajadorUIState.Error
+            }
+        }
+    }
+
+    fun obtenerDepartamento() {
+        viewModelScope.launch {
+            trabajadorUIState = TrabajadorUIState.Cargando
+            trabajadorUIState = try {
+                val departamento = trabajadorRepositorio.obtenerDepartamento()
+                TrabajadorUIState.ObtenerDepartamentoExito(departamento)
+            } catch (e: IOException){
+                TrabajadorUIState.Error
+            } catch (e: HttpException){
+                TrabajadorUIState.Error
+            }
+        }
+    }
+
+    fun actualizarDepartamento(id: String, departamento: Departamento) {
+        viewModelScope.launch {
+            trabajadorUIState = TrabajadorUIState.Cargando
+            trabajadorUIState = try {
+                val trabajadorActualizado = trabajadorRepositorio.actualizarDepartamento(
+                    id = id,
+                    departamento
+                )
+                TrabajadorUIState.ActualizarDepartamentoExito(departamento)
             } catch (e: IOException){
                 TrabajadorUIState.Error
             } catch (e: HttpException){
